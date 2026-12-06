@@ -1,0 +1,437 @@
+import http.cookiejar
+import json
+import os
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "web" / "data"
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class TestDatasets(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = json.loads((DATA_DIR / "catalog.json").read_text(encoding="utf-8"))
+        cls.univs = json.loads((DATA_DIR / "universities.json").read_text(encoding="utf-8"))["universities"]
+
+    def test_eleven_brazilian_universities_exist(self):
+        expected = {"ufscar", "usp-eel", "unicamp", "ufrgs", "unila", "ufla", "ufvjm", "ufg", "ufms", "uems", "ufopa"}
+        actual = {u["id"] for u in self.univs}
+        self.assertEqual(actual, expected)
+
+    def test_templates_have_complete_content(self):
+        templates = self.catalog["templates"]
+        self.assertGreaterEqual(len(templates), 25)
+        for tid, tpl in templates.items():
+            self.assertGreaterEqual(len(tpl["topics"]), 6, tid)
+            self.assertGreaterEqual(len(tpl["books"]["basic"]), 2, tid)
+            self.assertGreaterEqual(len(tpl["books"]["complementary"]), 1, tid)
+            self.assertEqual(len(tpl["studyPlan"]["phases"]), 4, tid)
+            self.assertGreaterEqual(len(tpl["studyPlan"]["tips"]), 2, tid)
+            dist = tpl["studyPlan"]["distribution"]
+            self.assertEqual(dist["theoryPct"] + dist["exercisesPct"] + dist["labProjectPct"], 100, tid)
+
+    def test_every_university_curriculum_is_valid_dag(self):
+        templates = self.catalog["templates"]
+        for u in self.univs:
+            subs = u["subjects"]
+            self.assertGreaterEqual(len(subs), 44, u["id"])
+            periods = {s["period"] for s in subs}
+            self.assertEqual(periods, set(range(1, 11)), u["id"])
+            by_id = {s["id"]: s for s in subs}
+            self.assertEqual(len(by_id), len(subs), u["id"])
+            for s in subs:
+                self.assertIn(s["templateId"], templates)
+                for p in s["prereqs"]:
+                    self.assertIn(p, by_id, f"{u['id']}: {p} missing")
+                    self.assertLess(by_id[p]["period"], s["period"], f"{u['id']}: {p} -> {s['id']}")
+
+
+class TestServerSecurityAndOAuth(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        os.environ["ENGFISICA_DB_PATH"] = str(Path(cls.tmp.name) / "test.db")
+        os.environ["ENGFISICA_QUIET"] = "1"
+        import sys
+        sys.path.insert(0, str(ROOT))
+        import server as srv
+        cls.srv_mod = srv
+        srv.reset_rate_limiter()
+        srv.init_db()
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), srv.EngFisicaHandler)
+        cls.port = cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.srv_mod.reset_rate_limiter()
+
+    def req(self, method, path, body=None, token=None, headers_extra=None):
+        url = f"http://127.0.0.1:{self.port}{path}"
+        headers = dict(headers_extra or {})
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        r = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(r, timeout=5) as resp:
+                raw = resp.read().decode("utf-8")
+                ctype = resp.headers.get("Content-Type", "")
+                return resp.status, (json.loads(raw) if "application/json" in ctype else raw), resp.headers
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8")
+            try:
+                parsed = json.loads(raw)
+            except Exception:
+                parsed = raw
+            return e.code, parsed, e.headers
+
+    def test_encryption_roundtrip_and_tamper_detection(self):
+        secret = "ya29.super-secret-google-token-123"
+        enc = self.srv_mod.encrypt_secret(secret)
+        self.assertNotIn(secret, enc)
+        self.assertTrue(enc.startswith("v1:"))
+        self.assertEqual(self.srv_mod.decrypt_secret(enc), secret)
+
+        parts = enc.split(":")
+        tampered = ":".join([parts[0], parts[1], parts[2][:-2] + "AA", parts[3]])
+        with self.assertRaises(ValueError):
+            self.srv_mod.decrypt_secret(tampered)
+
+    def test_security_headers_and_ics_export(self):
+        st, html, hdrs = self.req("GET", "/")
+        self.assertEqual(st, 200)
+        self.assertEqual(hdrs.get("X-Frame-Options"), "DENY")
+        self.assertEqual(hdrs.get("X-Content-Type-Options"), "nosniff")
+        self.assertIn("Content-Security-Policy", hdrs)
+        self.assertIn("frame-ancestors 'none'", hdrs.get("Content-Security-Policy"))
+
+        st, login, _ = self.req("POST", "/api/auth/login", {"email": "demo@engfisica.br", "password": "engfisica2026"})
+        self.assertEqual(st, 200)
+        token = login["token"]
+
+        st, ics, _ = self.req("GET", "/api/calendar/export.ics?university_id=ufscar&semester_start=2026-08-03&weeks=16", token=token)
+        self.assertEqual(st, 200)
+        self.assertIn("BEGIN:VCALENDAR", ics)
+        self.assertIn("RRULE:FREQ=WEEKLY;COUNT=16", ics)
+        self.assertIn("America/Sao_Paulo", ics)
+
+    def test_cookie_session_csrf_protection_and_rate_limit(self):
+        jar = http.cookiejar.CookieJar()
+        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+
+        login_req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/auth/login",
+            data=json.dumps({"email": "demo@engfisica.br", "password": "engfisica2026"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with opener.open(login_req, timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+
+        cookies = {c.name: c.value for c in jar}
+        self.assertIn("engfisica_sid", cookies)
+        self.assertIn("engfisica_csrf", cookies)
+        sid_cookie = [c for c in jar if c.name == "engfisica_sid"][0]
+        self.assertTrue(sid_cookie.has_nonstandard_attr("HttpOnly") or "httponly" in str(sid_cookie._rest).lower())
+
+        # Mutating request with cookie ONLY (no X-CSRF-Token) must fail with 403
+        bad_req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/auth/profile",
+            data=json.dumps({"weekly_study_goal": 25}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="PATCH",
+        )
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            opener.open(bad_req, timeout=5)
+        self.assertEqual(ctx.exception.code, 403)
+
+        # With valid X-CSRF-Token header -> succeeds 200
+        good_req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/auth/profile",
+            data=json.dumps({"weekly_study_goal": 25}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-CSRF-Token": cookies["engfisica_csrf"]},
+            method="PATCH",
+        )
+        with opener.open(good_req, timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+
+        # Rate limiter: 10 requests in window, 11th returns 429
+        self.srv_mod.reset_rate_limiter()
+        for _ in range(10):
+            st, _, _ = self.req("POST", "/api/auth/login", {"email": "nope@test.br", "password": "wrong"})
+            self.assertEqual(st, 401)
+        st_429, _, _ = self.req("POST", "/api/auth/login", {"email": "nope@test.br", "password": "wrong"})
+        self.assertEqual(st_429, 429)
+
+    def test_full_google_oauth_pkce_sync_and_revoke(self):
+        # Configure OAuth locally via localhost endpoint
+        st, cfg_res, _ = self.req(
+            "POST",
+            "/api/auth/google/config",
+            {"clientId": "test-client-id.apps.googleusercontent.com", "clientSecret": "GOCSPX-test-secret"},
+        )
+        self.assertEqual(st, 200)
+        self.assertTrue(cfg_res["configured"])
+
+        # Status never leaks client_secret
+        st, status_res, _ = self.req("GET", "/api/auth/google/status")
+        self.assertEqual(st, 200)
+        self.assertTrue(status_res["configured"])
+        self.assertNotIn("GOCSPX-test-secret", json.dumps(status_res))
+
+        # Start OAuth flow (capture 302 redirect)
+        jar = http.cookiejar.CookieJar()
+        no_redir_opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), _NoRedirect)
+        try:
+            no_redir_opener.open(f"http://127.0.0.1:{self.port}/api/auth/google/start?calendar=1&next=horarios", timeout=5)
+            self.fail("Expected 302 redirect")
+        except urllib.error.HTTPError as e:
+            self.assertEqual(e.code, 302)
+            loc = e.headers.get("Location")
+            parsed_loc = urllib.parse.urlparse(loc)
+            q = urllib.parse.parse_qs(parsed_loc.query)
+            self.assertEqual(q["code_challenge_method"][0], "S256")
+            self.assertIn("https://www.googleapis.com/auth/calendar.events", q["scope"][0])
+            state = q["state"][0]
+
+        # Mock Google HTTP calls for callback, calendar sync, and revoke
+        created_gcal_events = []
+        orig_post = self.srv_mod._google_http_post
+        orig_get = self.srv_mod._google_http_get
+        try:
+            def mock_post(url, data_dict=None, json_body=None, headers=None):
+                if "oauth2.googleapis.com/token" in url:
+                    return 200, {
+                        "access_token": "ya29.mock-access-token",
+                        "refresh_token": "1//mock-refresh-token",
+                        "expires_in": 3600,
+                        "scope": "openid email profile https://www.googleapis.com/auth/calendar.events",
+                    }
+                if "calendar/v3/calendars/primary/events" in url:
+                    created_gcal_events.append(json_body)
+                    return 200, {"id": f"gcal_{len(created_gcal_events)}"}
+                if "oauth2.googleapis.com/revoke" in url:
+                    return 200, {}
+                return 404, {}
+
+            def mock_get(url, headers=None):
+                if "openidconnect.googleapis.com/v1/userinfo" in url:
+                    return 200, {
+                        "sub": "google-sub-999",
+                        "email": "estudante.google@usp.br",
+                        "email_verified": True,
+                        "name": "Mariana Física",
+                        "picture": "https://lh3.googleusercontent.com/a/mock",
+                    }
+                if "calendar/v3/calendars/primary/events" in url:
+                    return 200, {"items": []}
+                return 404, {}
+
+            self.srv_mod._google_http_post = mock_post
+            self.srv_mod._google_http_get = mock_get
+
+            # Hit callback
+            try:
+                no_redir_opener.open(
+                    f"http://127.0.0.1:{self.port}/api/auth/google/callback?code=mock_code&state={urllib.parse.quote(state)}",
+                    timeout=5,
+                )
+                self.fail("Expected 302 redirect from callback")
+            except urllib.error.HTTPError as e:
+                self.assertEqual(e.code, 302)
+                self.assertIn("google_linked=1#horarios", e.headers.get("Location"))
+
+            cookies = {c.name: c.value for c in jar}
+            self.assertIn("engfisica_sid", cookies)
+            self.assertIn("engfisica_csrf", cookies)
+
+            # Verify tokens are encrypted in SQLite (no plaintext token in DB)
+            with self.srv_mod.get_conn() as conn:
+                row = conn.execute("SELECT * FROM google_tokens").fetchone()
+                self.assertIsNotNone(row)
+                self.assertNotIn("ya29.mock-access-token", row["access_token_enc"])
+                self.assertNotIn("1//mock-refresh-token", row["refresh_token_enc"])
+
+            # Add one schedule item & sync to mocked Google Calendar
+            sched_req = urllib.request.Request(
+                f"http://127.0.0.1:{self.port}/api/schedule",
+                data=json.dumps({
+                    "universityId": "ufscar",
+                    "subjectId": "fmat",
+                    "title": "Física Matemática",
+                    "kind": "class",
+                    "dayOfWeek": 1,
+                    "startTime": "08:00",
+                    "endTime": "10:00",
+                }).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-CSRF-Token": cookies["engfisica_csrf"]},
+                method="POST",
+            )
+            with no_redir_opener.open(sched_req, timeout=5) as resp:
+                self.assertEqual(resp.status, 201)
+
+            sync_req = urllib.request.Request(
+                f"http://127.0.0.1:{self.port}/api/calendar/google-sync",
+                data=json.dumps({"universityId": "ufscar", "semesterStart": "2026-08-03", "weeks": 16}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-CSRF-Token": cookies["engfisica_csrf"]},
+                method="POST",
+            )
+            with no_redir_opener.open(sync_req, timeout=5) as resp:
+                sync_data = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(sync_data["created"], 1)
+                self.assertEqual(len(created_gcal_events), 1)
+
+            # Revoke Google linkage
+            rev_req = urllib.request.Request(
+                f"http://127.0.0.1:{self.port}/api/auth/google/revoke",
+                data=b"{}",
+                headers={"Content-Type": "application/json", "X-CSRF-Token": cookies["engfisica_csrf"]},
+                method="POST",
+            )
+            with no_redir_opener.open(rev_req, timeout=5) as resp:
+                rev_data = json.loads(resp.read().decode("utf-8"))
+                self.assertFalse(rev_data["user"]["google_connected"])
+                self.assertFalse(rev_data["user"]["google_calendar_scope"])
+        finally:
+            self.srv_mod._google_http_post = orig_post
+            self.srv_mod._google_http_get = orig_get
+
+    def test_schedule_clearing_and_auto_purge_on_completed(self):
+        st, reg, _ = self.req(
+            "POST",
+            "/api/auth/register",
+            {
+                "name": "Agenda Teste",
+                "email": "agenda.teste@ufscar.br",
+                "password": "SenhaForte123!",
+                "university_id": "ufscar",
+                "current_period": 5,
+            },
+        )
+        self.assertEqual(st, 201)
+        token = reg["token"]
+
+        # Mark fmat & fmod as in_progress, c1 as completed
+        st, _, _ = self.req(
+            "PUT",
+            "/api/progress",
+            {
+                "universityId": "ufscar",
+                "items": [
+                    {"subjectId": "c1", "status": "completed"},
+                    {"subjectId": "fmat", "status": "in_progress"},
+                    {"subjectId": "fmod", "status": "in_progress"},
+                ],
+            },
+            token=token,
+        )
+        self.assertEqual(st, 200)
+
+        # Bulk insert 4 schedule items (class + study)
+        st, _, _ = self.req(
+            "POST",
+            "/api/schedule/bulk",
+            {
+                "universityId": "ufscar",
+                "items": [
+                    {"subjectId": "fmat", "title": "Física Matemática", "kind": "class", "dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00"},
+                    {"subjectId": "fmat", "title": "Estudo FMat", "kind": "study", "dayOfWeek": 2, "startTime": "14:00", "endTime": "16:00"},
+                    {"subjectId": "fmod", "title": "Física Moderna", "kind": "class", "dayOfWeek": 3, "startTime": "10:00", "endTime": "12:00"},
+                    {"subjectId": "c1", "title": "Cálculo I (antiga)", "kind": "class", "dayOfWeek": 4, "startTime": "08:00", "endTime": "10:00"},
+                ],
+            },
+            token=token,
+        )
+        self.assertEqual(st, 201)
+
+        # 1. Clear scope=study -> removes Estudo FMat (1 item)
+        st, res, _ = self.req("DELETE", "/api/schedule?university_id=ufscar&scope=study", token=token)
+        self.assertEqual(st, 200)
+        self.assertEqual(res["deleted"], 1)
+
+        # 2. Clear scope=completed -> removes Cálculo I (1 item)
+        st, res, _ = self.req("DELETE", "/api/schedule?university_id=ufscar&scope=completed", token=token)
+        self.assertEqual(st, 200)
+        self.assertEqual(res["deleted"], 1)
+
+        # 3. Mark fmat as completed via PUT /api/progress -> auto-purges fmat schedule (1 item)
+        st, prog_res, _ = self.req(
+            "PUT",
+            "/api/progress",
+            {"universityId": "ufscar", "subjectId": "fmat", "status": "completed"},
+            token=token,
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(prog_res["removedScheduleCount"], 1)
+
+        # 4. Change fmod to pending, then clear scope=non_in_progress -> removes fmod (1 item)
+        st, _, _ = self.req(
+            "PUT",
+            "/api/progress",
+            {"universityId": "ufscar", "subjectId": "fmod", "status": "pending"},
+            token=token,
+        )
+        self.assertEqual(st, 200)
+        st, res, _ = self.req("DELETE", "/api/schedule?university_id=ufscar&scope=non_in_progress", token=token)
+        self.assertEqual(st, 200)
+        self.assertEqual(res["deleted"], 1)
+
+        # Verify schedule is now empty; add 1 item and test scope=all
+        st, _, _ = self.req(
+            "POST",
+            "/api/schedule",
+            {"universityId": "ufscar", "title": "Bloco Livre", "kind": "study", "dayOfWeek": 5, "startTime": "15:00", "endTime": "16:30"},
+            token=token,
+        )
+        self.assertEqual(st, 201)
+        st, res, _ = self.req("DELETE", "/api/schedule?university_id=ufscar&scope=all", token=token)
+        self.assertEqual(st, 200)
+        self.assertEqual(res["deleted"], 1)
+
+
+class TestPackagingAndLauncher(unittest.TestCase):
+    def test_ico_asset_and_relative_pages_paths(self):
+        ico = ROOT / "assets" / "engfisica.ico"
+        self.assertTrue(ico.exists())
+        raw = ico.read_bytes()
+        self.assertTrue(raw.startswith(b"\x00\x00\x01\x00"))
+
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("./css/styles.css", html)
+        self.assertIn("./js/app.js", html)
+
+        api_js = (ROOT / "web" / "js" / "api.js").read_text(encoding="utf-8")
+        self.assertIn("./data/catalog.json", api_js)
+        self.assertIn("./data/universities.json", api_js)
+
+    def test_launcher_self_check(self):
+        import sys
+        sys.path.insert(0, str(ROOT))
+        import launcher
+        self.assertEqual(launcher.run_self_check(), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,72 @@
+name: Build Windows Executable (.exe)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags:
+      - "v*"
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Automated Dataset, Security & OAuth Tests
+        run: python -m unittest discover -s tests -v
+      - name: Smoke Test Launcher
+        run: python launcher.py --check
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build EngFisicaBrasil.exe
+        run: pyinstaller --clean --noconfirm engfisica.spec
+      - name: Smoke Test Built .exe
+        run: dist\EngFisicaBrasil.exe --check
+      - name: Package Windows Release Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-win | Out-Null
+          Copy-Item dist\EngFisicaBrasil.exe release-win\
+          Copy-Item .env.example release-win\.env.example
+          @"
+          EngFisica Brasil - Versao Windows (.exe)
+          =========================================
+
+          1. De um duplo clique em EngFisicaBrasil.exe.
+          2. O aplicativo iniciara o servidor local e abrira automaticamente no navegador.
+          3. Seus dados (progresso, notas e horarios) ficam salvos em %APPDATA%\EngFisicaBrasil\engfisica.db.
+          4. Para testar rapidamente sem criar conta, use:
+             Conta Demo: demo@engfisica.br / engfisica2026
+          "@ | Set-Content -Encoding UTF8 release-win\LEIA-ME.txt
+          Compress-Archive -Path release-win\* -DestinationPath EngFisicaBrasil-Windows-x64.zip -Force
+      - name: Upload Windows .exe Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EngFisicaBrasil-Windows-x64
+          path: |
+            dist/EngFisicaBrasil.exe
+            EngFisicaBrasil-Windows-x64.zip
+      - name: Publish Release Assets (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/EngFisicaBrasil.exe
+            EngFisicaBrasil-Windows-x64.zip

@@ -1,0 +1,12 @@
+/data/
+/release-win/
+.env
+__pycache__/
+*.pyc
+*.db
+*.sqlite3
+build/
+dist/
+.venv/
+*.zip
+.DS_Store

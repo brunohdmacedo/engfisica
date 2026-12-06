@@ -1,0 +1,1126 @@
+/**
+ * EngFísica Brasil — Application entry point, state store, hash router,
+ * shell renderer, Google OAuth setup modal, and global notifications.
+ */
+
+import { api } from "./api.js";
+import { renderDiagramView } from "./diagram.js";
+import { renderSubjectDrawer } from "./drawer-subject.js";
+import { buildEnrichedCurriculum, computeMetrics } from "./graph.js";
+import { DAYS_PT, generateClassScheduleForSubjects, hasConflict, toMinutes } from "./scheduler.js";
+import {
+  renderAuthView,
+  renderCurriculumView,
+  renderDashboardView,
+  renderProfileView,
+  renderScheduleView,
+  renderUniversitiesView,
+} from "./views.js";
+
+const ROUTES = ["dashboard", "grade", "diagrama", "horarios", "universidades", "perfil"];
+
+function esc(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escAttr(str) {
+  return esc(str).replace(/'/g, "&#39;");
+}
+
+const store = {
+  catalog: null,
+  universities: [],
+  user: null,
+  googleStatus: { configured: false, redirectUri: "", clientIdHint: "" },
+  oauthError: "",
+  userState: { universityId: "ufscar", progress: {}, schedule: [], customSubjects: [] },
+  route: "dashboard",
+  ui: {
+    authTab: "login",
+    gradeSearch: "",
+    gradeStatusFilter: "all",
+    gradeAxisFilter: "all",
+    gradePeriodFilter: 0,
+    diagramSelectedId: null,
+    diagramCritical: false,
+    diagramColorMode: "status",
+    diagramSearch: "",
+    diagramTransform: null,
+    drawerSubjectId: null,
+    drawerTab: "ementa",
+    mobileScheduleDay: 1,
+    semesterStart: new Date().toISOString().slice(0, 10),
+    semesterWeeks: 16,
+    univRegionFilter: "all",
+    compareA: "ufscar",
+    compareB: "usp-eel",
+  },
+};
+
+const appEl = document.getElementById("app");
+const drawerEl = document.getElementById("subject-drawer");
+const drawerBackdrop = document.getElementById("drawer-backdrop");
+const modalEl = document.getElementById("app-modal");
+const modalBackdrop = document.getElementById("modal-backdrop");
+const toastContainer = document.getElementById("toast-container");
+
+function showToast(msg, type = "info") {
+  const el = document.createElement("div");
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  toastContainer.appendChild(el);
+  setTimeout(() => {
+    el.remove();
+  }, 4000);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("engfisica_theme") || "dark";
+  document.documentElement.setAttribute("data-theme", saved);
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("engfisica_theme", next);
+}
+
+function activeUniversity() {
+  const uid = store.user?.university_id || "ufscar";
+  return store.universities.find((u) => u.id === uid) || store.universities[0];
+}
+
+function parseHashRoute() {
+  const hash = (window.location.hash || "").replace(/^#/, "");
+  return ROUTES.includes(hash) ? hash : "dashboard";
+}
+
+function navigate(route) {
+  store.route = ROUTES.includes(route) ? route : "dashboard";
+  window.location.hash = `#${store.route}`;
+  render();
+}
+
+async function loadCurrentUniversityState() {
+  if (!store.user) return;
+  const uid = store.user.university_id || "ufscar";
+  store.userState = await api.getState(store.user.id, uid);
+}
+
+function startGoogleOAuth({ calendar = true, mode = "login", next = "dashboard" } = {}) {
+  if (!store.googleStatus?.configured) {
+    openGoogleConfigModal({ autoContinueAfterSave: { calendar, mode, next } });
+    return;
+  }
+  const params = new URLSearchParams({
+    calendar: calendar ? "1" : "0",
+    mode,
+    next,
+  });
+  window.location.href = `/api/auth/google/start?${params.toString()}`;
+}
+
+async function runServerGoogleSync(semesterStart, weeks) {
+  const univ = activeUniversity();
+  try {
+    showToast("Sincronizando grade com seu Google Agenda...", "info");
+    const res = await api.syncGoogleCalendarServer({
+      universityId: univ.id,
+      semesterStart,
+      weeks,
+    });
+    showToast(`Google Agenda atualizado: ${res.created} criado(s), ${res.updated} atualizado(s)!`, "success");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function revokeGoogleAccess() {
+  try {
+    const res = await api.revokeGoogle();
+    if (res.user) store.user = res.user;
+    showToast("Conta Google desvinculada e tokens revogados com segurança.", "info");
+    render();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function logoutOtherSessions() {
+  try {
+    await api.logoutAllSessions();
+    showToast("Todas as outras sessões foram encerradas.", "success");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+function getDerivedContext() {
+  const university = activeUniversity();
+  const curriculum = buildEnrichedCurriculum(university, store.catalog, store.userState);
+  const metrics = computeMetrics(curriculum.subjects, curriculum.axes);
+  return {
+    user: store.user,
+    universities: store.universities,
+    university,
+    curriculum,
+    metrics,
+    schedule: store.userState.schedule || [],
+    ui: store.ui,
+    googleStatus: store.googleStatus,
+    rerender: render,
+    onNavigate: navigate,
+    onToggleTheme: toggleTheme,
+    onOpenDetail: openSubjectDrawer,
+    onCycleStatus: cycleSubjectStatus,
+    onSwitchUniversity: switchUniversity,
+    onOpenOnboardingModal: openOnboardingModal,
+    onOpenCustomSubjectModal: openCustomSubjectModal,
+    onMarkPeriodCompleted: markPeriodCompleted,
+    onOpenAddScheduleModal: openScheduleModal,
+    onEditScheduleItem: (id) => {
+      const item = (store.userState.schedule || []).find((s) => s.id === id);
+      if (item) openScheduleModal(item);
+    },
+    onDeleteScheduleItem: deleteScheduleItem,
+    onAutoSuggestWeek: openAutoSuggestModal,
+    onOpenClearScheduleModal: openClearScheduleModal,
+    onSyncPeriod: (period) => syncToPeriod(period, { markNext: true, updateSchedule: true }),
+    onGoogleStart: startGoogleOAuth,
+    onOpenGoogleConfig: () => openGoogleConfigModal(),
+    onServerGoogleSync: runServerGoogleSync,
+    onRevokeGoogle: revokeGoogleAccess,
+    onLogoutAll: logoutOtherSessions,
+    onSaveProfile: saveProfile,
+    onLogout: handleLogout,
+  };
+}
+
+function render() {
+  if (!store.catalog || !store.universities.length) return;
+
+  if (!store.user) {
+    closeDrawer();
+    renderAuthView(appEl, {
+      universities: store.universities,
+      ui: store.ui,
+      googleStatus: store.googleStatus,
+      oauthError: store.oauthError,
+      rerender: render,
+      onToggleTheme: toggleTheme,
+      onGoogleStart: startGoogleOAuth,
+      onOpenGoogleConfig: () => openGoogleConfigModal(),
+      onLogin: async (email, password) => {
+        store.user = await api.login(email, password, store.universities);
+        store.oauthError = "";
+        await loadCurrentUniversityState();
+        store.route = "dashboard";
+        window.location.hash = "#dashboard";
+        showToast(`Bem-vindo(a), ${store.user.name.split(" ")[0]}!`, "success");
+        render();
+      },
+      onRegister: async (payload) => {
+        store.user = await api.register(payload, store.universities);
+        store.oauthError = "";
+        await loadCurrentUniversityState();
+        store.route = "dashboard";
+        window.location.hash = "#dashboard";
+        showToast("Conta criada com sucesso! Marque seus períodos já cursados.", "success");
+        render();
+      },
+      onDemoLogin: async () => {
+        store.user = await api.login("demo@engfisica.br", "engfisica2026", store.universities);
+        store.oauthError = "";
+        await loadCurrentUniversityState();
+        store.route = "dashboard";
+        window.location.hash = "#dashboard";
+        showToast("Conectado à conta demo da UFSCar (5º período)!", "success");
+        render();
+      },
+    });
+    return;
+  }
+
+  const ctx = getDerivedContext();
+  const initials = (store.user.name || "EF")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0].toUpperCase())
+    .join("");
+
+  const navItems = [
+    ["dashboard", "📊", "Painel Geral"],
+    ["grade", "📚", "Grade & Ementas"],
+    ["diagrama", "🕸️", "Diagrama"],
+    ["horarios", "🗓️", "Horários & Agenda"],
+    ["universidades", "🏛️", "Universidades"],
+    ["perfil", "⚙️", "Perfil & Segurança"],
+  ];
+
+  const avatarHtml = store.user.avatar_url
+    ? `<img class="avatar-img" src="${escAttr(store.user.avatar_url)}" alt="${escAttr(store.user.name)}" />`
+    : `<div class="avatar-circle">${esc(initials)}</div>`;
+
+  appEl.innerHTML = `
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+            <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#38bdf8" stroke-width="4" transform="rotate(30 32 32)"/>
+            <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#818cf8" stroke-width="4" transform="rotate(-30 32 32)"/>
+            <circle cx="32" cy="32" r="5" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">EngFísica Brasil</div>
+          <div class="brand-sub">Matriz & Planejamento</div>
+        </div>
+      </div>
+
+      <div class="univ-pill-card" id="sidebar-univ-pill" title="Trocar ou explorar universidades">
+        <div class="univ-pill-label">Universidade Ativa</div>
+        <div class="univ-pill-main">
+          <span style="display:flex;align-items:center;gap:7px;">
+            <span class="univ-dot" style="background:${ctx.university.accentColor}"></span>
+            <span>${esc(ctx.university.acronym)}</span>
+          </span>
+          <span class="small muted">${ctx.metrics.pct}%</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegação principal">
+        ${navItems
+          .map(
+            ([key, icon, label]) => `
+          <button class="nav-btn ${store.route === key ? "active" : ""}" data-nav="${key}">
+            <span class="nav-icon">${icon}</span>
+            <span>${label}</span>
+          </button>
+        `
+          )
+          .join("")}
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-sm" id="sidebar-theme-btn" style="width:100%;">🌓 Alternar Tema</button>
+        <div class="user-mini-card">
+          ${avatarHtml}
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:600;font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(store.user.name)}</div>
+            <div class="small muted" style="font-size:0.74rem;">${store.user.current_period}º Período ${store.user.google_connected ? "· Google ✓" : ""}</div>
+          </div>
+          <button class="btn btn-sm" id="sidebar-logout-btn" title="Sair">⎋</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="mobile-topbar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="univ-dot" style="background:${ctx.university.accentColor}"></span>
+          <strong>EngFísica · ${esc(ctx.university.acronym)}</strong>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-completed">${ctx.metrics.pct}%</span>
+          <button class="btn btn-sm" id="mobile-theme-btn">🌓</button>
+          <button class="btn btn-sm" data-nav="perfil">⚙️</button>
+        </div>
+      </header>
+
+      <main class="page-content" id="page-content"></main>
+
+      <nav class="mobile-bottomnav" aria-label="Navegação móvel">
+        ${navItems
+          .slice(0, 5)
+          .map(
+            ([key, icon, label]) => `
+          <button class="bottom-nav-btn ${store.route === key ? "active" : ""}" data-nav="${key}">
+            <span style="font-size:1.1rem;">${icon}</span>
+            <span>${label.split(" ")[0]}</span>
+          </button>
+        `
+          )
+          .join("")}
+      </nav>
+    </div>
+  `;
+
+  appEl.querySelectorAll("[data-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => navigate(btn.dataset.nav));
+  });
+  appEl.querySelector("#sidebar-univ-pill").addEventListener("click", () => navigate("universidades"));
+  appEl.querySelector("#sidebar-theme-btn").addEventListener("click", toggleTheme);
+  appEl.querySelector("#mobile-theme-btn").addEventListener("click", toggleTheme);
+  appEl.querySelector("#sidebar-logout-btn").addEventListener("click", handleLogout);
+
+  const pageEl = document.getElementById("page-content");
+  if (store.route === "dashboard") renderDashboardView(pageEl, ctx);
+  else if (store.route === "grade") renderCurriculumView(pageEl, ctx);
+  else if (store.route === "diagrama") {
+    renderDiagramView(pageEl, {
+      ...ctx,
+      onSelectSubject: (id) => {
+        store.ui.diagramSelectedId = id;
+        render();
+      },
+    });
+  } else if (store.route === "horarios") renderScheduleView(pageEl, ctx);
+  else if (store.route === "universidades") renderUniversitiesView(pageEl, ctx);
+  else if (store.route === "perfil") renderProfileView(pageEl, ctx);
+
+  if (store.ui.drawerSubjectId) {
+    const subj = ctx.curriculum.byId.get(store.ui.drawerSubjectId);
+    if (subj) {
+      renderSubjectDrawer(drawerEl, drawerBackdrop, {
+        subject: subj,
+        byId: ctx.curriculum.byId,
+        university: ctx.university,
+        schedule: ctx.schedule,
+        user: ctx.user,
+        activeTab: store.ui.drawerTab,
+        onClose: closeDrawer,
+        onTabChange: (tab) => {
+          store.ui.drawerTab = tab;
+          render();
+        },
+        onUpdateProgress: updateSubjectProgress,
+        onOpenSubject: openSubjectDrawer,
+        onAddStudySlot: async (subject, slot) => {
+          const item = {
+            subjectId: subject.id,
+            title: `Estudo: ${subject.name}`,
+            kind: "study",
+            dayOfWeek: slot.dayOfWeek,
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+            location: "Plano de Estudo",
+            professor: "",
+            color: subject.axisColor || "#38bdf8",
+          };
+          const created = await api.addScheduleItem(store.user.id, ctx.university.id, item);
+          store.userState.schedule.push(created);
+          showToast(`Adicionado: ${DAYS_PT[slot.dayOfWeek]} ${slot.startTime}–${slot.endTime}`, "success");
+          render();
+        },
+        onDeleteCustomSubject: async (sid) => {
+          await api.deleteCustomSubject(store.user.id, ctx.university.id, sid);
+          store.userState.customSubjects = store.userState.customSubjects.filter((c) => c.id !== sid);
+          delete store.userState.progress[sid];
+          closeDrawer();
+          showToast("Disciplina personalizada removida.", "info");
+          render();
+        },
+      });
+    } else {
+      closeDrawer();
+    }
+  }
+}
+
+/* ============================================================================
+   ACTIONS & MODALS
+============================================================================ */
+function openSubjectDrawer(subjectId) {
+  store.ui.drawerSubjectId = subjectId;
+  render();
+}
+
+function closeDrawer() {
+  store.ui.drawerSubjectId = null;
+  drawerEl.classList.add("hidden");
+  drawerBackdrop.classList.add("hidden");
+  drawerEl.innerHTML = "";
+}
+
+function closeModal() {
+  modalEl.classList.add("hidden");
+  modalBackdrop.classList.add("hidden");
+  modalEl.innerHTML = "";
+}
+
+async function updateSubjectProgress(subjectId, patch) {
+  const uid = activeUniversity().id;
+  const prev = store.userState.progress[subjectId] || { status: "pending", grade: null, checkedTopics: [], notes: "" };
+  const next = { ...prev, ...patch, subjectId };
+  store.userState.progress[subjectId] = next;
+  const res = await api.saveProgress(store.user.id, uid, next);
+  if (next.status === "completed") {
+    const before = store.userState.schedule.length;
+    store.userState.schedule = store.userState.schedule.filter((s) => s.subjectId !== subjectId);
+    const removed = res?.removedScheduleCount ?? (before - store.userState.schedule.length);
+    if (removed > 0) {
+      showToast(`${removed} horário(s) dessa disciplina já cursada foram removidos da agenda.`, "info");
+    }
+  }
+  render();
+}
+
+async function cycleSubjectStatus(subjectId) {
+  const prev = store.userState.progress[subjectId]?.status || "pending";
+  const order = { pending: "in_progress", in_progress: "completed", completed: "pending" };
+  const nextStatus = order[prev] || "in_progress";
+  await updateSubjectProgress(subjectId, { status: nextStatus });
+  const label = nextStatus === "completed" ? "Concluída" : nextStatus === "in_progress" ? "Cursando" : "Pendente";
+  showToast(`Status atualizado para: ${label}`, "success");
+}
+
+async function markPeriodCompleted(period) {
+  const univ = activeUniversity();
+  const items = [...univ.subjects, ...(store.userState.customSubjects || [])]
+    .filter((s) => s.period === period)
+    .map((s) => ({
+      ...(store.userState.progress[s.id] || {}),
+      subjectId: s.id,
+      status: "completed",
+    }));
+  const completedSet = new Set(items.map((it) => it.subjectId));
+  for (const it of items) store.userState.progress[it.subjectId] = it;
+  const res = await api.saveProgress(store.user.id, univ.id, items);
+  const before = store.userState.schedule.length;
+  store.userState.schedule = store.userState.schedule.filter((s) => !completedSet.has(s.subjectId));
+  const removed = res?.removedScheduleCount ?? (before - store.userState.schedule.length);
+  showToast(
+    removed > 0
+      ? `${period}º período concluído e ${removed} horário(s) antigos removidos!`
+      : `${period}º período marcado como concluído!`,
+    "success"
+  );
+  render();
+}
+
+async function syncToPeriod(targetPeriod, { markNext = true, updateSchedule = true } = {}) {
+  const period = Math.max(1, Math.min(10, Number(targetPeriod) || 1));
+  const until = period - 1;
+  const univ = activeUniversity();
+  const allSubs = [...univ.subjects, ...(store.userState.customSubjects || [])];
+  const items = [];
+  for (const s of allSubs) {
+    let status = "pending";
+    if (s.period <= until) status = "completed";
+    else if (markNext && s.period === period) status = "in_progress";
+    const prev = store.userState.progress[s.id] || {};
+    const next = { ...prev, subjectId: s.id, status };
+    store.userState.progress[s.id] = next;
+    items.push(next);
+  }
+  const progRes = await api.saveProgress(store.user.id, univ.id, items);
+  store.user = await api.updateProfile(store.user.id, { current_period: period });
+
+  let removedCount = progRes?.removedScheduleCount || 0;
+  let addedCount = 0;
+  if (updateSchedule) {
+    const clearRes = await api.clearSchedule(store.user.id, univ.id, "non_in_progress");
+    removedCount += clearRes?.deleted || 0;
+    const inProgressIds = new Set(items.filter((i) => i.status === "in_progress").map((i) => i.subjectId));
+    store.userState.schedule = store.userState.schedule.filter(
+      (ev) => !ev.subjectId || inProgressIds.has(ev.subjectId)
+    );
+
+    const enriched = buildEnrichedCurriculum(univ, store.catalog, store.userState);
+    const activeSubjs = enriched.subjects.filter((s) => s.effectiveStatus === "in_progress");
+    const newClasses = generateClassScheduleForSubjects(activeSubjs, store.userState.schedule);
+    if (newClasses.length > 0) {
+      const created = await api.addScheduleBulk(store.user.id, univ.id, newClasses);
+      store.userState.schedule.push(...created);
+      addedCount = created.length;
+    }
+  }
+
+  if (updateSchedule) {
+    showToast(
+      `${period}º período ativado! ${removedCount} horário(s) antigos removidos e ${addedCount} aula(s) geradas.`,
+      "success"
+    );
+  } else {
+    showToast(`Grade atualizada para o ${period}º período!`, "success");
+  }
+  render();
+}
+
+async function switchUniversity(newUnivId) {
+  if (!store.user) return;
+  store.user = await api.updateProfile(store.user.id, { university_id: newUnivId });
+  store.ui.diagramSelectedId = null;
+  store.ui.diagramTransform = null;
+  store.ui.gradePeriodFilter = 0;
+  await loadCurrentUniversityState();
+  showToast(`Matriz alterada para ${activeUniversity().acronym}.`, "success");
+  render();
+}
+
+async function saveProfile(patch) {
+  const prevUniv = store.user.university_id;
+  const prevPeriod = Number(store.user.current_period);
+  const { syncScheduleWithPeriod, ...profilePatch } = patch;
+  store.user = await api.updateProfile(store.user.id, profilePatch);
+  if (profilePatch.university_id && profilePatch.university_id !== prevUniv) {
+    store.ui.diagramTransform = null;
+    await loadCurrentUniversityState();
+  }
+  if (syncScheduleWithPeriod && Number(profilePatch.current_period) !== prevPeriod) {
+    await syncToPeriod(profilePatch.current_period, { markNext: true, updateSchedule: true });
+    return;
+  }
+  showToast("Preferências salvas com sucesso!", "success");
+  render();
+}
+
+async function handleLogout() {
+  await api.logout();
+  store.user = null;
+  store.ui.drawerSubjectId = null;
+  render();
+}
+
+async function deleteScheduleItem(id) {
+  const univ = activeUniversity();
+  await api.deleteScheduleItem(store.user.id, univ.id, id);
+  store.userState.schedule = store.userState.schedule.filter((s) => s.id !== id);
+  showToast("Horário removido.", "info");
+  render();
+}
+
+function openGoogleConfigModal(opts = {}) {
+  const redirectUri = store.googleStatus?.redirectUri || `${window.location.origin}/api/auth/google/callback`;
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">⚙️ Configurar Login Google + Agenda (OAuth 2.0)</h3>
+      <button class="btn btn-icon" id="modal-close">✕</button>
+    </div>
+    <p class="small muted" style="margin-top:0;">
+      Por segurança, o Google exige credenciais OAuth próprias da sua instância local. Suas chaves ficam salvas apenas no servidor (<span class="mono">data/oauth_config.json</span>, permissão <span class="mono">0600</span>) e nunca são expostas ao navegador.
+    </p>
+    <ol class="small muted" style="padding-left:18px;display:flex;flex-direction:column;gap:5px;margin-bottom:14px;">
+      <li>Acesse <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console → Credenciais</a> e ative a <strong>Google Calendar API</strong>.</li>
+      <li>Crie um <strong>ID do cliente OAuth → Aplicativo da Web</strong>.</li>
+      <li>Adicione exatamente este <strong>URI de redirecionamento autorizado</strong>:
+        <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
+          <input id="gcfg-redirect" type="text" class="input mono" readonly value="${escAttr(redirectUri)}" style="font-size:0.78rem;padding:6px 8px;" />
+          <button type="button" class="btn btn-sm" id="gcfg-copy-uri">Copiar</button>
+        </div>
+      </li>
+    </ol>
+    <form id="gcfg-form" class="form-grid">
+      <div class="field">
+        <label for="gcfg-cid">Google Client ID</label>
+        <input id="gcfg-cid" type="text" class="input mono" required placeholder="1234567890-xxx.apps.googleusercontent.com" />
+      </div>
+      <div class="field">
+        <label for="gcfg-secret">Google Client Secret</label>
+        <input id="gcfg-secret" type="password" class="input mono" required placeholder="GOCSPX-..." />
+      </div>
+      <div id="gcfg-err" class="small" style="color:var(--danger);display:none;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button type="button" class="btn" id="gcfg-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary">${opts.autoContinueAfterSave ? "Salvar e Continuar com Google" : "Salvar Credenciais"}</button>
+      </div>
+    </form>
+  `;
+
+  modalEl.querySelector("#modal-close").onclick = closeModal;
+  modalEl.querySelector("#gcfg-cancel").onclick = closeModal;
+  modalEl.querySelector("#gcfg-copy-uri").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(redirectUri);
+      showToast("URI de redirecionamento copiado!", "success");
+    } catch {
+      modalEl.querySelector("#gcfg-redirect").select();
+    }
+  };
+  modalEl.querySelector("#gcfg-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const errEl = modalEl.querySelector("#gcfg-err");
+    try {
+      await api.saveGoogleConfig(
+        modalEl.querySelector("#gcfg-cid").value.trim(),
+        modalEl.querySelector("#gcfg-secret").value.trim()
+      );
+      store.googleStatus = await api.getGoogleStatus();
+      closeModal();
+      showToast("Google OAuth configurado com segurança!", "success");
+      if (opts.autoContinueAfterSave) {
+        startGoogleOAuth(opts.autoContinueAfterSave);
+      } else {
+        render();
+      }
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.style.display = "block";
+    }
+  };
+}
+
+function openClearScheduleModal() {
+  const univ = activeUniversity();
+  const schedule = store.userState.schedule || [];
+  const studyCount = schedule.filter((s) => s.kind === "study").length;
+  const completedCount = schedule.filter((s) => store.userState.progress[s.subjectId]?.status === "completed").length;
+
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">🗑️ Limpar Horários da Agenda</h3>
+      <button class="btn btn-icon" id="modal-close">✕</button>
+    </div>
+    <p class="small muted" style="margin-top:0;">Escolha o que deseja limpar na sua grade semanal da <strong>${esc(univ.acronym)}</strong>:</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+      <button class="btn" id="clr-study" ${studyCount === 0 ? "disabled" : ""} style="justify-content:space-between;">
+        <span>📝 Limpar apenas blocos de estudo</span>
+        <span class="badge badge-in_progress">${studyCount}</span>
+      </button>
+      <button class="btn" id="clr-completed" ${completedCount === 0 ? "disabled" : ""} style="justify-content:space-between;">
+        <span>✓ Remover horários de disciplinas já cursadas</span>
+        <span class="badge badge-completed">${completedCount}</span>
+      </button>
+      <button class="btn btn-danger" id="clr-all" ${schedule.length === 0 ? "disabled" : ""} style="justify-content:space-between;">
+        <span>⚠️ Limpar toda a grade de horários (aulas + estudos)</span>
+        <span class="badge badge-locked">${schedule.length}</span>
+      </button>
+    </div>
+    <div style="text-align:right;">
+      <button class="btn" id="clr-cancel">Cancelar</button>
+    </div>
+  `;
+
+  modalEl.querySelector("#modal-close").onclick = closeModal;
+  modalEl.querySelector("#clr-cancel").onclick = closeModal;
+
+  const runClear = async (scope, label) => {
+    const res = await api.clearSchedule(store.user.id, univ.id, scope);
+    if (scope === "study") {
+      store.userState.schedule = store.userState.schedule.filter((s) => s.kind !== "study");
+    } else if (scope === "completed") {
+      store.userState.schedule = store.userState.schedule.filter(
+        (s) => store.userState.progress[s.subjectId]?.status !== "completed"
+      );
+    } else {
+      store.userState.schedule = [];
+    }
+    closeModal();
+    showToast(`${res?.deleted ?? 0} ${label} removido(s).`, "info");
+    render();
+  };
+
+  modalEl.querySelector("#clr-study").onclick = () => runClear("study", "bloco(s) de estudo");
+  modalEl.querySelector("#clr-completed").onclick = () => runClear("completed", "horário(s) de matérias concluídas");
+  modalEl.querySelector("#clr-all").onclick = () => runClear("all", "horário(s)");
+}
+
+function openOnboardingModal() {
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">⚡ Atualização Rápida por Período</h3>
+      <button class="btn btn-icon" id="modal-close">✕</button>
+    </div>
+    <p class="small muted">Marque rapidamente todos os períodos anteriores como <strong>Concluídos</strong>, o período atual como <strong>Cursando</strong> e sincronize os horários.</p>
+    <form id="onboard-form" class="form-grid">
+      <div class="field">
+        <label for="onb-completed-until">Concluí todas as disciplinas até o período:</label>
+        <select id="onb-completed-until" class="select">
+          <option value="0">Nenhum (estou no 1º período)</option>
+          ${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${(store.user.current_period - 1) === i + 1 ? "selected" : ""}>Até o ${i + 1}º Período</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="onb-mark-next" checked /> Marcar o período seguinte como "Cursando"</label>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="onb-sync-sched" checked /> Atualizar horários de aula para o novo período (removendo os já cursados)</label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button type="button" class="btn" id="onb-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Aplicar na Grade</button>
+      </div>
+    </form>
+  `;
+  modalEl.querySelector("#modal-close").onclick = closeModal;
+  modalEl.querySelector("#onb-cancel").onclick = closeModal;
+  modalEl.querySelector("#onboard-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const until = Number(modalEl.querySelector("#onb-completed-until").value);
+    const markNext = modalEl.querySelector("#onb-mark-next").checked;
+    const updateSchedule = modalEl.querySelector("#onb-sync-sched").checked;
+    closeModal();
+    await syncToPeriod(Math.min(10, until + 1), { markNext, updateSchedule });
+  };
+}
+
+function openCustomSubjectModal() {
+  const univ = activeUniversity();
+  const axes = store.catalog.axes || {};
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">+ Adicionar Disciplina / Optativa</h3>
+      <button class="btn btn-icon" id="modal-close">✕</button>
+    </div>
+    <form id="custom-subj-form" class="form-grid">
+      <div class="form-row-2">
+        <div class="field">
+          <label for="cs-code">Código</label>
+          <input id="cs-code" type="text" class="input" required placeholder="Ex: OPT-401" />
+        </div>
+        <div class="field">
+          <label for="cs-period">Período</label>
+          <select id="cs-period" class="select">
+            ${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${i + 1 === 9 ? "selected" : ""}>${i + 1}º Período</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cs-name">Nome da Disciplina</label>
+        <input id="cs-name" type="text" class="input" required placeholder="Ex: Computação Quântica Aplicada" />
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="cs-axis">Eixo Temático</label>
+          <select id="cs-axis" class="select">
+            ${Object.entries(axes).map(([k, ax]) => `<option value="${k}">${esc(ax.label)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="cs-hours">Carga Horária (h)</label>
+          <input id="cs-hours" type="number" class="input" value="60" min="15" max="360" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="cs-summary">Ementa Resumida</label>
+        <textarea id="cs-summary" rows="3" class="textarea" placeholder="Qubits, portas lógicas quânticas, algoritmos de Deutsch-Jozsa e Shor..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button type="button" class="btn" id="cs-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar na Grade</button>
+      </div>
+    </form>
+  `;
+  modalEl.querySelector("#modal-close").onclick = closeModal;
+  modalEl.querySelector("#cs-cancel").onclick = closeModal;
+  modalEl.querySelector("#custom-subj-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const hours = Number(modalEl.querySelector("#cs-hours").value) || 60;
+    const subj = await api.addCustomSubject(store.user.id, univ.id, {
+      code: modalEl.querySelector("#cs-code").value,
+      name: modalEl.querySelector("#cs-name").value,
+      period: Number(modalEl.querySelector("#cs-period").value),
+      axis: modalEl.querySelector("#cs-axis").value,
+      hours,
+      credits: Math.max(1, Math.round(hours / 15)),
+      summary: modalEl.querySelector("#cs-summary").value,
+    });
+    store.userState.customSubjects.push(subj);
+    closeModal();
+    showToast(`Disciplina "${subj.name}" adicionada!`, "success");
+    render();
+  };
+}
+
+function openScheduleModal(existing = null) {
+  const univ = activeUniversity();
+  const allSubjects = [...univ.subjects, ...(store.userState.customSubjects || [])].sort((a, b) => a.period - b.period);
+  const isEdit = Boolean(existing && existing.id);
+
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">${isEdit ? "Editar Horário" : "+ Cadastrar Aula ou Bloco de Estudo"}</h3>
+      <button class="btn btn-icon" id="modal-close">✕</button>
+    </div>
+    <form id="sched-form" class="form-grid">
+      <div class="form-row-2">
+        <div class="field">
+          <label for="sf-kind">Tipo</label>
+          <select id="sf-kind" class="select">
+            <option value="class" ${existing?.kind === "study" ? "" : "selected"}>📘 Aula Regular</option>
+            <option value="study" ${existing?.kind === "study" ? "selected" : ""}>📝 Bloco de Estudo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sf-subject">Vincular à Disciplina</label>
+          <select id="sf-subject" class="select">
+            <option value="">Outra atividade / Livre</option>
+            ${allSubjects
+              .map(
+                (s) => `<option value="${s.id}" ${existing?.subjectId === s.id ? "selected" : ""}>${s.period}º P · ${esc(s.name)}</option>`
+              )
+              .join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sf-title">Título do Evento</label>
+        <input id="sf-title" type="text" class="input" required value="${escAttr(existing?.title || "")}" placeholder="Ex: Mecânica Quântica — Teórica" />
+      </div>
+
+      ${
+        isEdit
+          ? `
+        <div class="field">
+          <label for="sf-day">Dia da Semana</label>
+          <select id="sf-day" class="select">
+            ${[1, 2, 3, 4, 5, 6].map((d) => `<option value="${d}" ${Number(existing.dayOfWeek) === d ? "selected" : ""}>${DAYS_PT[d]}</option>`).join("")}
+          </select>
+        </div>
+      `
+          : `
+        <div class="field">
+          <label>Dias da Semana (selecione 1 ou mais)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${[1, 2, 3, 4, 5, 6]
+              .map(
+                (d) => `
+              <label class="chip">
+                <input type="checkbox" name="sf-days" value="${d}" ${d === 1 ? "checked" : ""} />
+                <span>${DAYS_PT[d]}</span>
+              </label>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+      }
+
+      <div class="form-row-2">
+        <div class="field">
+          <label for="sf-start">Início</label>
+          <input id="sf-start" type="time" class="input" value="${escAttr(existing?.startTime || "08:00")}" required />
+        </div>
+        <div class="field">
+          <label for="sf-end">Término</label>
+          <input id="sf-end" type="time" class="input" value="${escAttr(existing?.endTime || "10:00")}" required />
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label for="sf-loc">Sala / Local</label>
+          <input id="sf-loc" type="text" class="input" value="${escAttr(existing?.location || "")}" placeholder="Ex: AT-7 · Sala 112" />
+        </div>
+        <div class="field">
+          <label for="sf-prof">Professor (opcional)</label>
+          <input id="sf-prof" type="text" class="input" value="${escAttr(existing?.professor || "")}" placeholder="Ex: Prof. Silva" />
+        </div>
+      </div>
+
+      <div id="sf-conflict-warn" class="small" style="color:var(--available);display:none;"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+        ${isEdit ? `<button type="button" class="btn btn-danger" id="sf-delete">Excluir</button>` : `<span></span>`}
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="sf-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">${isEdit ? "Salvar Alterações" : "Adicionar Horário"}</button>
+        </div>
+      </div>
+    </form>
+  `;
+
+  const subjSelect = modalEl.querySelector("#sf-subject");
+  const titleInput = modalEl.querySelector("#sf-title");
+  const kindSelect = modalEl.querySelector("#sf-kind");
+  subjSelect.addEventListener("change", () => {
+    const s = allSubjects.find((x) => x.id === subjSelect.value);
+    if (s && !isEdit) {
+      titleInput.value = kindSelect.value === "study" ? `Estudo: ${s.name}` : s.name;
+    }
+  });
+
+  modalEl.querySelector("#modal-close").onclick = closeModal;
+  modalEl.querySelector("#sf-cancel").onclick = closeModal;
+
+  if (isEdit) {
+    modalEl.querySelector("#sf-delete").onclick = async () => {
+      await deleteScheduleItem(existing.id);
+      closeModal();
+    };
+  }
+
+  modalEl.querySelector("#sched-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const startTime = modalEl.querySelector("#sf-start").value;
+    const endTime = modalEl.querySelector("#sf-end").value;
+    const startMin = toMinutes(startTime);
+    const endMin = toMinutes(endTime);
+    const warn = modalEl.querySelector("#sf-conflict-warn");
+
+    if (endMin <= startMin) {
+      warn.textContent = "O horário de término deve ser posterior ao início.";
+      warn.style.display = "block";
+      return;
+    }
+
+    const subjObj = allSubjects.find((x) => x.id === subjSelect.value);
+    const axisColor = subjObj ? store.catalog.axes[subjObj.axis]?.color || "#38bdf8" : "#38bdf8";
+
+    const basePayload = {
+      subjectId: subjSelect.value || null,
+      title: titleInput.value.trim(),
+      kind: kindSelect.value,
+      startTime,
+      endTime,
+      location: modalEl.querySelector("#sf-loc").value.trim(),
+      professor: modalEl.querySelector("#sf-prof").value.trim(),
+      color: axisColor,
+    };
+
+    if (isEdit) {
+      const dayOfWeek = Number(modalEl.querySelector("#sf-day").value);
+      if (hasConflict(store.userState.schedule, dayOfWeek, startMin, endMin, existing.id)) {
+        warn.textContent = `Atenção: existe sobreposição em ${DAYS_PT[dayOfWeek]} nesse horário.`;
+        warn.style.display = "block";
+      }
+      await api.updateScheduleItem(store.user.id, univ.id, existing.id, { ...basePayload, dayOfWeek });
+      store.userState.schedule = store.userState.schedule.map((s) => (s.id === existing.id ? { ...s, ...basePayload, dayOfWeek } : s));
+      closeModal();
+      showToast("Horário atualizado!", "success");
+      render();
+      return;
+    }
+
+    const days = Array.from(modalEl.querySelectorAll('input[name="sf-days"]:checked')).map((c) => Number(c.value));
+    if (!days.length) {
+      warn.textContent = "Selecione pelo menos um dia da semana.";
+      warn.style.display = "block";
+      return;
+    }
+
+    const created = await api.addScheduleBulk(
+      store.user.id,
+      univ.id,
+      days.map((d) => ({ ...basePayload, dayOfWeek: d }))
+    );
+    store.userState.schedule.push(...created);
+    closeModal();
+    showToast(`${created.length} horário(s) adicionado(s) à agenda!`, "success");
+    render();
+  };
+}
+
+function openAutoSuggestModal(suggestions) {
+  const univ = activeUniversity();
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+
+  if (!suggestions.length) {
+    modalEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">✨ Plano Automático de Estudos</h3>
+        <button class="btn btn-icon" id="modal-close">✕</button>
+      </div>
+      <p class="muted">Todas as suas disciplinas marcadas como <strong>Cursando</strong> já possuem blocos de estudo equivalentes à carga recomendada (ou não há disciplinas em andamento).</p>
+      <div style="text-align:right;"><button class="btn btn-primary" id="ok-close">Entendi</button></div>
+    `;
+    modalEl.querySelector("#modal-close").onclick = closeModal;
+    modalEl.querySelector("#ok-close").onclick = closeModal;
+    return;
+  }
+
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">✨ Horários Livres Sugeridos (${suggestions.length} blocos)</h3>
+      <button class="btn btn-icon" id="modal-close">✕</button>
+    </div>
+    <p class="small muted">Baseado nas disciplinas que você está cursando, nas suas aulas já cadastradas e nos turnos preferidos do seu perfil.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;margin-bottom:14px;">
+      ${suggestions
+        .map(
+          (s, idx) => `
+        <label style="display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);cursor:pointer;">
+          <input type="checkbox" name="auto-sug" value="${idx}" checked style="margin-top:4px;" />
+          <div>
+            <strong>${esc(s.title)}</strong>
+            <div class="small muted">${DAYS_PT[s.dayOfWeek]} · <span class="mono">${s.startTime}–${s.endTime}</span> · ${esc(s.reason)}</div>
+          </div>
+        </label>
+      `
+        )
+        .join("")}
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn" id="auto-cancel">Cancelar</button>
+      <button class="btn btn-primary" id="auto-apply">Adicionar Selecionados</button>
+    </div>
+  `;
+
+  modalEl.querySelector("#modal-close").onclick = closeModal;
+  modalEl.querySelector("#auto-cancel").onclick = closeModal;
+  modalEl.querySelector("#auto-apply").onclick = async () => {
+    const selected = Array.from(modalEl.querySelectorAll('input[name="auto-sug"]:checked')).map((c) => suggestions[Number(c.value)]);
+    if (!selected.length) return closeModal();
+    const created = await api.addScheduleBulk(store.user.id, univ.id, selected);
+    store.userState.schedule.push(...created);
+    closeModal();
+    showToast(`${created.length} blocos de estudo adicionados!`, "success");
+    render();
+  };
+}
+
+/* ============================================================================
+   BOOT
+============================================================================ */
+async function boot() {
+  initTheme();
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  modalBackdrop.addEventListener("click", closeModal);
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!modalEl.classList.contains("hidden")) closeModal();
+      else if (!drawerEl.classList.contains("hidden")) closeDrawer();
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    store.route = parseHashRoute();
+    render();
+  });
+
+  const qs = new URLSearchParams(window.location.search);
+  const linkedFlag = qs.get("google_linked") === "1";
+  const oauthErr = qs.get("oauth_error") || "";
+  if (oauthErr) store.oauthError = oauthErr;
+
+  try {
+    const [{ catalog, universities }, googleStatus] = await Promise.all([
+      api.loadDatasets(),
+      api.getGoogleStatus().catch(() => ({ configured: false, redirectUri: "", clientIdHint: "" })),
+    ]);
+    store.catalog = catalog;
+    store.universities = universities;
+    store.googleStatus = googleStatus;
+    store.route = parseHashRoute();
+    store.user = await api.restoreSession(universities);
+    if (store.user) {
+      await loadCurrentUniversityState();
+    }
+    if (linkedFlag || oauthErr) {
+      const cleanUrl = `${window.location.pathname}${window.location.hash || ""}`;
+      window.history.replaceState({}, "", cleanUrl);
+    }
+    render();
+    if (linkedFlag && store.user) {
+      showToast("Conta Google e Google Agenda vinculados com segurança!", "success");
+    }
+  } catch (err) {
+    appEl.innerHTML = `
+      <div class="boot-loader">
+        <h2>Erro ao inicializar EngFísica Brasil</h2>
+        <p class="muted">${esc(err.message)}</p>
+        <button class="btn btn-primary" onclick="location.reload()">Tentar novamente</button>
+      </div>
+    `;
+  }
+}
+
+boot();

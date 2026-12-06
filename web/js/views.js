@@ -37,7 +37,7 @@ const GOOGLE_G_SVG = `
    1. AUTH VIEW
 ============================================================================ */
 export function renderAuthView(container, ctx) {
-  const { universities, ui, googleStatus, oauthError, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onToggleTheme } = ctx;
+  const { universities, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onToggleTheme } = ctx;
   const mode = ui.authTab || "login";
   const gConfigured = Boolean(googleStatus?.configured);
 
@@ -58,7 +58,10 @@ export function renderAuthView(container, ctx) {
               <div class="brand-sub">Mapa Nacional de Graduação</div>
             </div>
           </div>
-          <button class="btn btn-sm" id="auth-theme-btn">🌓 Alternar Tema</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="auth-bg-btn" title="Alternar fundo dinâmico de Engenharia Física">⚛️ Fundo: ${esc(bgModeLabel || "Dinâmico")}</button>
+            <button class="btn btn-sm" id="auth-theme-btn">🌓 Alternar Tema</button>
+          </div>
         </div>
 
         <div>
@@ -210,6 +213,7 @@ export function renderAuthView(container, ctx) {
   `;
 
   container.querySelector("#auth-theme-btn").addEventListener("click", onToggleTheme);
+  container.querySelector("#auth-bg-btn")?.addEventListener("click", () => onCycleBgMode && onCycleBgMode());
   container.querySelector("#btn-auth-install-pwa").addEventListener("click", () => onInstallPwa && onInstallPwa());
   container.querySelector("#btn-google-login").addEventListener("click", () => {
     const includeCal = container.querySelector("#chk-google-cal").checked;

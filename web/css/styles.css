@@ -4,6 +4,9 @@
   --surface: #121c34;
   --surface-2: #192544;
   --surface-hover: #1e2d52;
+  --surface-glass: rgba(18, 28, 52, 0.78);
+  --surface-2-glass: rgba(25, 37, 68, 0.78);
+  --elevated-glass: rgba(14, 22, 41, 0.84);
   --border: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(148, 163, 184, 0.3);
   --text: #f1f5f9;
@@ -41,6 +44,9 @@
   --surface: #ffffff;
   --surface-2: #f8fafc;
   --surface-hover: #eef2ff;
+  --surface-glass: rgba(255, 255, 255, 0.80);
+  --surface-2-glass: rgba(248, 250, 252, 0.82);
+  --elevated-glass: rgba(255, 255, 255, 0.86);
   --border: rgba(15, 23, 42, 0.1);
   --border-strong: rgba(15, 23, 42, 0.2);
   --text: #0f172a;
@@ -124,8 +130,25 @@ button, input, select, textarea {
   to { transform: rotate(360deg); }
 }
 
-/* App Shell Layout */
+/* Interactive Physics Background Canvas & App Shell */
+.physics-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+html[data-bg="off"] .physics-bg-canvas {
+  opacity: 0;
+}
+
 .app-shell {
+  position: relative;
+  z-index: 1;
+  background: transparent;
   min-height: 100vh;
   display: flex;
   width: 100%;
@@ -134,7 +157,9 @@ button, input, select, textarea {
 .sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
-  background: var(--bg-elevated);
+  background: var(--elevated-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -154,15 +179,33 @@ button, input, select, textarea {
   padding: 6px 8px;
 }
 
-.brand-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.25));
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
+.brand-logo svg {
+  transition: transform 0.35s ease;
+}
+
+.brand-logo svg ellipse {
+  transform-origin: 32px 32px;
+  animation: orbitSpin 18s linear infinite;
+}
+
+.brand-logo svg ellipse:nth-of-type(2) {
+  animation-direction: reverse;
+  animation-duration: 24s;
+}
+
+.brand-logo svg circle {
+  transform-origin: 32px 32px;
+  animation: orbitPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.18); opacity: 1; }
 }
 
 .brand-title {
@@ -324,7 +367,9 @@ button, input, select, textarea {
   left: 0;
   right: 0;
   height: var(--bottomnav-h);
-  background: var(--bg-elevated);
+  background: var(--elevated-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
   z-index: 30;
   padding: 4px 6px env(safe-area-inset-bottom);
@@ -391,11 +436,18 @@ button, input, select, textarea {
 }
 
 .card {
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 18px;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  border-color: rgba(56, 189, 248, 0.28);
 }
 
 .card-title {
@@ -579,9 +631,8 @@ button, input, select, textarea {
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  background: radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
-              radial-gradient(circle at 85% 80%, rgba(129, 140, 248, 0.14), transparent 45%),
-              var(--bg);
+  background: radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.12), transparent 46%),
+              radial-gradient(circle at 85% 80%, rgba(129, 140, 248, 0.12), transparent 46%);
 }
 
 .auth-hero {
@@ -609,10 +660,19 @@ button, input, select, textarea {
 
 .auth-feature {
   min-width: 0;
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 13px;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-feature:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.35);
+  box-shadow: var(--shadow-sm);
 }
 
 .auth-feature strong {
@@ -633,11 +693,14 @@ button, input, select, textarea {
   width: 100%;
   max-width: 450px;
   min-width: 0;
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: 28px;
   box-shadow: var(--shadow-lg);
+  animation: viewReveal 0.28s ease-out;
 }
 
 .auth-card .btn {
@@ -840,13 +903,19 @@ button, input, select, textarea {
 }
 
 .kpi-card {
-  background: var(--surface-2);
+  background: var(--surface-2-glass);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: transform 0.16s ease, border-color 0.2s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.35);
 }
 
 .kpi-value {
@@ -884,9 +953,11 @@ button, input, select, textarea {
 }
 
 .bar-fill {
+  position: relative;
   height: 100%;
   border-radius: 999px;
   transition: width 0.35s ease;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
 }
 
 .period-bars {
@@ -959,7 +1030,9 @@ button, input, select, textarea {
   gap: 10px;
   margin-bottom: 10px;
   padding: 10px 14px;
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
@@ -971,7 +1044,9 @@ button, input, select, textarea {
 }
 
 .subject-card {
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-left: 4px solid var(--locked);
   border-radius: var(--radius-md);
@@ -1049,7 +1124,9 @@ button, input, select, textarea {
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
@@ -1060,13 +1137,21 @@ button, input, select, textarea {
   min-height: 520px;
   background:
     radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.14) 1px, transparent 0) 0 0 / 24px 24px,
-    var(--bg-elevated);
+    rgba(14, 22, 41, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
   cursor: grab;
   touch-action: none;
   user-select: none;
+}
+
+[data-theme="light"] .diagram-viewport {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(51, 65, 85, 0.12) 1px, transparent 0) 0 0 / 24px 24px,
+    rgba(255, 255, 255, 0.88);
 }
 
 .diagram-viewport.panning {
@@ -1336,7 +1421,9 @@ button, input, select, textarea {
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .timetable-grid {
@@ -1558,5 +1645,60 @@ button, input, select, textarea {
   .diagram-viewport {
     height: 62vh;
     min-height: 410px;
+  }
+}
+
+/* View Entrance & Physics Micro-Interactions */
+@keyframes viewReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-content > * {
+  animation: viewReveal 0.24s ease-out both;
+}
+
+.btn-primary {
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.22);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(56, 189, 248, 0.34);
+}
+
+.nav-btn.active {
+  box-shadow: inset 2px 0 0 var(--primary), 0 4px 14px rgba(56, 189, 248, 0.1);
+}
+
+.period-col-done,
+.period-col-prog {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html[data-bg="off"] .brand-logo svg ellipse,
+html[data-bg="off"] .brand-logo svg circle {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo svg ellipse,
+  .brand-logo svg circle,
+  .page-content > *,
+  .auth-card {
+    animation: none !important;
+  }
+  .card,
+  .auth-feature,
+  .kpi-card,
+  .subject-card,
+  .btn-primary {
+    transition: none !important;
   }
 }

@@ -7,6 +7,7 @@ import { api, isBackendCached } from "./api.js";
 import { renderDiagramView } from "./diagram.js";
 import { renderSubjectDrawer } from "./drawer-subject.js";
 import { buildEnrichedCurriculum, computeMetrics } from "./graph.js";
+import { initPhysicsBackground } from "./physics-bg.js";
 import { DAYS_PT, generateClassScheduleForSubjects, hasConflict, toMinutes } from "./scheduler.js";
 import {
   renderAuthView,
@@ -32,6 +33,20 @@ function escAttr(str) {
 }
 
 let deferredInstallPrompt = null;
+let physicsBg = null;
+
+function getBgModeLabel(mode = physicsBg?.getMode?.()) {
+  if (mode === "subtle") return "Sutil";
+  if (mode === "off") return "Desligado";
+  return "Dinâmico";
+}
+
+function cycleBgMode() {
+  if (!physicsBg) return;
+  const next = physicsBg.cycleMode();
+  showToast(`Fundo Engenharia Física: ${getBgModeLabel(next)}`, "info");
+  render();
+}
 
 const store = {
   catalog: null,
@@ -93,6 +108,7 @@ function toggleTheme() {
   const next = cur === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem("engfisica_theme", next);
+  physicsBg?.setTheme(next);
 }
 
 function activeUniversity() {
@@ -207,6 +223,8 @@ function getDerivedContext() {
     isOffline: store.isOffline,
     isLocalBackend: isBackendCached(),
     canInstallPwa: Boolean(deferredInstallPrompt),
+    bgModeLabel: getBgModeLabel(),
+    onCycleBgMode: cycleBgMode,
     onSaveProfile: saveProfile,
     onLogout: handleLogout,
   };
@@ -295,6 +313,8 @@ function render() {
       oauthError: store.oauthError,
       rerender: render,
       onToggleTheme: toggleTheme,
+      bgModeLabel: getBgModeLabel(),
+      onCycleBgMode: cycleBgMode,
       onGoogleStart: startGoogleOAuth,
       onOpenGoogleConfig: () => openGoogleConfigModal(),
       onInstallPwa: handleInstallPwa,
@@ -391,7 +411,10 @@ function render() {
       </nav>
 
       <div class="sidebar-footer">
-        <button class="btn btn-sm" id="sidebar-theme-btn" style="width:100%;">🌓 Alternar Tema</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="sidebar-theme-btn" style="flex:1;">🌓 Tema</button>
+          <button class="btn btn-sm" id="sidebar-bg-btn" style="flex:1;" title="Alternar fundo dinâmico de Engenharia Física">⚛️ ${esc(getBgModeLabel())}</button>
+        </div>
         <div class="user-mini-card">
           ${avatarHtml}
           <div style="min-width:0;flex:1;">
@@ -411,6 +434,7 @@ function render() {
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
           <span class="badge badge-completed">${ctx.metrics.pct}%</span>
+          <button class="btn btn-sm" id="mobile-bg-btn" title="Fundo Engenharia Física: ${escAttr(getBgModeLabel())}">⚛️</button>
           <button class="btn btn-sm" id="mobile-theme-btn">🌓</button>
           <button class="btn btn-sm" data-nav="perfil">⚙️</button>
         </div>
@@ -439,7 +463,9 @@ function render() {
   });
   appEl.querySelector("#sidebar-univ-pill").addEventListener("click", () => navigate("universidades"));
   appEl.querySelector("#sidebar-theme-btn").addEventListener("click", toggleTheme);
+  appEl.querySelector("#sidebar-bg-btn").addEventListener("click", cycleBgMode);
   appEl.querySelector("#mobile-theme-btn").addEventListener("click", toggleTheme);
+  appEl.querySelector("#mobile-bg-btn").addEventListener("click", cycleBgMode);
   appEl.querySelector("#sidebar-logout-btn").addEventListener("click", handleLogout);
 
   const pageEl = document.getElementById("page-content");
@@ -1283,6 +1309,7 @@ function openAutoSuggestModal(suggestions) {
 ============================================================================ */
 async function boot() {
   initTheme();
+  physicsBg = initPhysicsBackground(document.getElementById("physics-bg-canvas"));
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});

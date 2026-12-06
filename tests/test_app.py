@@ -490,12 +490,14 @@ class TestPackagingAndLauncher(unittest.TestCase):
         self.assertTrue(apple_icon.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
         sw_js = (ROOT / "web" / "sw.js").read_text(encoding="utf-8")
-        for asset in ("./js/app.js", "./js/api.js", "./data/catalog.json", "./data/universities.json", "./css/styles.css"):
+        for asset in ("./js/app.js", "./js/api.js", "./js/physics-bg.js", "./data/catalog.json", "./data/universities.json", "./css/styles.css"):
             self.assertIn(asset, sw_js)
         self.assertIn('"/api/"', sw_js)
+        self.assertTrue((ROOT / "web" / "js" / "physics-bg.js").exists())
 
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("https://accounts.google.com/gsi/client", html)
+        self.assertIn('id="physics-bg-canvas"', html)
         self.assertIn('rel="manifest"', html)
         self.assertIn("apple-mobile-web-app-capable", html)
         self.assertIn("apple-touch-icon", html)

@@ -2975,346 +2975,481 @@
       "institute": "ILACVN — Instituto Latino-Americano de Ciências da Vida e da Natureza",
       "foundedYear": 2013,
       "durationPeriods": 10,
-      "totalHours": 3760,
+      "totalHours": 4094,
+      "totalClassHours": 4913,
       "accentColor": "#06b6d4",
       "emphases": [
         "Instrumentação Científica e Industrial",
-        "Energia e Sistemas Computacionais"
+        "Materiais Avançados e Optoeletrônica",
+        "Sistemas Computacionais e Controle"
       ],
-      "description": "Curso internacionalizado com Ciclo Comum Latino-Americano nos semestres iniciais (integração regional e bilinguismo Português/Espanhol), formando engenheiros físicos com sólida base em instrumentação, eletrônica moderna e métodos numéricos.",
-      "officialUrl": "https://portal.unila.edu.br/",
+      "description": "Matriz oficial da UNILA (ILACVN · 4.913 h-a / 4.094 h-r): integra o Ciclo Comum Latino-Americano (Português/Espanhol, América Latina, Ética e Pensamento Científico) a uma sólida formação em Física, Eletrônica, Instrumentação, Controle, Microestágio e 5 Quadros de Optativas.",
+      "officialUrl": "https://portal.unila.edu.br/graduacao/engenharia-fisica/matriz-curricular-e-ppc",
       "subjects": [
         {
-          "id": "c1",
+          "id": "fal1",
           "code": "EFS-101",
-          "name": "Cálculo Diferencial e Integral I",
+          "name": "Fundamentos de América Latina I",
+          "period": 1,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "integracao_latam",
+          "prereqs": [],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "pe_bas",
+          "code": "EFS-102",
+          "name": "Português/Espanhol Adicional Básico",
           "period": 1,
           "credits": 6,
-          "hours": 90,
+          "hours": 102,
           "type": "Obrigatória",
-          "templateId": "calc_1",
-          "prereqs": []
-        },
-        {
-          "id": "gaal",
-          "code": "EFS-102",
-          "name": "Geometria Analítica e Álgebra Linear",
-          "period": 1,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "gaal",
-          "prereqs": []
-        },
-        {
-          "id": "f1",
-          "code": "EFS-103",
-          "name": "Física I (Mecânica)",
-          "period": 1,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "fis_1",
-          "prereqs": []
-        },
-        {
-          "id": "fe1",
-          "code": "EFS-104",
-          "name": "Física Experimental I",
-          "period": 1,
-          "credits": 2,
-          "hours": 30,
-          "type": "Obrigatória",
-          "templateId": "fis_exp_1",
-          "prereqs": []
-        },
-        {
-          "id": "qui",
-          "code": "EFS-105",
-          "name": "Química Geral e Tecnológica",
-          "period": 1,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "quimica",
-          "prereqs": []
+          "templateId": "idiomas_adicional",
+          "prereqs": [],
+          "hoursTheory": 102,
+          "hoursPractice": 0
         },
         {
           "id": "ief",
-          "code": "EFS-106",
+          "code": "EFS-103",
           "name": "Introdução à Engenharia Física",
           "period": 1,
           "credits": 2,
-          "hours": 30,
+          "hours": 34,
           "type": "Obrigatória",
           "templateId": "intro_engfis",
-          "prereqs": []
+          "prereqs": [],
+          "hoursTheory": 34,
+          "hoursPractice": 0
+        },
+        {
+          "id": "gaal",
+          "code": "EFS-104",
+          "name": "Geometria Analítica e Álgebra Linear",
+          "period": 1,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "gaal",
+          "prereqs": [],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "c1",
+          "code": "EFS-105",
+          "name": "Cálculo I",
+          "period": 1,
+          "credits": 6,
+          "hours": 102,
+          "type": "Obrigatória",
+          "templateId": "calc_1",
+          "prereqs": [],
+          "hoursTheory": 102,
+          "hoursPractice": 0
+        },
+        {
+          "id": "fg1",
+          "code": "EFS-106",
+          "name": "Física Geral I",
+          "period": 1,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "fis_1",
+          "prereqs": [],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "lfg1",
+          "code": "EFS-107",
+          "name": "Laboratório de Física Geral I",
+          "period": 1,
+          "credits": 2,
+          "hours": 34,
+          "type": "Obrigatória",
+          "templateId": "fis_exp_1",
+          "prereqs": [],
+          "coreqs": [
+            "fg1"
+          ],
+          "hoursTheory": 0,
+          "hoursPractice": 34
+        },
+        {
+          "id": "fal2",
+          "code": "EFS-201",
+          "name": "Fundamentos de América Latina II",
+          "period": 2,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "integracao_latam",
+          "prereqs": [],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "ipc",
+          "code": "EFS-202",
+          "name": "Introdução ao Pensamento Científico",
+          "period": 2,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "metodologia",
+          "prereqs": [],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "pe_int1",
+          "code": "EFS-203",
+          "name": "Português/Espanhol Adicional Intermediário I",
+          "period": 2,
+          "credits": 6,
+          "hours": 102,
+          "type": "Obrigatória",
+          "templateId": "idiomas_adicional",
+          "prereqs": [
+            "pe_bas"
+          ],
+          "hoursTheory": 102,
+          "hoursPractice": 0
+        },
+        {
+          "id": "emp",
+          "code": "EFS-204",
+          "name": "Empreendedorismo",
+          "period": 2,
+          "credits": 2,
+          "hours": 34,
+          "type": "Obrigatória",
+          "templateId": "gestao_empreend",
+          "prereqs": [],
+          "hoursTheory": 34,
+          "hoursPractice": 0
         },
         {
           "id": "c2",
-          "code": "EFS-201",
-          "name": "Cálculo Diferencial e Integral II",
+          "code": "EFS-205",
+          "name": "Cálculo II",
           "period": 2,
           "credits": 6,
-          "hours": 90,
+          "hours": 102,
           "type": "Obrigatória",
           "templateId": "calc_2",
           "prereqs": [
             "c1"
-          ]
+          ],
+          "hoursTheory": 102,
+          "hoursPractice": 0
         },
         {
-          "id": "f2",
-          "code": "EFS-202",
-          "name": "Física II (Fluidos, Oscilações e Termodinâmica)",
+          "id": "fg2",
+          "code": "EFS-206",
+          "name": "Física Geral II",
           "period": 2,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
           "templateId": "fis_2",
           "prereqs": [
-            "c1",
-            "f1"
-          ]
+            "fg1",
+            "c1"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
-          "id": "fe2",
-          "code": "EFS-203",
-          "name": "Física Experimental II",
+          "id": "lfg2",
+          "code": "EFS-207",
+          "name": "Laboratório de Física Geral II",
           "period": 2,
           "credits": 2,
-          "hours": 30,
+          "hours": 34,
           "type": "Obrigatória",
           "templateId": "fis_exp_2",
-          "prereqs": [
-            "fe1",
-            "f1"
-          ]
+          "prereqs": [],
+          "coreqs": [
+            "fg2"
+          ],
+          "hoursTheory": 0,
+          "hoursPractice": 34
         },
         {
-          "id": "prog",
-          "code": "EFS-204",
-          "name": "Algoritmos e Programação Científica",
-          "period": 2,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "prog_1",
-          "prereqs": []
-        },
-        {
-          "id": "cad",
-          "code": "EFS-205",
-          "name": "Desenho Técnico e CAD",
-          "period": 2,
-          "credits": 3,
-          "hours": 45,
-          "type": "Obrigatória",
-          "templateId": "cad_tec",
-          "prereqs": []
-        },
-        {
-          "id": "met",
-          "code": "EFS-206",
-          "name": "Metodologia Científica e Expressão Técnica",
-          "period": 2,
+          "id": "fal3",
+          "code": "EFS-301",
+          "name": "Fundamentos de América Latina III",
+          "period": 3,
           "credits": 2,
-          "hours": 30,
+          "hours": 34,
           "type": "Obrigatória",
-          "templateId": "metodologia",
-          "prereqs": []
+          "templateId": "integracao_latam",
+          "prereqs": [
+            "fal1",
+            "fal2"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 0
+        },
+        {
+          "id": "etica",
+          "code": "EFS-302",
+          "name": "Ética e Ciência",
+          "period": 3,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "etica_ciencia",
+          "prereqs": [],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "prob",
+          "code": "EFS-303",
+          "name": "Probabilidade e Estatística",
+          "period": 3,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "prob_est",
+          "prereqs": [
+            "c1"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
           "id": "c3",
-          "code": "EFS-301",
-          "name": "Cálculo Vetorial e Integrais Múltiplas",
+          "code": "EFS-304",
+          "name": "Cálculo III",
           "period": 3,
           "credits": 6,
-          "hours": 90,
+          "hours": 102,
           "type": "Obrigatória",
           "templateId": "calc_3",
           "prereqs": [
             "c2",
             "gaal"
-          ]
+          ],
+          "hoursTheory": 102,
+          "hoursPractice": 0
         },
         {
-          "id": "edo",
-          "code": "EFS-302",
-          "name": "Equações Diferenciais Ordinárias",
+          "id": "fg3",
+          "code": "EFS-305",
+          "name": "Física Geral III",
           "period": 3,
           "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "edo",
-          "prereqs": [
-            "c2",
-            "gaal"
-          ]
-        },
-        {
-          "id": "f3",
-          "code": "EFS-303",
-          "name": "Física III (Eletromagnetismo)",
-          "period": 3,
-          "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
           "templateId": "fis_3",
           "prereqs": [
-            "c2",
-            "f1"
-          ]
+            "fg2",
+            "c2"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
-          "id": "fe3",
-          "code": "EFS-304",
-          "name": "Física Experimental III",
+          "id": "lfg3",
+          "code": "EFS-306",
+          "name": "Laboratório de Física Geral III",
           "period": 3,
           "credits": 2,
-          "hours": 30,
+          "hours": 34,
           "type": "Obrigatória",
           "templateId": "fis_exp_3",
-          "prereqs": [
-            "fe2",
-            "f2"
-          ]
-        },
-        {
-          "id": "ed",
-          "code": "EFS-305",
-          "name": "Estruturas de Dados e Algoritmos",
-          "period": 3,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "ed_alg",
-          "prereqs": [
-            "prog"
-          ]
-        },
-        {
-          "id": "cts",
-          "code": "CIC0001",
-          "name": "Fundamentos da América Latina e Bilinguismo I",
-          "period": 3,
-          "credits": 2,
-          "hours": 30,
-          "type": "Obrigatória",
-          "templateId": "humanidades",
           "prereqs": [],
-          "customSummary": "Módulo do Ciclo Comum Latino-Americano da UNILA integrando ciência, sociedade e idiomas."
+          "coreqs": [
+            "fg3"
+          ],
+          "hoursTheory": 0,
+          "hoursPractice": 34
         },
         {
-          "id": "f4",
-          "code": "EFS-401",
-          "name": "Física IV (Óptica e Física Moderna)",
-          "period": 4,
+          "id": "qg",
+          "code": "EFS-307",
+          "name": "Química Geral",
+          "period": 3,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
-          "templateId": "fis_4",
-          "prereqs": [
-            "f2",
-            "f3"
-          ]
+          "templateId": "quimica",
+          "prereqs": [],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
-          "id": "fe4",
-          "code": "EFS-402",
-          "name": "Física Experimental IV",
-          "period": 4,
+          "id": "qge",
+          "code": "EFS-308",
+          "name": "Química Geral Experimental",
+          "period": 3,
           "credits": 2,
-          "hours": 30,
+          "hours": 34,
           "type": "Obrigatória",
-          "templateId": "fis_exp_4",
-          "prereqs": [
-            "fe3",
-            "f3"
-          ]
+          "templateId": "quimica",
+          "prereqs": [],
+          "coreqs": [
+            "qg"
+          ],
+          "hoursTheory": 0,
+          "hoursPractice": 34
         },
         {
-          "id": "prob",
-          "code": "EFS-403",
-          "name": "Probabilidade e Estatística Aplicada",
+          "id": "prog",
+          "code": "EFS-401",
+          "name": "Programação de Computadores",
           "period": 4,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
-          "templateId": "prob_est",
-          "prereqs": [
-            "c2"
-          ]
+          "templateId": "prog_1",
+          "prereqs": [],
+          "hoursTheory": 17,
+          "hoursPractice": 51
         },
         {
           "id": "cnum",
-          "code": "EFS-404",
-          "name": "Cálculo Numérico e Métodos Computacionais",
+          "code": "EFS-402",
+          "name": "Cálculo Numérico",
           "period": 4,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
           "templateId": "calc_num",
           "prereqs": [
-            "c2",
-            "prog"
-          ]
+            "c3"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 34
         },
         {
-          "id": "msol",
+          "id": "fg4",
+          "code": "EFS-403",
+          "name": "Física Geral IV",
+          "period": 4,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "fis_4",
+          "prereqs": [
+            "fg3"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "lfg4",
+          "code": "EFS-404",
+          "name": "Laboratório de Física Geral IV",
+          "period": 4,
+          "credits": 2,
+          "hours": 34,
+          "type": "Obrigatória",
+          "templateId": "fis_exp_4",
+          "prereqs": [],
+          "coreqs": [
+            "fg4"
+          ],
+          "hoursTheory": 0,
+          "hoursPractice": 34
+        },
+        {
+          "id": "des",
           "code": "EFS-405",
-          "name": "Mecânica dos Sólidos e Resistência dos Materiais",
+          "name": "Desenho Técnico",
           "period": 4,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
-          "templateId": "mec_solidos",
-          "prereqs": [
-            "f1",
-            "c2"
-          ]
+          "templateId": "cad_tec",
+          "prereqs": [],
+          "hoursTheory": 0,
+          "hoursPractice": 68
         },
         {
-          "id": "cmat",
+          "id": "camb",
           "code": "EFS-406",
-          "name": "Ciência e Engenharia dos Materiais",
+          "name": "Ciência do Ambiente",
           "period": 4,
-          "credits": 4,
-          "hours": 60,
+          "credits": 2,
+          "hours": 34,
           "type": "Obrigatória",
-          "templateId": "ciencia_mat",
+          "templateId": "humanidades",
           "prereqs": [
-            "qui",
-            "f2"
-          ]
+            "qg"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 0
         },
         {
-          "id": "fmat",
-          "code": "EFS-501",
-          "name": "Física Matemática",
-          "period": 5,
-          "credits": 6,
-          "hours": 90,
+          "id": "mc1",
+          "code": "EFS-407",
+          "name": "Mecânica Clássica I",
+          "period": 4,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "mec_classica",
+          "prereqs": [
+            "fg2",
+            "c2"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "fmat1",
+          "code": "EFS-408",
+          "name": "Física Matemática I",
+          "period": 4,
+          "credits": 4,
+          "hours": 68,
           "type": "Obrigatória",
           "templateId": "fis_mat",
           "prereqs": [
-            "c3",
-            "edo"
-          ]
+            "c3"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
-          "id": "fmod",
-          "code": "EFS-502",
-          "name": "Física Moderna",
+          "id": "termo",
+          "code": "EFS-501",
+          "name": "Fundamentos de Termodinâmica",
           "period": 5,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
-          "templateId": "fis_mod",
+          "templateId": "termodinamica",
           "prereqs": [
-            "f4",
-            "edo"
-          ]
+            "fg2"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "mnc1",
+          "code": "EFS-502",
+          "name": "Métodos Numéricos e Computacionais em Engenharia Física I",
+          "period": 5,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "fis_comp",
+          "prereqs": [
+            "prog",
+            "cnum"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 34
         },
         {
           "id": "circ",
@@ -3322,383 +3457,1208 @@
           "name": "Circuitos Elétricos",
           "period": 5,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
           "templateId": "circuitos",
           "prereqs": [
-            "f3",
-            "edo"
-          ]
+            "fg3"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
-          "id": "ftrans",
+          "id": "fmod",
           "code": "EFS-504",
-          "name": "Fenômenos de Transporte e Fluidos",
+          "name": "Física Moderna",
           "period": 5,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
-          "templateId": "fen_transp",
+          "templateId": "fis_mod",
           "prereqs": [
-            "c3",
-            "f2"
-          ]
+            "fg4",
+            "mc1",
+            "fmat1"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
-          "id": "fcomp",
+          "id": "lfmod",
           "code": "EFS-505",
-          "name": "Física Computacional e Simulação",
+          "name": "Laboratório de Física Moderna",
           "period": 5,
-          "credits": 4,
-          "hours": 60,
+          "credits": 2,
+          "hours": 34,
           "type": "Obrigatória",
-          "templateId": "fis_comp",
-          "prereqs": [
-            "cnum",
-            "edo"
-          ]
-        },
-        {
-          "id": "mc",
-          "code": "EFS-601",
-          "name": "Mecânica Clássica Avançada",
-          "period": 6,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "mec_classica",
-          "prereqs": [
-            "c3",
-            "edo",
-            "f1"
-          ]
-        },
-        {
-          "id": "termo",
-          "code": "EFS-602",
-          "name": "Termodinâmica Avançada",
-          "period": 6,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "termodinamica",
-          "prereqs": [
-            "c3",
-            "f2"
-          ]
+          "templateId": "fis_exp_4",
+          "prereqs": [],
+          "coreqs": [
+            "fmod"
+          ],
+          "hoursTheory": 0,
+          "hoursPractice": 34
         },
         {
           "id": "em",
-          "code": "EFS-603",
-          "name": "Eletromagnetismo Avançado",
-          "period": 6,
-          "credits": 4,
-          "hours": 60,
+          "code": "EFS-506",
+          "name": "Eletromagnetismo",
+          "period": 5,
+          "credits": 6,
+          "hours": 102,
           "type": "Obrigatória",
           "templateId": "eletromag",
           "prereqs": [
-            "f3",
-            "fmat"
-          ]
+            "fg3",
+            "fmat1"
+          ],
+          "hoursTheory": 102,
+          "hoursPractice": 0
         },
         {
-          "id": "ele1",
-          "code": "EFS-604",
-          "name": "Eletrônica Analógica e Dispositivos",
+          "id": "mflu",
+          "code": "EFS-507",
+          "name": "Mecânica dos Fluídos",
+          "period": 5,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "fen_transp",
+          "prereqs": [
+            "fg2",
+            "c2"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "ele_ap",
+          "code": "EFS-601",
+          "name": "Eletrônica Aplicada",
           "period": 6,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
           "templateId": "eletronica_1",
           "prereqs": [
-            "circ",
-            "fe3"
-          ]
-        },
-        {
-          "id": "edig",
-          "code": "EFS-605",
-          "name": "Eletrônica Digital e Microprocessadores",
-          "period": 6,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "eletronica_dig",
-          "prereqs": [
-            "circ",
-            "prog"
-          ]
-        },
-        {
-          "id": "pief1",
-          "code": "EFS-606",
-          "name": "Projeto Integrador em Engenharia Física I",
-          "period": 6,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "pief",
-          "prereqs": [
-            "fe4",
             "circ"
-          ]
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 34
         },
         {
-          "id": "mq",
-          "code": "EFS-701",
-          "name": "Mecânica Quântica",
-          "period": 7,
+          "id": "ftrans",
+          "code": "EFS-602",
+          "name": "Fenômenos de Transporte",
+          "period": 6,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "fen_transp",
+          "prereqs": [
+            "termo"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "ctrl",
+          "code": "EFS-603",
+          "name": "Sistemas de Controle",
+          "period": 6,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "controle",
+          "prereqs": [
+            "circ"
+          ],
+          "hoursTheory": 51,
+          "hoursPractice": 17
+        },
+        {
+          "id": "eletroq",
+          "code": "EFS-604",
+          "name": "Engenharia Eletroquímica",
+          "period": 6,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "eletroquimica",
+          "prereqs": [
+            "qg",
+            "qge"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 34
+        },
+        {
+          "id": "mq1",
+          "code": "EFS-605",
+          "name": "Mecânica Quântica I",
+          "period": 6,
           "credits": 6,
-          "hours": 90,
+          "hours": 102,
           "type": "Obrigatória",
           "templateId": "mec_quantica",
           "prereqs": [
             "fmod",
-            "fmat"
-          ]
+            "fmat1"
+          ],
+          "hoursTheory": 102,
+          "hoursPractice": 0
+        },
+        {
+          "id": "es1",
+          "code": "EFS-606",
+          "name": "Estado Sólido I",
+          "period": 6,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "estado_solido",
+          "prereqs": [
+            "fmod",
+            "termo"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "opt_q1",
+          "code": "EFS-607",
+          "name": "Optativa Quadro 1",
+          "period": 6,
+          "credits": 2,
+          "hours": 34,
+          "type": "Optativa (Quadro 1)",
+          "templateId": "quadro_optativa_slot",
+          "prereqs": [],
+          "customSummary": "Componente optativo selecionado dentre as disciplinas do Quadro 1 (Gestão, Economia, Engenharia Industrial ou LIBRAS).",
+          "electiveGroupId": "quadro_1",
+          "hoursTheory": 34,
+          "hoursPractice": 0
+        },
+        {
+          "id": "ldig",
+          "code": "EFS-701",
+          "name": "Lógica Digital",
+          "period": 7,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "eletronica_dig",
+          "prereqs": [
+            "circ"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 34
+        },
+        {
+          "id": "epot",
+          "code": "EFS-702",
+          "name": "Eletrônica de Potência",
+          "period": 7,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "eletronica_potencia",
+          "prereqs": [
+            "ele_ap"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 34
+        },
+        {
+          "id": "mtres",
+          "code": "EFS-703",
+          "name": "Mecânica Técnica e Resistência de Materiais",
+          "period": 7,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "mec_solidos",
+          "prereqs": [
+            "fg1",
+            "c2"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "dev_proj",
+          "code": "EFS-704",
+          "name": "Desenvolvimento de Projeto",
+          "period": 7,
+          "credits": 4,
+          "hours": 68,
+          "type": "Obrigatória",
+          "templateId": "pief",
+          "prereqs": [
+            "ctrl"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
           "id": "fest",
-          "code": "EFS-702",
+          "code": "EFS-705",
           "name": "Física Estatística",
           "period": 7,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
           "templateId": "fis_est",
           "prereqs": [
             "termo",
-            "prob"
-          ]
+            "fmod"
+          ],
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
-          "id": "ctrl",
-          "code": "EFS-703",
-          "name": "Controle e Automação de Sistemas",
+          "id": "pds",
+          "code": "EFS-706",
+          "name": "Processamento Digital de Sinais",
           "period": 7,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
-          "templateId": "controle",
+          "templateId": "pds",
           "prereqs": [
-            "edo",
-            "circ"
-          ]
+            "ele_ap"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 34
         },
         {
-          "id": "inst",
-          "code": "EFS0704",
-          "name": "Instrumentação Científica e Industrial",
+          "id": "opt_q2",
+          "code": "EFS-707",
+          "name": "Optativa Quadro 2",
           "period": 7,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
+          "type": "Optativa (Quadro 2)",
+          "templateId": "quadro_optativa_slot",
+          "prereqs": [],
+          "customSummary": "Componente optativo selecionado dentre as disciplinas do Quadro 2 (Instrumentação Computadorizada, Métodos Numéricos II, EDPs, Variáveis Complexas e Química).",
+          "electiveGroupId": "quadro_2",
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "inst_av",
+          "code": "EFS-801",
+          "name": "Técnicas Avançadas em Instrumentação",
+          "period": 8,
+          "credits": 6,
+          "hours": 102,
           "type": "Obrigatória",
           "templateId": "instrumentacao",
           "prereqs": [
-            "ele1",
-            "edig"
-          ]
-        },
-        {
-          "id": "caract",
-          "code": "EFS-705",
-          "name": "Caracterização de Materiais",
-          "period": 7,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "caract_mat",
-          "prereqs": [
-            "cmat",
-            "f4"
-          ]
-        },
-        {
-          "id": "esol",
-          "code": "EFS-801",
-          "name": "Física do Estado Sólido",
-          "period": 8,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "estado_solido",
-          "prereqs": [
-            "mq",
-            "fest"
-          ]
-        },
-        {
-          "id": "optav",
-          "code": "EFS-802",
-          "name": "Óptica Avançada, Lasers e Fotônica",
-          "period": 8,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "optica_av",
-          "prereqs": [
-            "em",
-            "f4"
-          ]
-        },
-        {
-          "id": "etec",
-          "code": "EFS-803",
-          "name": "Eletrotécnica e Máquinas Elétricas",
-          "period": 8,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "eletrotecnica",
-          "prereqs": [
-            "circ",
-            "f3"
-          ]
-        },
-        {
-          "id": "pief2",
-          "code": "EFS-804",
-          "name": "Projeto Integrador em Engenharia Física II",
-          "period": 8,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "pief",
-          "prereqs": [
-            "pief1",
-            "inst",
+            "ele_ap",
             "ctrl"
-          ]
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 68
         },
         {
-          "id": "gest",
-          "code": "EFS-805",
-          "name": "Gestão de Projetos, Economia e Empreendedorismo",
+          "id": "pfab",
+          "code": "EFS-802",
+          "name": "Processos de Fabricação",
           "period": 8,
           "credits": 4,
-          "hours": 60,
+          "hours": 68,
           "type": "Obrigatória",
-          "templateId": "gestao_empreend",
+          "templateId": "processos_fab",
           "prereqs": [
-            "prob"
-          ]
+            "dev_proj"
+          ],
+          "hoursTheory": 34,
+          "hoursPractice": 34
         },
         {
-          "id": "semi",
-          "code": "EFS-901",
-          "name": "Física de Semicondutores e Nanotecnologia",
-          "period": 9,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "nano_semi",
-          "prereqs": [
-            "esol",
-            "ele1"
-          ]
-        },
-        {
-          "id": "nuc",
-          "code": "EFS-902",
-          "name": "Física Nuclear e das Radiações",
-          "period": 9,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "fis_nuclear",
-          "prereqs": [
-            "mq"
-          ]
-        },
-        {
-          "id": "ext",
-          "code": "EFS-903",
-          "name": "Atividades Extensionistas em Engenharia Física",
-          "period": 9,
-          "credits": 6,
-          "hours": 120,
-          "type": "Obrigatória",
-          "templateId": "extensao",
-          "prereqs": [
-            "pief1"
-          ]
-        },
-        {
-          "id": "opt1",
-          "code": "EFS0910",
-          "name": "Sistemas de Energia e Fontes Renováveis",
-          "period": 9,
-          "credits": 4,
-          "hours": 60,
-          "type": "Optativa",
-          "templateId": "optativa_av",
-          "prereqs": [
-            "esol"
-          ]
-        },
-        {
-          "id": "tcc1",
-          "code": "EFS-905",
-          "name": "Projeto de Trabalho de Conclusão de Curso (TCC I)",
-          "period": 9,
-          "credits": 4,
-          "hours": 60,
-          "type": "Obrigatória",
-          "templateId": "tcc",
-          "prereqs": [
-            "pief2",
-            "met"
-          ]
-        },
-        {
-          "id": "est",
-          "code": "EFS-1001",
-          "name": "Estágio Curricular Supervisionado",
-          "period": 10,
-          "credits": 12,
-          "hours": 240,
+          "id": "microest1",
+          "code": "EFS-803",
+          "name": "Microestágio I",
+          "period": 8,
+          "credits": 2,
+          "hours": 34,
           "type": "Obrigatória",
           "templateId": "estagio",
           "prereqs": [
-            "pief2"
-          ]
+            "dev_proj"
+          ],
+          "hoursTheory": 0,
+          "hoursPractice": 34
         },
         {
-          "id": "opt2",
-          "code": "EFS1010",
-          "name": "Tópicos em Automação e Eletrônica Moderna",
-          "period": 10,
+          "id": "opt_q3",
+          "code": "EFS-804",
+          "name": "Optativa Quadro 3",
+          "period": 8,
           "credits": 4,
-          "hours": 60,
-          "type": "Optativa",
-          "templateId": "optativa_av",
-          "prereqs": [
-            "optav"
-          ]
+          "hours": 68,
+          "type": "Optativa (Quadro 3)",
+          "templateId": "quadro_optativa_slot",
+          "prereqs": [],
+          "customSummary": "Componente optativo selecionado dentre as disciplinas do Quadro 3 (Física Avançada, Materiais Magnéticos/Semicondutores/Supercondutores e Ótica Moderna).",
+          "electiveGroupId": "quadro_3",
+          "hoursTheory": 68,
+          "hoursPractice": 0
         },
         {
-          "id": "tcc2",
-          "code": "EFS-1003",
-          "name": "Trabalho de Conclusão de Curso (TCC II)",
+          "id": "opt_q4",
+          "code": "EFS-805",
+          "name": "Optativa Quadro 4",
+          "period": 8,
+          "credits": 8,
+          "hours": 136,
+          "type": "Optativa (Quadro 4)",
+          "templateId": "quadro_optativa_slot",
+          "prereqs": [],
+          "customSummary": "Bloco de 8 créditos (136 h-a) dentre as disciplinas aplicadas do Quadro 4 (Caracterização, Optoeletrônica, Lasers, Sensores, Automação e Microestágio II).",
+          "electiveGroupId": "quadro_4",
+          "hoursTheory": 136,
+          "hoursPractice": 0
+        },
+        {
+          "id": "opt_q5",
+          "code": "EFS-806",
+          "name": "Optativa Quadro 5",
+          "period": 8,
+          "credits": 4,
+          "hours": 68,
+          "type": "Optativa (Quadro 5)",
+          "templateId": "quadro_optativa_slot",
+          "prereqs": [],
+          "customSummary": "Componente optativo selecionado dentre as disciplinas do Quadro 5 (Informação Quântica, PBL, Otimização, Micro/Nanoeletrônica e Ciência dos Materiais).",
+          "electiveGroupId": "quadro_5",
+          "hoursTheory": 68,
+          "hoursPractice": 0
+        },
+        {
+          "id": "estagio",
+          "code": "EFS-901",
+          "name": "Estágio Curricular em Engenharia Física",
+          "period": 9,
+          "credits": 16,
+          "hours": 272,
+          "type": "Obrigatória",
+          "templateId": "estagio",
+          "prereqs": [
+            "microest1"
+          ],
+          "hoursTheory": 0,
+          "hoursPractice": 0,
+          "hoursInternship": 272
+        },
+        {
+          "id": "tcc",
+          "code": "EFS-1001",
+          "name": "Trabalho de Conclusão de Curso",
           "period": 10,
           "credits": 8,
-          "hours": 120,
+          "hours": 136,
           "type": "Obrigatória",
           "templateId": "tcc",
           "prereqs": [
-            "tcc1"
+            "estagio"
+          ],
+          "hoursTheory": 136,
+          "hoursPractice": 0
+        },
+        {
+          "id": "opt_qualquer",
+          "code": "EFS-1002",
+          "name": "Optativa Qualquer Quadro",
+          "period": 10,
+          "credits": 8,
+          "hours": 136,
+          "type": "Optativa (Qualquer Quadro)",
+          "templateId": "quadro_optativa_slot",
+          "prereqs": [],
+          "customSummary": "8 créditos (136 h-a) em disciplinas optativas escolhidas livremente de qualquer um dos Quadros I a V.",
+          "electiveGroupId": "qualquer_quadro",
+          "hoursTheory": 136,
+          "hoursPractice": 0
+        },
+        {
+          "id": "aac",
+          "code": "EFS-1003",
+          "name": "Atividades Acadêmicas Complementares",
+          "period": 10,
+          "credits": 4,
+          "hours": 68,
+          "type": "Atividade Complementar",
+          "templateId": "extensao",
+          "prereqs": [],
+          "hoursTheory": 0,
+          "hoursPractice": 0
+        },
+        {
+          "id": "ace",
+          "code": "EFS-1004",
+          "name": "Atividades Curriculares de Extensão",
+          "period": 10,
+          "credits": 29,
+          "hours": 493,
+          "type": "Extensão Obrigatória",
+          "templateId": "extensao",
+          "prereqs": [],
+          "hoursTheory": 0,
+          "hoursPractice": 0,
+          "hoursExtension": 493
+        }
+      ],
+      "electiveGroups": [
+        {
+          "id": "quadro_1",
+          "title": "Quadro 1",
+          "subtitle": "Gestão, Economia, Engenharia Industrial e LIBRAS (inclui oferta de outros cursos)",
+          "minCredits": 2,
+          "subjects": [
+            {
+              "id": "q1_adm",
+              "code": "Q1-01",
+              "name": "Administração em Engenharia",
+              "groupId": "quadro_1",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 34,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "gestao_empreend",
+              "prereqs": [],
+              "coreqs": []
+            },
+            {
+              "id": "q1_engprod",
+              "code": "Q1-02",
+              "name": "Engenharia do Produto",
+              "groupId": "quadro_1",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 34,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "gestao_empreend",
+              "prereqs": [],
+              "coreqs": []
+            },
+            {
+              "id": "q1_contab",
+              "code": "Q1-03",
+              "name": "Contabilidade e Finanças",
+              "groupId": "quadro_1",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 34,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "gestao_empreend",
+              "prereqs": [],
+              "coreqs": []
+            },
+            {
+              "id": "q1_estind",
+              "code": "Q1-04",
+              "name": "Estatística Industrial e Controle de Qualidade",
+              "groupId": "quadro_1",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "prob_est",
+              "prereqs": [
+                "prob"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q1_engecon",
+              "code": "Q1-05",
+              "name": "Engenharia Econômica",
+              "groupId": "quadro_1",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "gestao_empreend",
+              "prereqs": [
+                "cnum",
+                "prob"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q1_segtrab",
+              "code": "Q1-06",
+              "name": "Engenharia de Segurança do Trabalho",
+              "groupId": "quadro_1",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 34,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "humanidades",
+              "prereqs": [],
+              "coreqs": []
+            },
+            {
+              "id": "q1_orgind",
+              "code": "Q1-07",
+              "name": "Organização Industrial",
+              "groupId": "quadro_1",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 34,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "gestao_empreend",
+              "prereqs": [],
+              "coreqs": []
+            },
+            {
+              "id": "q1_econind",
+              "code": "Q1-08",
+              "name": "Economia Industrial",
+              "groupId": "quadro_1",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "gestao_empreend",
+              "prereqs": [],
+              "coreqs": []
+            },
+            {
+              "id": "q1_libras",
+              "code": "Q1-09",
+              "name": "LIBRAS",
+              "groupId": "quadro_1",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Outros Cursos",
+              "type": "Optativa (Quadro 1)",
+              "templateId": "libras",
+              "prereqs": [],
+              "coreqs": []
+            }
           ]
         },
         {
-          "id": "unila_cic2",
-          "code": "CIC0002",
-          "name": "Epistemologia das Ciências e Integração Regional",
-          "period": 2,
-          "credits": 3,
-          "hours": 45,
-          "type": "Obrigatória",
-          "templateId": "integracao_latam",
-          "prereqs": []
+          "id": "quadro_2",
+          "title": "Quadro 2",
+          "subtitle": "Instrumentação Computadorizada, Métodos Matemáticos/Computacionais e Química",
+          "minCredits": 4,
+          "subjects": [
+            {
+              "id": "q2_dci1",
+              "code": "Q2-01",
+              "name": "Design Computadorizado de Instrumentação I",
+              "groupId": "quadro_2",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 2)",
+              "templateId": "cad_tec",
+              "prereqs": [
+                "des"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q2_mnc2",
+              "code": "Q2-02",
+              "name": "Métodos Numéricos e Computacionais em Engenharia Física II",
+              "groupId": "quadro_2",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 2)",
+              "templateId": "fis_comp",
+              "prereqs": [
+                "mnc1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q2_edp",
+              "code": "Q2-03",
+              "name": "Introdução à Equações Diferenciais Parciais",
+              "groupId": "quadro_2",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 2)",
+              "templateId": "fis_mat",
+              "prereqs": [
+                "c3"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q2_varcomp",
+              "code": "Q2-04",
+              "name": "Variáveis Complexas",
+              "groupId": "quadro_2",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 2)",
+              "templateId": "fis_mat",
+              "prereqs": [
+                "c3"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q2_fisqui",
+              "code": "Q2-05",
+              "name": "Físico-Química",
+              "groupId": "quadro_2",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 2)",
+              "templateId": "quimica_analitica_fq",
+              "prereqs": [
+                "qg"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q2_quiana",
+              "code": "Q2-06",
+              "name": "Química Analítica",
+              "groupId": "quadro_2",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 34,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 2)",
+              "templateId": "quimica_analitica_fq",
+              "prereqs": [
+                "qg"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q2_quiana_exp",
+              "code": "Q2-07",
+              "name": "Química Analítica Experimental",
+              "groupId": "quadro_2",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 0,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 2)",
+              "templateId": "quimica_analitica_fq",
+              "prereqs": [
+                "qg",
+                "qge"
+              ],
+              "coreqs": [
+                "q2_quiana"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quadro_3",
+          "title": "Quadro 3",
+          "subtitle": "Física Avançada, Materiais Funcionais (Magnéticos, Ferroelétricos, Semicondutores, Supercondutores) e Ótica",
+          "minCredits": 4,
+          "subjects": [
+            {
+              "id": "q3_fmat2",
+              "code": "Q3-01",
+              "name": "Física Matemática II",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "fis_mat",
+              "prereqs": [
+                "q2_edp",
+                "fmat1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_mq2",
+              "code": "Q3-02",
+              "name": "Mecânica Quântica II",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "mec_quantica",
+              "prereqs": [
+                "mq1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_mc2",
+              "code": "Q3-03",
+              "name": "Mecânica Clássica II",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "mec_classica",
+              "prereqs": [
+                "mc1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_es2",
+              "code": "Q3-04",
+              "name": "Estado Sólido II",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "estado_solido",
+              "prereqs": [
+                "es1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_tace",
+              "code": "Q3-05",
+              "name": "Tópicos Adicionais de Circuitos Elétricos",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "circuitos",
+              "prereqs": [
+                "circ"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_diagfases",
+              "code": "Q3-06",
+              "name": "Diagrama de Fases",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 51,
+              "hoursPractice": 17,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "termodinamica",
+              "prereqs": [
+                "termo"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_matmag",
+              "code": "Q3-07",
+              "name": "Tecnologia e Aplicações de Materiais Magnéticos",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "estado_solido",
+              "prereqs": [
+                "es1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_matferro",
+              "code": "Q3-08",
+              "name": "Tecnologia e Aplicações de Materiais Ferroelétricos",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "estado_solido",
+              "prereqs": [
+                "es1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_matsemi",
+              "code": "Q3-09",
+              "name": "Tecnologia e Aplicações de Materiais Semicondutores",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "nano_semi",
+              "prereqs": [
+                "es1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_matsup",
+              "code": "Q3-10",
+              "name": "Tecnologia e Aplicações de Materiais Supercondutores",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "estado_solido",
+              "prereqs": [
+                "es1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q3_otmod",
+              "code": "Q3-11",
+              "name": "Ótica Moderna",
+              "groupId": "quadro_3",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 3)",
+              "templateId": "optica_av",
+              "prereqs": [
+                "fmod"
+              ],
+              "coreqs": []
+            }
+          ]
+        },
+        {
+          "id": "quadro_4",
+          "title": "Quadro 4",
+          "subtitle": "Caracterização, Optoeletrônica, Lasers, Sensores, Máquinas Elétricas, Automação e Microestágio II",
+          "minCredits": 8,
+          "subjects": [
+            {
+              "id": "q4_mcar1",
+              "code": "Q4-01",
+              "name": "Métodos de Caracterização I",
+              "groupId": "quadro_4",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "caract_mat",
+              "prereqs": [
+                "ele_ap"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_mcar2",
+              "code": "Q4-02",
+              "name": "Métodos de Caracterização II",
+              "groupId": "quadro_4",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "caract_mat",
+              "prereqs": [
+                "q4_mcar1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_dci2",
+              "code": "Q4-03",
+              "name": "Design Computadorizado de Instrumentação II",
+              "groupId": "quadro_4",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "instrumentacao",
+              "prereqs": [
+                "q2_dci1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_opto",
+              "code": "Q4-04",
+              "name": "Optoeletrônica",
+              "groupId": "quadro_4",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "optica_av",
+              "prereqs": [
+                "ele_ap"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_ensaios",
+              "code": "Q4-05",
+              "name": "Ensaios em Engenharia Física",
+              "groupId": "quadro_4",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 0,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "caract_mat",
+              "prereqs": [
+                "es1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_maqel",
+              "code": "Q4-06",
+              "name": "Máquinas Elétricas",
+              "groupId": "quadro_4",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "eletrotecnica",
+              "prereqs": [
+                "circ"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_autexp",
+              "code": "Q4-07",
+              "name": "Automação e Controle de Experimentos",
+              "groupId": "quadro_4",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "controle",
+              "prereqs": [
+                "ctrl"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_laser",
+              "code": "Q4-08",
+              "name": "Laser e Aplicações",
+              "groupId": "quadro_4",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "optica_av",
+              "prereqs": [
+                "q3_otmod"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_sensores",
+              "code": "Q4-09",
+              "name": "Sensores e Transdutores",
+              "groupId": "quadro_4",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 51,
+              "hoursPractice": 17,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "instrumentacao",
+              "prereqs": [
+                "ele_ap"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q4_microest2",
+              "code": "Q4-10",
+              "name": "Microestágio II",
+              "groupId": "quadro_4",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 0,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 4)",
+              "templateId": "estagio",
+              "prereqs": [
+                "microest1"
+              ],
+              "coreqs": []
+            }
+          ]
+        },
+        {
+          "id": "quadro_5",
+          "title": "Quadro 5",
+          "subtitle": "Informação Quântica, PBL, Otimização, Dispositivos Micro/Nanoeletrônicos e Ciência dos Materiais",
+          "minCredits": 4,
+          "subjects": [
+            {
+              "id": "q5_infoq",
+              "code": "Q5-01",
+              "name": "Tecnologias e Aplicações de Informação Quântica",
+              "groupId": "quadro_5",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 5)",
+              "templateId": "info_quantica",
+              "prereqs": [
+                "mq1"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q5_pbl",
+              "code": "Q5-02",
+              "name": "Aprendizagem Baseada em Problemas (PBL) de Ciência e Engenharia",
+              "groupId": "quadro_5",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 34,
+              "hoursPractice": 34,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 5)",
+              "templateId": "pief",
+              "prereqs": [
+                "dev_proj"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q5_otim",
+              "code": "Q5-03",
+              "name": "Tópicos de Otimização",
+              "groupId": "quadro_5",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 5)",
+              "templateId": "calc_num",
+              "prereqs": [
+                "cnum"
+              ],
+              "coreqs": []
+            },
+            {
+              "id": "q5_micronano",
+              "code": "Q5-04",
+              "name": "Processos e Caracterização de Dispositivos Micro e Nanoeletrônicos",
+              "groupId": "quadro_5",
+              "credits": 2,
+              "hours": 34,
+              "hoursTheory": 34,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 5)",
+              "templateId": "microfab",
+              "prereqs": [
+                "circ"
+              ],
+              "coreqs": [
+                "ele_ap"
+              ]
+            },
+            {
+              "id": "q5_ciemat",
+              "code": "Q5-05",
+              "name": "Ciência dos Materiais",
+              "groupId": "quadro_5",
+              "credits": 4,
+              "hours": 68,
+              "hoursTheory": 68,
+              "hoursPractice": 0,
+              "offeredBy": "Próprio Curso (Engenharia Física)",
+              "type": "Optativa (Quadro 5)",
+              "templateId": "ciencia_mat",
+              "prereqs": [
+                "fg1",
+                "qg"
+              ],
+              "coreqs": []
+            }
+          ]
         }
       ]
     },

@@ -52,6 +52,8 @@ const store = {
     diagramTransform: null,
     drawerSubjectId: null,
     drawerTab: "ementa",
+    drawerQuadroFilter: "all",
+    activeQuadroId: "quadro_1",
     mobileScheduleDay: 1,
     semesterStart: new Date().toISOString().slice(0, 10),
     semesterWeeks: 16,
@@ -375,15 +377,22 @@ function render() {
   else if (store.route === "perfil") renderProfileView(pageEl, ctx);
 
   if (store.ui.drawerSubjectId) {
-    const subj = ctx.curriculum.byId.get(store.ui.drawerSubjectId);
+    const subj = ctx.curriculum.allById.get(store.ui.drawerSubjectId);
     if (subj) {
       renderSubjectDrawer(drawerEl, drawerBackdrop, {
         subject: subj,
         byId: ctx.curriculum.byId,
+        allById: ctx.curriculum.allById,
+        electiveGroups: ctx.curriculum.electiveGroups || [],
         university: ctx.university,
         schedule: ctx.schedule,
         user: ctx.user,
         activeTab: store.ui.drawerTab,
+        drawerQuadroFilter: store.ui.drawerQuadroFilter,
+        onQuadroFilterChange: (f) => {
+          store.ui.drawerQuadroFilter = f;
+          render();
+        },
         onClose: closeDrawer,
         onTabChange: (tab) => {
           store.ui.drawerTab = tab;
@@ -391,6 +400,7 @@ function render() {
         },
         onUpdateProgress: updateSubjectProgress,
         onOpenSubject: openSubjectDrawer,
+        onUseElectiveInSchedule: useElectiveInSchedule,
         onAddStudySlot: async (subject, slot) => {
           const item = {
             subjectId: subject.id,
@@ -427,8 +437,52 @@ function render() {
    ACTIONS & MODALS
 ============================================================================ */
 function openSubjectDrawer(subjectId) {
+  const ctx = getDerivedContext();
+  const subj = ctx.curriculum.allById.get(subjectId);
   store.ui.drawerSubjectId = subjectId;
+  store.ui.drawerQuadroFilter = "all";
+  store.ui.drawerTab = subj?.electiveGroupId ? "quadro" : "ementa";
   render();
+}
+
+async function useElectiveInSchedule(electiveId, parentSlotId) {
+  const ctx = getDerivedContext();
+  const univ = ctx.university;
+  const el = ctx.curriculum.allById.get(electiveId);
+  if (!el) return;
+
+  // Mark elective as in_progress if currently pending
+  if (el.rawStatus === "pending") {
+    const prev = store.userState.progress[el.id] || { status: "pending", grade: null, checkedTopics: [], notes: "" };
+    const next = { ...prev, status: "in_progress", subjectId: el.id };
+    store.userState.progress[el.id] = next;
+    await api.saveProgress(store.user.id, univ.id, next);
+  }
+
+  // If schedule already has blocks for the parent Optativa Quadro slot, replace them with this elective
+  const matchingBlocks = (store.userState.schedule || []).filter((ev) => ev.subjectId === parentSlotId);
+  if (matchingBlocks.length > 0) {
+    for (const blk of matchingBlocks) {
+      const updated = { ...blk, subjectId: el.id, title: el.name, color: el.axisColor || blk.color };
+      await api.updateScheduleItem(store.user.id, univ.id, blk.id, updated);
+      store.userState.schedule = store.userState.schedule.map((s) => (s.id === blk.id ? updated : s));
+    }
+    closeDrawer();
+    showToast(`Horário atualizado para "${el.name}" (${matchingBlocks.length} bloco(s))!`, "success");
+    navigate("horarios");
+    return;
+  }
+
+  // Otherwise open Add Schedule modal prefilled with this elective
+  closeDrawer();
+  openScheduleModal({
+    subjectId: el.id,
+    title: el.name,
+    kind: "class",
+    startTime: "08:00",
+    endTime: "10:00",
+    location: "Sala a definir",
+  });
 }
 
 function closeDrawer() {
@@ -827,9 +881,42 @@ function openCustomSubjectModal() {
 }
 
 function openScheduleModal(existing = null) {
-  const univ = activeUniversity();
+  const ctx = getDerivedContext();
+  const univ = ctx.university;
   const allSubjects = [...univ.subjects, ...(store.userState.customSubjects || [])].sort((a, b) => a.period - b.period);
+  const electiveGroups = ctx.curriculum.electiveGroups || [];
+  const allElectives = electiveGroups.flatMap((g) => g.subjects);
   const isEdit = Boolean(existing && existing.id);
+
+  function renderQuadroPickerHtml(selectedSubjId) {
+    const slotSubj = ctx.curriculum.byId.get(selectedSubjId);
+    if (!slotSubj?.electiveGroupId || !electiveGroups.length) return "";
+    const groups = slotSubj.electiveGroupId === "qualquer_quadro"
+      ? electiveGroups
+      : electiveGroups.filter((g) => g.id === slotSubj.electiveGroupId);
+    const opts = groups.flatMap((g) => g.subjects);
+    if (!opts.length) return "";
+    return `
+      <div class="card" style="padding:11px;margin-bottom:4px;border-left:3px solid var(--accent);background:var(--bg-elevated);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap;">
+          <strong class="small">📋 Opções de ${esc(slotSubj.name)} (${opts.length})</strong>
+          <button type="button" class="btn btn-sm" id="sf-open-quadro-drawer">Ver Ementas no Quadro →</button>
+        </div>
+        <div style="max-height:165px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;">
+          ${opts
+            .map(
+              (el) => `
+            <button type="button" class="btn btn-sm" data-pick-elective="${el.id}" style="justify-content:space-between;text-align:left;width:100%;">
+              <span>${esc(el.name)} <span class="small muted">(${el.credits} cr · ${el.hours}h)</span></span>
+              <span class="badge badge-${el.effectiveStatus}" style="font-size:0.65rem;">Selecionar</span>
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+  }
 
   modalBackdrop.classList.remove("hidden");
   modalEl.classList.remove("hidden");
@@ -856,9 +943,24 @@ function openScheduleModal(existing = null) {
                 (s) => `<option value="${s.id}" ${existing?.subjectId === s.id ? "selected" : ""}>${s.period}º P · ${esc(s.name)}</option>`
               )
               .join("")}
+            ${
+              electiveGroups.length
+                ? electiveGroups
+                    .map(
+                      (g) => `<optgroup label="${escAttr(g.title)} (Optativas)">
+                        ${g.subjects
+                          .map((el) => `<option value="${el.id}" ${existing?.subjectId === el.id ? "selected" : ""}>${esc(g.title)} · ${esc(el.name)}</option>`)
+                          .join("")}
+                      </optgroup>`
+                    )
+                    .join("")
+                : ""
+            }
           </select>
         </div>
       </div>
+
+      <div id="sf-quadro-picker">${renderQuadroPickerHtml(existing?.subjectId)}</div>
 
       <div class="field">
         <label for="sf-title">Título do Evento</label>
@@ -931,11 +1033,38 @@ function openScheduleModal(existing = null) {
   const subjSelect = modalEl.querySelector("#sf-subject");
   const titleInput = modalEl.querySelector("#sf-title");
   const kindSelect = modalEl.querySelector("#sf-kind");
+  const quadroPickerEl = modalEl.querySelector("#sf-quadro-picker");
+
+  function bindQuadroPickerEvents() {
+    const openDrawerBtn = modalEl.querySelector("#sf-open-quadro-drawer");
+    if (openDrawerBtn) {
+      openDrawerBtn.onclick = () => {
+        const sid = subjSelect.value;
+        closeModal();
+        openSubjectDrawer(sid);
+      };
+    }
+    modalEl.querySelectorAll("[data-pick-elective]").forEach((btn) => {
+      btn.onclick = () => {
+        const el = allElectives.find((x) => x.id === btn.dataset.pickElective);
+        if (!el) return;
+        subjSelect.value = el.id;
+        titleInput.value = kindSelect.value === "study" ? `Estudo: ${el.name}` : el.name;
+        quadroPickerEl.innerHTML = "";
+        showToast(`"${el.name}" selecionada — clique em Salvar para confirmar.`, "info");
+      };
+    });
+  }
+
+  bindQuadroPickerEvents();
+
   subjSelect.addEventListener("change", () => {
-    const s = allSubjects.find((x) => x.id === subjSelect.value);
+    const s = allSubjects.find((x) => x.id === subjSelect.value) || allElectives.find((x) => x.id === subjSelect.value);
     if (s && !isEdit) {
       titleInput.value = kindSelect.value === "study" ? `Estudo: ${s.name}` : s.name;
     }
+    quadroPickerEl.innerHTML = renderQuadroPickerHtml(subjSelect.value);
+    bindQuadroPickerEvents();
   });
 
   modalEl.querySelector("#modal-close").onclick = closeModal;
@@ -962,7 +1091,7 @@ function openScheduleModal(existing = null) {
       return;
     }
 
-    const subjObj = allSubjects.find((x) => x.id === subjSelect.value);
+    const subjObj = ctx.curriculum.allById.get(subjSelect.value);
     const axisColor = subjObj ? store.catalog.axes[subjObj.axis]?.color || "#38bdf8" : "#38bdf8";
 
     const basePayload = {

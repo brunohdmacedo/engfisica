@@ -990,6 +990,156 @@ def build_catalog():
             ["A ordem térmica das etapas é crítica: processos de alta temperatura devem vir antes da metalização!", "Excelente integração entre vácuo, óptica (litografia), química e semicondutores."],
             120,
         ),
+        tpl(
+            "idiomas_adicional", "Português / Espanhol Adicional", "engenharia_gestao", 2, 4,
+            "Desenvolvimento de competência comunicativa intercultural em Português ou Espanhol como língua adicional, abrangendo leitura de textos científicos, produção escrita acadêmica e expressão oral no contexto latino-americano.",
+            ["Compreensão oral e fonética contrastiva Português/Espanhol", "Vocabulário técnico-científico e cognatos falsos", "Leitura crítica de artigos e manuais de engenharia no idioma adicional", "Redação de resumos, relatórios e e-mails acadêmicos", "Argumentação e apresentação de seminários bilíngues", "Integração cultural e terminologia regional"],
+            [book("Gramática y Redacción Científica en Español / Português", "UNILA / Real Academia", "1ª ed.", "EDUNILA", "Bilinguismo", "Base de apoio para o ciclo comum bilíngue da UNILA."), B_ECO], [B_ATKINS],
+            {"theoryPct": 35, "exercisesPct": 35, "labProjectPct": 30},
+            make_phases(
+                ("Compreensão e Estruturas Base", "Fixar falsos cognatos e tempos verbais essenciais.", "Fichamento de 3 textos curtos no idioma adicional"),
+                ("Leitura Técnico-Científica", "Extrair métodos e conclusões de artigos em espanhol/português.", "Resumo estruturado bilíngue"),
+                ("Produção Escrita Acadêmica", "Escrever relatório técnico aplicando conectores formais.", "Revisão textual em pares"),
+                ("Comunicação Oral", "Apresentar seminário técnico de 8 minutos no idioma adicional.", "Seminário oral avaliado"),
+            ),
+            ["Leia manuais técnicos e artigos no idioma adicional para ganhar vocabulário da sua área rapidamente.", "Pratique em grupos mistos com colegas hispanofalantes e lusófonos."],
+            60,
+        ),
+        tpl(
+            "etica_ciencia", "Ética e Ciência", "engenharia_gestao", 2, 3,
+            "Reflexão filosófica e ética sobre a produção científica e tecnológica: integridade em pesquisa, responsabilidade social do engenheiro, dilemas contemporâneos em IA, energia, meio ambiente e uso dual da tecnologia.",
+            ["Fundamentos de ética filosófica e bioética", "Integridade científica: plágio, fabricação de dados e autoria", "Responsabilidade profissional e códigos de ética (CONFEA/CREA)", "Tecnologias duais, vigilância, IA e privacidade", "Impactos socioambientais de grandes projetos tecnológicos", "Debates contemporâneos em política científica"],
+            [book("Ética e Engenharia", "Mike W. Martin & Roland Schinzinger", "4ª ed.", "AMGH", "Referência Principal", "Estudos de caso clássicos de decisões éticas em engenharia."), book("Ciência, Tecnologia e Sociedade", "Walter A. Bazzo et al.", "2ª ed.", "UFSC", "Contexto CTS", "Conecta ciência, valores humanos e sociedade.")], [B_ECO],
+            {"theoryPct": 50, "exercisesPct": 10, "labProjectPct": 40},
+            make_phases(
+                ("Teorias Éticas e Ciência", "Comparar deontologia, utilitarismo e ética da virtude aplicadas à pesquisa.", "Resenha crítica de caso histórico"),
+                ("Integridade em Pesquisa", "Analisar boas práticas de coleta de dados e revisão por pares.", "Estudo de caso de retratação científica"),
+                ("Responsabilidade Tecnológica", "Avaliar riscos, segurança e transparência em sistemas de engenharia.", "Debate em equipe sobre dilema ético"),
+                ("Ensaio Final", "Propor diretrizes éticas para um tema de Engenharia Física.", "Ensaio argumentativo estruturado"),
+            ),
+            ["Conecte os casos éticos discutidos com situações reais de laboratório, patentes e dados experimentais.", "Argumentação clara e objetiva é essencial."],
+            60,
+        ),
+        tpl(
+            "eletroquimica", "Engenharia Eletroquímica", "engenharia_gestao", 4, 4,
+            "Termodinâmica e cinética de processos eletroquímicos: potenciais de eletrodo, equação de Nernst, dupla camada elétrica, equação de Butler-Volmer, eletrólise industrial, corrosão e proteção, baterias, supercapacitores e células a combustível.",
+            ["Condutividade iônica em eletrólitos e números de transporte", "Termodinâmica eletroquímica, ΔG e equação de Nernst", "Interface eletrodo-eletrólito e dupla camada elétrica", "Cinética de eletrodo: sobrepotencial, Tafel e Butler-Volmer", "Corrosão eletroquímica, diagramas de Pourbaix e proteção catódica", "Eletrodeposição, galvanoplastia e eletrólise industrial", "Baterias (íons de lítio, chumbo-ácido) e supercapacitores", "Células a combustível e geração de hidrogênio verde"],
+            [book("Electrochemical Methods: Fundamentals and Applications", "Allen J. Bard & Larry R. Faulkner", "3ª ed.", "Wiley", "Bíblia da Eletroquímica", "Referência completa de termodinâmica, cinética e técnicas voltamétricas."), book("Eletroquímica: Princípios e Aplicações", "Edson A. Ticianelli & Ernesto R. Gonzalez", "2ª ed.", "EdUSP", "Referência Brasileira", "Texto claro em português muito adotado em engenharias.")], [B_ATKINS],
+            {"theoryPct": 35, "exercisesPct": 40, "labProjectPct": 25},
+            make_phases(
+                ("Termodinâmica e Nernst", "Calcular potenciais de célula sob condições não-padrão.", "12 problemas de pilhas e concentração"),
+                ("Cinética e Butler-Volmer", "Interpretar curvas de polarização e gráficos de Tafel.", "Ajustar parâmetro α e corrente de troca j₀"),
+                ("Corrosão e Pourbaix", "Ler diagramas de Pourbaix para prever regiões de passivação/corrosão.", "Relatório prático de célula eletroquímica"),
+                ("Dispositivos de Armazenamento", "Comparar eficiência e degradação em baterias e eletrolisadores.", "Seminário de aplicação em energia limpa"),
+            ),
+            ["Domine a diferença entre controle cinético (Butler-Volmer) e controle difusional.", "Excelente ponte entre Química Geral, Termodinâmica e Materiais para energia."],
+            90,
+        ),
+        tpl(
+            "eletronica_potencia", "Eletrônica de Potência", "eletronica_controle", 4, 5,
+            "Chaves semicondutoras de potência (diodos rápidos, SCR, MOSFET, IGBT), retificadores controlados e não-controlados, conversores CC-CC (Buck, Boost, Buck-Boost), inversores CC-CA (PWM), acionamento de motores e filtragem harmônica.",
+            ["Dispositivos semicondutores de potência e perdas de chaveamento", "Retificadores monofásicos e trifásicos a diodos e tiristores (SCR)", "Conversores CC-CC não isolados: Buck, Boost e Buck-Boost", "Conversores CC-CC isolados (Flyback, Forward) e transformadores de alta frequência", "Inversores de tensão monofásicos e trifásicos com modulação PWM", "Distorção harmônica total (THD) e filtros LC", "Dissipação térmica e dimensionamento de dissipadores", "Aplicações em fontes chaveadas, inversores solares e acionamentos"],
+            [book("Eletrônica de Potência", "Muhammad H. Rashid", "4ª ed.", "Pearson", "Referência Principal", "Cobre retificadores, conversores CC-CC e inversores com muitos exemplos."), book("Power Electronics: Converters, Applications, and Design", "Ned Mohan, Tore M. Undeland & William P. Robbins", "3ª ed.", "Wiley", "Projeto & Controle", "Excelente clareza para análise de formas de onda em regime permanente.")], [B_BOYLESTAD],
+            {"theoryPct": 35, "exercisesPct": 40, "labProjectPct": 25},
+            make_phases(
+                ("Chaves e Retificadores", "Traçar formas de onda de tensão/corrente no indutor e na carga.", "Simular retificador controlado no LTspice"),
+                ("Conversores CC-CC (Buck/Boost)", "Aplicar balanço volt-segundo no indutor para obter razão cíclica D.", "Dimensionar L e C para ripple especificado"),
+                ("Inversores e Modulação PWM", "Analisar espectro harmônico de onda quadrada vs SPWM.", "Simular inversor ponte completa PWM"),
+                ("Projeto de Conversor Aplicado", "Dimensionar conversor para painel solar ou fonte regulada.", "Relatório com simulação e cálculo térmico"),
+            ),
+            ["O segredo dos conversores CC-CC é o balanço volt-segundo no indutor em regime permanente (⟨v_L⟩ = 0).", "Simule sempre no LTspice/PSIM antes de montar em bancada."],
+            90,
+        ),
+        tpl(
+            "pds", "Processamento Digital de Sinais", "eletronica_controle", 4, 5,
+            "Sinais e sistemas em tempo discreto, amostragem e reconstrução (Nyquist-Shannon), Transformada Z, Transformada Discreta de Fourier (DFT/FFT), resposta em frequência de sistemas LTI discretos e projeto de filtros digitais FIR e IIR.",
+            ["Sinais discretos, convolução linear/circular e sistemas LTI", "Teorema da amostragem de Nyquist, quantização e aliasing", "Transformada Z, região de convergência (ROC) e função de transferência H(z)", "Análise espectral com DFT e algoritmo FFT", "Janelamento espectral (Hamming, Hann, Blackman) e vazamento", "Projeto de filtros FIR por janelamento e método equiripple", "Projeto de filtros IIR (Butterworth, Chebyshev via transformada bilinear)", "Implementação em tempo real em Python/DSP e análise de sinais físicos"],
+            [book("Processamento em Tempo Discreto de Sinais", "Alan V. Oppenheim & Ronald W. Schafer", "3ª ed.", "Pearson", "Bíblia de PDS", "Referência clássica e rigorosa para Transformada Z, DFT e filtros."), book("Digital Signal Processing", "John G. Proakis & Dimitris G. Manolakis", "4ª ed.", "Pearson", "Aplicações", "Ótima cobertura de projeto de filtros FIR/IIR e análise espectral.")], [B_ARFKEN],
+            {"theoryPct": 35, "exercisesPct": 40, "labProjectPct": 25},
+            make_phases(
+                ("Sinais Discretos e Amostragem", "Dominar convolução discreta e evitar aliasing na aquisição.", "Script Python ilustrando subamostragem e aliasing"),
+                ("Transformada Z e Polos/Zeros", "Relacionar polos dentro do círculo unitário com estabilidade.", "Plotar diagrama polo-zero e resposta em frequência"),
+                ("DFT, FFT e Análise Espectral", "Usar FFT com janelamento para extrair frequências de sinais ruidosos.", "Analisar espectro de áudio ou vibração real"),
+                ("Projeto de Filtros FIR/IIR", "Projetar filtro passa-faixa digital para limpar sinal de sensor.", "Projeto integrado com scipy.signal"),
+            ),
+            ["Visualize o plano-Z no círculo unitário |z|=1: é o equivalente do eixo jω do plano-s.", "Use scipy.signal e NumPy para validar cada filtro que você calcular à mão."],
+            90,
+        ),
+        tpl(
+            "processos_fab", "Processos de Fabricação e Manufatura", "engenharia_gestao", 3, 4,
+            "Fundamentos dos processos industriais de fabricação mecânica e tecnológica: fundição, conformação plástica, usinagem convencional e CNC, soldagem e união de materiais, metalurgia do pó, manufatura aditiva (impressão 3D) e metrologia dimensional.",
+            ["Classificação dos processos de fabricação e seleção de rota produtiva", "Fundição de metais e solidificação em moldes", "Conformação mecânica: laminação, forjamento, extrusão e estampagem", "Usinagem: torneamento, fresamento, furação e geometria de corte", "Comando Numérico Computadorizado (CNC) e integração CAD/CAM", "Processos de soldagem e brasagem; zona termicamente afetada", "Metalurgia do pó, sinterização e processamento de polímeros", "Manufatura aditiva (FDM, SLA, SLS) e controle dimensional"],
+            [book("Fundamentos da Manufatura Moderna", "Mikell P. Groover", "5ª ed.", "LTC", "Referência Principal", "Cobre todos os processos de fabricação mecânica, polímeros e automação."), book("Tecnologia Mecânica (Vols. 1–3)", "Vicente Chiaverini", "2ª ed.", "McGraw-Hill", "Clássico Nacional", "Texto clássico brasileiro sobre metalurgia, usinagem e conformação.")], [B_CALLISTER],
+            {"theoryPct": 35, "exercisesPct": 25, "labProjectPct": 40},
+            make_phases(
+                ("Fundição e Conformação", "Relacionar parâmetros de solidificação e deformação à microestrutura.", "Estudo comparativo de peças fundidas vs forjadas"),
+                ("Usinagem e CNC", "Calcular velocidade de corte, avanço e tempo de usinagem.", "Roteiro de fabricação de peça em torno/fresa"),
+                ("Soldagem e Polímeros", "Entender defeitos térmicos em juntas soldadas e injeção de plásticos.", "Relatório técnico de seleção de processo"),
+                ("Manufatura Aditiva e Prototipagem", "Preparar arquivo STL/CAD e otimizar orientação de impressão 3D.", "Prototipar suporte ou peça instrumental"),
+            ),
+            ["Sempre projete suas peças no CAD já pensando em como elas serão fabricadas (DFM — Design for Manufacturing).", "Conecta Ciência dos Materiais diretamente com prototipagem real de equipamentos."],
+            90,
+        ),
+        tpl(
+            "info_quantica", "Tecnologias e Informação Quântica", "fisica_avancada", 5, 5,
+            "Fundamentos da computação e informação quântica: qubits, esfera de Bloch, portas lógicas quânticas, emaranhamento e desigualdades de Bell, teletransporte, algoritmos quânticos (Deutsch-Jozsa, QFT, Shor, Grover), correção de erros e plataformas físicas (supercondutores, íons aprisionados, fotônica).",
+            ["Qubits, superposição e visualização na esfera de Bloch", "Portas de 1 e 2 qubits (Pauli, Hadamard, CNOT) e universalidade", "Emaranhamento, estados de Bell e teorema da não-clonagem", "Teletransporte quântico e codificação superdensa", "Algoritmos de Deutsch-Jozsa, Bernstein-Vazirani e Simon", "Transformada Quântica de Fourier e algoritmo de fatoração de Shor", "Busca quântica de Grover e vantagem quadrática", "Noções de correção de erros quânticos e hardware físico (qubits)"],
+            [book("Quantum Computation and Quantum Information", "Michael A. Nielsen & Isaac L. Chuang", "10th Anniv. Ed.", "Cambridge", "Bíblia da Computação Quântica", "Referência definitiva para circuitos, algoritmos e informação quântica."), B_SAKURAI], [B_GRIFFITHS_QM],
+            {"theoryPct": 45, "exercisesPct": 35, "labProjectPct": 20},
+            make_phases(
+                ("Qubits, Esfera de Bloch e Portas", "Representar estados puros/mistos e multiplicar portas unitárias 2×2 e 4×4.", "Simular circuito de Bell no Qiskit/Python"),
+                ("Emaranhamento e Protocolos", "Demonstrar teletransporte quântico passo a passo.", "Implementar protocolo de teletransporte em simulador"),
+                ("Algoritmos Quânticos Clássicos", "Entender interferência construtiva em Deutsch-Jozsa e Grover.", "Simular busca de Grover para 3–4 qubits"),
+                ("Hardware e Tecnologias Quânticas", "Comparar qubits supercondutores, íons e fotônicos (coerência T1/T2).", "Seminário de fronteira em tecnologia quântica"),
+            ),
+            ["Use Álgebra Linear (produto tensorial ⊗) com fluência — circuitos quânticos são matrizes unitárias!", "Teste seus circuitos gratuitamente no Qiskit (Python) para ver as probabilidades de medição."],
+            120,
+        ),
+        tpl(
+            "quimica_analitica_fq", "Físico-Química e Química Analítica", "engenharia_gestao", 4, 4,
+            "Termodinâmica química avançada, equilíbrio de fases, soluções eletrolíticas e não-eletrolíticas, cinética química experimental, métodos analíticos clássicos (volumetria, gravimetria) e instrumentais (espectrofotometria, potenciometria, cromatografia).",
+            ["Gases reais, fugacidade, potencial químico e soluções ideais/reais", "Equilíbrio de fases em sistemas multicomponentes e propriedades coligativas", "Cinética química: leis de velocidade, mecanismos e estado estacionário", "Amostragem, tratamento analítico de dados e calibração", "Equilíbrios ácido-base, precipitação e complexação em solução", "Titulometria volumétrica e análise gravimétrica", "Métodos eletroanalíticos (potenciometria, pHmetria, condutometria)", "Espectrofotometria UV-Vis (Lei de Beer-Lambert) e cromatografia"],
+            [book("Físico-Química (Vols. 1 e 2)", "Peter Atkins & Julio de Paula", "10ª ed.", "LTC", "Referência Principal", "Padrão clássico para termodinâmica química, fases e cinética."), book("Fundamentos de Química Analítica", "Douglas A. Skoog et al.", "9ª ed.", "Cengage", "Química Analítica", "Excelente cobertura de erros analíticos, equilíbrios e instrumentação.")], [B_BROWN_CHEM],
+            {"theoryPct": 35, "exercisesPct": 40, "labProjectPct": 25},
+            make_phases(
+                ("Equilíbrio Químico e Fases", "Aplicar potencial químico e atividade em misturas reais.", "Lista de pressão de vapor e diagramas T-x"),
+                ("Cinética e Mecanismos", "Determinar ordem de reação e energia de ativação (Arrhenius).", "Ajustar dados cinéticos em Python"),
+                ("Análise Clássica e Calibração", "Construir curvas de titulação e calcular desvios analíticos.", "Curva de calibração e limite de detecção (LOD)"),
+                ("Instrumentação Analítica", "Aplicar Lei de Beer-Lambert e princípios eletroanalíticos.", "Relatório experimental de quantificação"),
+            ),
+            ["Preste atenção às unidades de atividade, molaridade e constantes dos gases.", "Curvas de calibração com análise de regressão são idênticas às de Física Experimental."],
+            90,
+        ),
+        tpl(
+            "libras", "LIBRAS — Língua Brasileira de Sinais", "engenharia_gestao", 1, 3,
+            "Fundamentos históricos, culturais e linguísticos da Língua Brasileira de Sinais (LIBRAS), parâmetros fonológicos, vocabulário básico e acadêmico, expressão facial/corporal e comunicação inclusiva com a comunidade surda em ambientes educacionais e profissionais.",
+            ["Cultura surda, identidade e legislação brasileira (Lei 10.436/2002)", "Parâmetros da LIBRAS: configuração de mão, ponto de articulação, movimento", "Datilologia (alfabeto manual) e números", "Vocabulário cotidiano, universitário e termos científicos/técnicos", "Estrutura gramatical espacial e expressões não-manuais", "Prática de diálogos, interpretação básica e acessibilidade em projetos"],
+            [book("Língua Brasileira de Sinais: Estudos Linguísticos", "Ronice Müller de Quadros & Lodenir Becker Karnopp", "1ª ed.", "Artmed", "Linguística da LIBRAS", "Referência fundamental sobre gramática e estrutura espacial da LIBRAS."), book("Dicionário Enciclopédico Ilustrado Trilíngue da LIBRAS", "Fernando César Capovilla et al.", "3ª ed.", "EdUSP", "Dicionário", "Excelente consulta de sinais e configurações de mão.")], [B_ECO],
+            {"theoryPct": 30, "exercisesPct": 30, "labProjectPct": 40},
+            make_phases(
+                ("Cultura Surda e Parâmetros", "Dominar datilologia e os 5 parâmetros básicos de sinalização.", "Praticar soletração e cumprimentos diariamente"),
+                ("Vocabulário Acadêmico e Diálogos", "Construir frases simples respeitando a sintaxe espacial da LIBRAS.", "Diálogo curto gravado ou em dupla"),
+                ("Expressões Não-Manuais", "Integrar expressão facial para perguntas, negação e intensidade.", "Leitura e sinalização de pequeno texto"),
+                ("Acessibilidade em Engenharia", "Propor recursos inclusivos em projetos científicos e de extensão.", "Apresentação final sinalizada"),
+            ),
+            ["Pratique 15 minutos por dia diante do espelho ou com colegas — coordenação visual-espacial vem com prática frequente.", "Excelente complemento para projetos de extensão e tecnologia assistiva."],
+            60,
+        ),
+        tpl(
+            "quadro_optativa_slot", "Componente Optativo (Quadro de Optativas)", "materiais_optica", 4, 4,
+            "Espaço reservado na matriz curricular para cursar disciplinas eletivas pertencentes ao Quadro de Optativas correspondente. Clique na aba 'Disciplinas do Quadro' para explorar todas as opções oficiais, verificar pré-requisitos e escolher sua trilha.",
+            ["Consultar os Quadros de Optativas oficiais da matriz curricular", "Verificar pré-requisitos e correquisitos das opções disponíveis", "Alinhar a escolha da optativa à ênfase ou linha de pesquisa (IC/TCC)", "Conferir carga horária teórica e prática do componente", "Registrar a disciplina escolhida no seu horário semanal", "Acompanhar créditos optativos integralizados"],
+            [book("Projeto Pedagógico do Curso (PPC) — Matriz Curricular", "Coordenação de Engenharia Física", "Vigente", "Universidade", "Documento Oficial", "Consulte a lista completa de disciplinas optativas ofertadas por semestre."), B_CALLISTER], [B_HECHT],
+            {"theoryPct": 35, "exercisesPct": 35, "labProjectPct": 30},
+            make_phases(
+                ("Explorar Opções do Quadro", "Abrir o Quadro correspondente e filtrar as opções com pré-requisitos cumpridos.", "Listar 2 ou 3 opções favoritas"),
+                ("Conferir Oferta e Horários", "Checar horários disponíveis no semestre e compatibilidade na agenda.", "Vincular disciplina escolhida ao horário"),
+                ("Cursar e Acompanhar Ementa", "Seguir os tópicos e bibliografia específicos da optativa escolhida.", "Concluir avaliações intermediárias"),
+                ("Integralizar Créditos do Quadro", "Registrar nota final e marcar o componente como concluído.", "Créditos optativos validados"),
+            ),
+            ["Clique na aba 'Disciplinas do Quadro' ao lado para ver todas as disciplinas oficiais disponíveis neste bloco.", "Use os Quadros III, IV e V para direcionar seu perfil para Materiais, Fotônica, Instrumentação ou Informação Quântica."],
+            90,
+        ),
     ]
     return {
         "version": "1.0.0",
@@ -998,7 +1148,24 @@ def build_catalog():
     }
 
 
-def sub(code, name, period, credits, hours, template_id, stype="Obrigatória", prereqs=None, sid=None, custom_summary=None):
+def sub(
+    code,
+    name,
+    period,
+    credits,
+    hours,
+    template_id,
+    stype="Obrigatória",
+    prereqs=None,
+    coreqs=None,
+    sid=None,
+    custom_summary=None,
+    elective_group_id=None,
+    hours_theory=None,
+    hours_practice=None,
+    hours_internship=None,
+    hours_extension=None,
+):
     if sid is None:
         sid = code.lower().replace(" ", "_").replace("-", "_").replace(".", "_")
     item = {
@@ -1011,6 +1178,53 @@ def sub(code, name, period, credits, hours, template_id, stype="Obrigatória", p
         "type": stype,
         "templateId": template_id,
         "prereqs": prereqs or [],
+    }
+    if coreqs:
+        item["coreqs"] = coreqs
+    if custom_summary:
+        item["customSummary"] = custom_summary
+    if elective_group_id:
+        item["electiveGroupId"] = elective_group_id
+    if hours_theory is not None:
+        item["hoursTheory"] = hours_theory
+    if hours_practice is not None:
+        item["hoursPractice"] = hours_practice
+    if hours_internship is not None:
+        item["hoursInternship"] = hours_internship
+    if hours_extension is not None:
+        item["hoursExtension"] = hours_extension
+    return item
+
+
+def elec(
+    sid,
+    code,
+    name,
+    group_id,
+    credits,
+    hours,
+    template_id,
+    prereqs=None,
+    coreqs=None,
+    hours_theory=None,
+    hours_practice=None,
+    offered_by="Próprio Curso (Engenharia Física)",
+    custom_summary=None,
+):
+    item = {
+        "id": sid,
+        "code": code,
+        "name": name,
+        "groupId": group_id,
+        "credits": credits,
+        "hours": hours,
+        "hoursTheory": hours_theory if hours_theory is not None else hours,
+        "hoursPractice": hours_practice if hours_practice is not None else 0,
+        "offeredBy": offered_by,
+        "type": f"Optativa ({group_id.replace('_', ' ').title()})",
+        "templateId": template_id,
+        "prereqs": prereqs or [],
+        "coreqs": coreqs or [],
     }
     if custom_summary:
         item["customSummary"] = custom_summary
@@ -1112,6 +1326,181 @@ def build_standard_curriculum(prefix, custom_map=None, extra_emphasis=None):
         subjects.extend(extra_emphasis)
 
     return subjects
+
+
+def build_unila_curriculum():
+    """Matriz curricular oficial completa da Engenharia Física — UNILA (ILACVN)."""
+    return [
+        # 1º Semestre (28 créditos / 476 h-a)
+        sub("EFS-101", "Fundamentos de América Latina I", 1, 4, 68, "integracao_latam", sid="fal1", hours_theory=68, hours_practice=0),
+        sub("EFS-102", "Português/Espanhol Adicional Básico", 1, 6, 102, "idiomas_adicional", sid="pe_bas", hours_theory=102, hours_practice=0),
+        sub("EFS-103", "Introdução à Engenharia Física", 1, 2, 34, "intro_engfis", sid="ief", hours_theory=34, hours_practice=0),
+        sub("EFS-104", "Geometria Analítica e Álgebra Linear", 1, 4, 68, "gaal", sid="gaal", hours_theory=68, hours_practice=0),
+        sub("EFS-105", "Cálculo I", 1, 6, 102, "calc_1", sid="c1", hours_theory=102, hours_practice=0),
+        sub("EFS-106", "Física Geral I", 1, 4, 68, "fis_1", sid="fg1", hours_theory=68, hours_practice=0),
+        sub("EFS-107", "Laboratório de Física Geral I", 1, 2, 34, "fis_exp_1", coreqs=["fg1"], sid="lfg1", hours_theory=0, hours_practice=34),
+
+        # 2º Semestre (28 créditos / 476 h-a)
+        sub("EFS-201", "Fundamentos de América Latina II", 2, 4, 68, "integracao_latam", sid="fal2", hours_theory=68, hours_practice=0),
+        sub("EFS-202", "Introdução ao Pensamento Científico", 2, 4, 68, "metodologia", sid="ipc", hours_theory=68, hours_practice=0),
+        sub("EFS-203", "Português/Espanhol Adicional Intermediário I", 2, 6, 102, "idiomas_adicional", prereqs=["pe_bas"], sid="pe_int1", hours_theory=102, hours_practice=0),
+        sub("EFS-204", "Empreendedorismo", 2, 2, 34, "gestao_empreend", sid="emp", hours_theory=34, hours_practice=0),
+        sub("EFS-205", "Cálculo II", 2, 6, 102, "calc_2", prereqs=["c1"], sid="c2", hours_theory=102, hours_practice=0),
+        sub("EFS-206", "Física Geral II", 2, 4, 68, "fis_2", prereqs=["fg1", "c1"], sid="fg2", hours_theory=68, hours_practice=0),
+        sub("EFS-207", "Laboratório de Física Geral II", 2, 2, 34, "fis_exp_2", coreqs=["fg2"], sid="lfg2", hours_theory=0, hours_practice=34),
+
+        # 3º Semestre (28 créditos / 476 h-a)
+        sub("EFS-301", "Fundamentos de América Latina III", 3, 2, 34, "integracao_latam", prereqs=["fal1", "fal2"], sid="fal3", hours_theory=34, hours_practice=0),
+        sub("EFS-302", "Ética e Ciência", 3, 4, 68, "etica_ciencia", sid="etica", hours_theory=68, hours_practice=0),
+        sub("EFS-303", "Probabilidade e Estatística", 3, 4, 68, "prob_est", prereqs=["c1"], sid="prob", hours_theory=68, hours_practice=0),
+        sub("EFS-304", "Cálculo III", 3, 6, 102, "calc_3", prereqs=["c2", "gaal"], sid="c3", hours_theory=102, hours_practice=0),
+        sub("EFS-305", "Física Geral III", 3, 4, 68, "fis_3", prereqs=["fg2", "c2"], sid="fg3", hours_theory=68, hours_practice=0),
+        sub("EFS-306", "Laboratório de Física Geral III", 3, 2, 34, "fis_exp_3", coreqs=["fg3"], sid="lfg3", hours_theory=0, hours_practice=34),
+        sub("EFS-307", "Química Geral", 3, 4, 68, "quimica", sid="qg", hours_theory=68, hours_practice=0),
+        sub("EFS-308", "Química Geral Experimental", 3, 2, 34, "quimica", coreqs=["qg"], sid="qge", hours_theory=0, hours_practice=34),
+
+        # 4º Semestre (28 créditos / 476 h-a)
+        sub("EFS-401", "Programação de Computadores", 4, 4, 68, "prog_1", sid="prog", hours_theory=17, hours_practice=51),
+        sub("EFS-402", "Cálculo Numérico", 4, 4, 68, "calc_num", prereqs=["c3"], sid="cnum", hours_theory=34, hours_practice=34),
+        sub("EFS-403", "Física Geral IV", 4, 4, 68, "fis_4", prereqs=["fg3"], sid="fg4", hours_theory=68, hours_practice=0),
+        sub("EFS-404", "Laboratório de Física Geral IV", 4, 2, 34, "fis_exp_4", coreqs=["fg4"], sid="lfg4", hours_theory=0, hours_practice=34),
+        sub("EFS-405", "Desenho Técnico", 4, 4, 68, "cad_tec", sid="des", hours_theory=0, hours_practice=68),
+        sub("EFS-406", "Ciência do Ambiente", 4, 2, 34, "humanidades", prereqs=["qg"], sid="camb", hours_theory=34, hours_practice=0),
+        sub("EFS-407", "Mecânica Clássica I", 4, 4, 68, "mec_classica", prereqs=["fg2", "c2"], sid="mc1", hours_theory=68, hours_practice=0),
+        sub("EFS-408", "Física Matemática I", 4, 4, 68, "fis_mat", prereqs=["c3"], sid="fmat1", hours_theory=68, hours_practice=0),
+
+        # 5º Semestre (28 créditos / 476 h-a)
+        sub("EFS-501", "Fundamentos de Termodinâmica", 5, 4, 68, "termodinamica", prereqs=["fg2"], sid="termo", hours_theory=68, hours_practice=0),
+        sub("EFS-502", "Métodos Numéricos e Computacionais em Engenharia Física I", 5, 4, 68, "fis_comp", prereqs=["prog", "cnum"], sid="mnc1", hours_theory=34, hours_practice=34),
+        sub("EFS-503", "Circuitos Elétricos", 5, 4, 68, "circuitos", prereqs=["fg3"], sid="circ", hours_theory=68, hours_practice=0),
+        sub("EFS-504", "Física Moderna", 5, 4, 68, "fis_mod", prereqs=["fg4", "mc1", "fmat1"], sid="fmod", hours_theory=68, hours_practice=0),
+        sub("EFS-505", "Laboratório de Física Moderna", 5, 2, 34, "fis_exp_4", coreqs=["fmod"], sid="lfmod", hours_theory=0, hours_practice=34),
+        sub("EFS-506", "Eletromagnetismo", 5, 6, 102, "eletromag", prereqs=["fg3", "fmat1"], sid="em", hours_theory=102, hours_practice=0),
+        sub("EFS-507", "Mecânica dos Fluídos", 5, 4, 68, "fen_transp", prereqs=["fg2", "c2"], sid="mflu", hours_theory=68, hours_practice=0),
+
+        # 6º Semestre (28 créditos / 476 h-a)
+        sub("EFS-601", "Eletrônica Aplicada", 6, 4, 68, "eletronica_1", prereqs=["circ"], sid="ele_ap", hours_theory=34, hours_practice=34),
+        sub("EFS-602", "Fenômenos de Transporte", 6, 4, 68, "fen_transp", prereqs=["termo"], sid="ftrans", hours_theory=68, hours_practice=0),
+        sub("EFS-603", "Sistemas de Controle", 6, 4, 68, "controle", prereqs=["circ"], sid="ctrl", hours_theory=51, hours_practice=17),
+        sub("EFS-604", "Engenharia Eletroquímica", 6, 4, 68, "eletroquimica", prereqs=["qg", "qge"], sid="eletroq", hours_theory=34, hours_practice=34),
+        sub("EFS-605", "Mecânica Quântica I", 6, 6, 102, "mec_quantica", prereqs=["fmod", "fmat1"], sid="mq1", hours_theory=102, hours_practice=0),
+        sub("EFS-606", "Estado Sólido I", 6, 4, 68, "estado_solido", prereqs=["fmod", "termo"], sid="es1", hours_theory=68, hours_practice=0),
+        sub("EFS-607", "Optativa Quadro 1", 6, 2, 34, "quadro_optativa_slot", stype="Optativa (Quadro 1)", sid="opt_q1", elective_group_id="quadro_1", custom_summary="Componente optativo selecionado dentre as disciplinas do Quadro 1 (Gestão, Economia, Engenharia Industrial ou LIBRAS).", hours_theory=34, hours_practice=0),
+
+        # 7º Semestre (28 créditos / 476 h-a)
+        sub("EFS-701", "Lógica Digital", 7, 4, 68, "eletronica_dig", prereqs=["circ"], sid="ldig", hours_theory=34, hours_practice=34),
+        sub("EFS-702", "Eletrônica de Potência", 7, 4, 68, "eletronica_potencia", prereqs=["ele_ap"], sid="epot", hours_theory=34, hours_practice=34),
+        sub("EFS-703", "Mecânica Técnica e Resistência de Materiais", 7, 4, 68, "mec_solidos", prereqs=["fg1", "c2"], sid="mtres", hours_theory=68, hours_practice=0),
+        sub("EFS-704", "Desenvolvimento de Projeto", 7, 4, 68, "pief", prereqs=["ctrl"], sid="dev_proj", hours_theory=68, hours_practice=0),
+        sub("EFS-705", "Física Estatística", 7, 4, 68, "fis_est", prereqs=["termo", "fmod"], sid="fest", hours_theory=68, hours_practice=0),
+        sub("EFS-706", "Processamento Digital de Sinais", 7, 4, 68, "pds", prereqs=["ele_ap"], sid="pds", hours_theory=34, hours_practice=34),
+        sub("EFS-707", "Optativa Quadro 2", 7, 4, 68, "quadro_optativa_slot", stype="Optativa (Quadro 2)", sid="opt_q2", elective_group_id="quadro_2", custom_summary="Componente optativo selecionado dentre as disciplinas do Quadro 2 (Instrumentação Computadorizada, Métodos Numéricos II, EDPs, Variáveis Complexas e Química).", hours_theory=68, hours_practice=0),
+
+        # 8º Semestre (28 créditos / 476 h-a)
+        sub("EFS-801", "Técnicas Avançadas em Instrumentação", 8, 6, 102, "instrumentacao", prereqs=["ele_ap", "ctrl"], sid="inst_av", hours_theory=34, hours_practice=68),
+        sub("EFS-802", "Processos de Fabricação", 8, 4, 68, "processos_fab", prereqs=["dev_proj"], sid="pfab", hours_theory=34, hours_practice=34),
+        sub("EFS-803", "Microestágio I", 8, 2, 34, "estagio", prereqs=["dev_proj"], sid="microest1", hours_theory=0, hours_practice=34),
+        sub("EFS-804", "Optativa Quadro 3", 8, 4, 68, "quadro_optativa_slot", stype="Optativa (Quadro 3)", sid="opt_q3", elective_group_id="quadro_3", custom_summary="Componente optativo selecionado dentre as disciplinas do Quadro 3 (Física Avançada, Materiais Magnéticos/Semicondutores/Supercondutores e Ótica Moderna).", hours_theory=68, hours_practice=0),
+        sub("EFS-805", "Optativa Quadro 4", 8, 8, 136, "quadro_optativa_slot", stype="Optativa (Quadro 4)", sid="opt_q4", elective_group_id="quadro_4", custom_summary="Bloco de 8 créditos (136 h-a) dentre as disciplinas aplicadas do Quadro 4 (Caracterização, Optoeletrônica, Lasers, Sensores, Automação e Microestágio II).", hours_theory=136, hours_practice=0),
+        sub("EFS-806", "Optativa Quadro 5", 8, 4, 68, "quadro_optativa_slot", stype="Optativa (Quadro 5)", sid="opt_q5", elective_group_id="quadro_5", custom_summary="Componente optativo selecionado dentre as disciplinas do Quadro 5 (Informação Quântica, PBL, Otimização, Micro/Nanoeletrônica e Ciência dos Materiais).", hours_theory=68, hours_practice=0),
+
+        # 9º Semestre (16 créditos / 272 h-a)
+        sub("EFS-901", "Estágio Curricular em Engenharia Física", 9, 16, 272, "estagio", prereqs=["microest1"], sid="estagio", hours_theory=0, hours_practice=0, hours_internship=272),
+
+        # 10º Semestre (49 créditos / 833 h-a)
+        sub("EFS-1001", "Trabalho de Conclusão de Curso", 10, 8, 136, "tcc", prereqs=["estagio"], sid="tcc", hours_theory=136, hours_practice=0),
+        sub("EFS-1002", "Optativa Qualquer Quadro", 10, 8, 136, "quadro_optativa_slot", stype="Optativa (Qualquer Quadro)", sid="opt_qualquer", elective_group_id="qualquer_quadro", custom_summary="8 créditos (136 h-a) em disciplinas optativas escolhidas livremente de qualquer um dos Quadros I a V.", hours_theory=136, hours_practice=0),
+        sub("EFS-1003", "Atividades Acadêmicas Complementares", 10, 4, 68, "extensao", stype="Atividade Complementar", sid="aac", hours_theory=0, hours_practice=0),
+        sub("EFS-1004", "Atividades Curriculares de Extensão", 10, 29, 493, "extensao", stype="Extensão Obrigatória", sid="ace", hours_theory=0, hours_practice=0, hours_extension=493),
+    ]
+
+
+def build_unila_elective_groups():
+    """Os 5 Quadros Oficiais de Disciplinas Optativas da Engenharia Física — UNILA."""
+    return [
+        {
+            "id": "quadro_1",
+            "title": "Quadro 1",
+            "subtitle": "Gestão, Economia, Engenharia Industrial e LIBRAS (inclui oferta de outros cursos)",
+            "minCredits": 2,
+            "subjects": [
+                elec("q1_adm", "Q1-01", "Administração em Engenharia", "quadro_1", 2, 34, "gestao_empreend", hours_theory=34, hours_practice=0),
+                elec("q1_engprod", "Q1-02", "Engenharia do Produto", "quadro_1", 2, 34, "gestao_empreend", hours_theory=34, hours_practice=0),
+                elec("q1_contab", "Q1-03", "Contabilidade e Finanças", "quadro_1", 2, 34, "gestao_empreend", hours_theory=34, hours_practice=0),
+                elec("q1_estind", "Q1-04", "Estatística Industrial e Controle de Qualidade", "quadro_1", 4, 68, "prob_est", prereqs=["prob"], hours_theory=68, hours_practice=0),
+                elec("q1_engecon", "Q1-05", "Engenharia Econômica", "quadro_1", 4, 68, "gestao_empreend", prereqs=["cnum", "prob"], hours_theory=68, hours_practice=0),
+                elec("q1_segtrab", "Q1-06", "Engenharia de Segurança do Trabalho", "quadro_1", 2, 34, "humanidades", hours_theory=34, hours_practice=0),
+                elec("q1_orgind", "Q1-07", "Organização Industrial", "quadro_1", 2, 34, "gestao_empreend", hours_theory=34, hours_practice=0),
+                elec("q1_econind", "Q1-08", "Economia Industrial", "quadro_1", 4, 68, "gestao_empreend", hours_theory=68, hours_practice=0),
+                elec("q1_libras", "Q1-09", "LIBRAS", "quadro_1", 4, 68, "libras", hours_theory=68, hours_practice=0, offered_by="Outros Cursos"),
+            ],
+        },
+        {
+            "id": "quadro_2",
+            "title": "Quadro 2",
+            "subtitle": "Instrumentação Computadorizada, Métodos Matemáticos/Computacionais e Química",
+            "minCredits": 4,
+            "subjects": [
+                elec("q2_dci1", "Q2-01", "Design Computadorizado de Instrumentação I", "quadro_2", 4, 68, "cad_tec", prereqs=["des"], hours_theory=68, hours_practice=0),
+                elec("q2_mnc2", "Q2-02", "Métodos Numéricos e Computacionais em Engenharia Física II", "quadro_2", 4, 68, "fis_comp", prereqs=["mnc1"], hours_theory=34, hours_practice=34),
+                elec("q2_edp", "Q2-03", "Introdução à Equações Diferenciais Parciais", "quadro_2", 4, 68, "fis_mat", prereqs=["c3"], hours_theory=68, hours_practice=0),
+                elec("q2_varcomp", "Q2-04", "Variáveis Complexas", "quadro_2", 4, 68, "fis_mat", prereqs=["c3"], hours_theory=68, hours_practice=0),
+                elec("q2_fisqui", "Q2-05", "Físico-Química", "quadro_2", 4, 68, "quimica_analitica_fq", prereqs=["qg"], hours_theory=68, hours_practice=0),
+                elec("q2_quiana", "Q2-06", "Química Analítica", "quadro_2", 2, 34, "quimica_analitica_fq", prereqs=["qg"], hours_theory=34, hours_practice=0),
+                elec("q2_quiana_exp", "Q2-07", "Química Analítica Experimental", "quadro_2", 2, 34, "quimica_analitica_fq", prereqs=["qg", "qge"], coreqs=["q2_quiana"], hours_theory=0, hours_practice=34),
+            ],
+        },
+        {
+            "id": "quadro_3",
+            "title": "Quadro 3",
+            "subtitle": "Física Avançada, Materiais Funcionais (Magnéticos, Ferroelétricos, Semicondutores, Supercondutores) e Ótica",
+            "minCredits": 4,
+            "subjects": [
+                elec("q3_fmat2", "Q3-01", "Física Matemática II", "quadro_3", 4, 68, "fis_mat", prereqs=["q2_edp", "fmat1"], hours_theory=68, hours_practice=0),
+                elec("q3_mq2", "Q3-02", "Mecânica Quântica II", "quadro_3", 4, 68, "mec_quantica", prereqs=["mq1"], hours_theory=68, hours_practice=0),
+                elec("q3_mc2", "Q3-03", "Mecânica Clássica II", "quadro_3", 4, 68, "mec_classica", prereqs=["mc1"], hours_theory=68, hours_practice=0),
+                elec("q3_es2", "Q3-04", "Estado Sólido II", "quadro_3", 4, 68, "estado_solido", prereqs=["es1"], hours_theory=68, hours_practice=0),
+                elec("q3_tace", "Q3-05", "Tópicos Adicionais de Circuitos Elétricos", "quadro_3", 4, 68, "circuitos", prereqs=["circ"], hours_theory=34, hours_practice=34),
+                elec("q3_diagfases", "Q3-06", "Diagrama de Fases", "quadro_3", 4, 68, "termodinamica", prereqs=["termo"], hours_theory=51, hours_practice=17),
+                elec("q3_matmag", "Q3-07", "Tecnologia e Aplicações de Materiais Magnéticos", "quadro_3", 4, 68, "estado_solido", prereqs=["es1"], hours_theory=34, hours_practice=34),
+                elec("q3_matferro", "Q3-08", "Tecnologia e Aplicações de Materiais Ferroelétricos", "quadro_3", 4, 68, "estado_solido", prereqs=["es1"], hours_theory=34, hours_practice=34),
+                elec("q3_matsemi", "Q3-09", "Tecnologia e Aplicações de Materiais Semicondutores", "quadro_3", 4, 68, "nano_semi", prereqs=["es1"], hours_theory=34, hours_practice=34),
+                elec("q3_matsup", "Q3-10", "Tecnologia e Aplicações de Materiais Supercondutores", "quadro_3", 4, 68, "estado_solido", prereqs=["es1"], hours_theory=34, hours_practice=34),
+                elec("q3_otmod", "Q3-11", "Ótica Moderna", "quadro_3", 4, 68, "optica_av", prereqs=["fmod"], hours_theory=68, hours_practice=0),
+            ],
+        },
+        {
+            "id": "quadro_4",
+            "title": "Quadro 4",
+            "subtitle": "Caracterização, Optoeletrônica, Lasers, Sensores, Máquinas Elétricas, Automação e Microestágio II",
+            "minCredits": 8,
+            "subjects": [
+                elec("q4_mcar1", "Q4-01", "Métodos de Caracterização I", "quadro_4", 4, 68, "caract_mat", prereqs=["ele_ap"], hours_theory=34, hours_practice=34),
+                elec("q4_mcar2", "Q4-02", "Métodos de Caracterização II", "quadro_4", 4, 68, "caract_mat", prereqs=["q4_mcar1"], hours_theory=34, hours_practice=34),
+                elec("q4_dci2", "Q4-03", "Design Computadorizado de Instrumentação II", "quadro_4", 4, 68, "instrumentacao", prereqs=["q2_dci1"], hours_theory=34, hours_practice=34),
+                elec("q4_opto", "Q4-04", "Optoeletrônica", "quadro_4", 4, 68, "optica_av", prereqs=["ele_ap"], hours_theory=34, hours_practice=34),
+                elec("q4_ensaios", "Q4-05", "Ensaios em Engenharia Física", "quadro_4", 2, 34, "caract_mat", prereqs=["es1"], hours_theory=0, hours_practice=34),
+                elec("q4_maqel", "Q4-06", "Máquinas Elétricas", "quadro_4", 4, 68, "eletrotecnica", prereqs=["circ"], hours_theory=68, hours_practice=0),
+                elec("q4_autexp", "Q4-07", "Automação e Controle de Experimentos", "quadro_4", 4, 68, "controle", prereqs=["ctrl"], hours_theory=34, hours_practice=34),
+                elec("q4_laser", "Q4-08", "Laser e Aplicações", "quadro_4", 4, 68, "optica_av", prereqs=["q3_otmod"], hours_theory=68, hours_practice=0),
+                elec("q4_sensores", "Q4-09", "Sensores e Transdutores", "quadro_4", 4, 68, "instrumentacao", prereqs=["ele_ap"], hours_theory=51, hours_practice=17),
+                elec("q4_microest2", "Q4-10", "Microestágio II", "quadro_4", 2, 34, "estagio", prereqs=["microest1"], hours_theory=0, hours_practice=34),
+            ],
+        },
+        {
+            "id": "quadro_5",
+            "title": "Quadro 5",
+            "subtitle": "Informação Quântica, PBL, Otimização, Dispositivos Micro/Nanoeletrônicos e Ciência dos Materiais",
+            "minCredits": 4,
+            "subjects": [
+                elec("q5_infoq", "Q5-01", "Tecnologias e Aplicações de Informação Quântica", "quadro_5", 4, 68, "info_quantica", prereqs=["mq1"], hours_theory=68, hours_practice=0),
+                elec("q5_pbl", "Q5-02", "Aprendizagem Baseada em Problemas (PBL) de Ciência e Engenharia", "quadro_5", 4, 68, "pief", prereqs=["dev_proj"], hours_theory=34, hours_practice=34),
+                elec("q5_otim", "Q5-03", "Tópicos de Otimização", "quadro_5", 4, 68, "calc_num", prereqs=["cnum"], hours_theory=68, hours_practice=0),
+                elec("q5_micronano", "Q5-04", "Processos e Caracterização de Dispositivos Micro e Nanoeletrônicos", "quadro_5", 2, 34, "microfab", prereqs=["circ"], coreqs=["ele_ap"], hours_theory=34, hours_practice=0),
+                elec("q5_ciemat", "Q5-05", "Ciência dos Materiais", "quadro_5", 4, 68, "ciencia_mat", prereqs=["fg1", "qg"], hours_theory=68, hours_practice=0),
+            ],
+        },
+    ]
 
 
 def build_universities():
@@ -1266,23 +1655,18 @@ def build_universities():
             "institute": "ILACVN — Instituto Latino-Americano de Ciências da Vida e da Natureza",
             "foundedYear": 2013,
             "durationPeriods": 10,
-            "totalHours": 3760,
+            "totalHours": 4094,
+            "totalClassHours": 4913,
             "accentColor": "#06b6d4",
-            "emphases": ["Instrumentação Científica e Industrial", "Energia e Sistemas Computacionais"],
-            "description": "Curso internacionalizado com Ciclo Comum Latino-Americano nos semestres iniciais (integração regional e bilinguismo Português/Espanhol), formando engenheiros físicos com sólida base em instrumentação, eletrônica moderna e métodos numéricos.",
-            "officialUrl": "https://portal.unila.edu.br/",
-            "subjects": build_standard_curriculum(
-                "EFS-",
-                custom_map={
-                    "cts": {"code": "CIC0001", "name": "Fundamentos da América Latina e Bilinguismo I", "summary": "Módulo do Ciclo Comum Latino-Americano da UNILA integrando ciência, sociedade e idiomas."},
-                    "inst": {"code": "EFS0704", "name": "Instrumentação Científica e Industrial"},
-                    "opt1": {"code": "EFS0910", "name": "Sistemas de Energia e Fontes Renováveis"},
-                    "opt2": {"code": "EFS1010", "name": "Tópicos em Automação e Eletrônica Moderna"},
-                },
-                extra_emphasis=[
-                    sub("CIC0002", "Epistemologia das Ciências e Integração Regional", 2, 3, 45, "integracao_latam", stype="Obrigatória", sid="unila_cic2"),
-                ],
-            ),
+            "emphases": [
+                "Instrumentação Científica e Industrial",
+                "Materiais Avançados e Optoeletrônica",
+                "Sistemas Computacionais e Controle",
+            ],
+            "description": "Matriz oficial da UNILA (ILACVN · 4.913 h-a / 4.094 h-r): integra o Ciclo Comum Latino-Americano (Português/Espanhol, América Latina, Ética e Pensamento Científico) a uma sólida formação em Física, Eletrônica, Instrumentação, Controle, Microestágio e 5 Quadros de Optativas.",
+            "officialUrl": "https://portal.unila.edu.br/graduacao/engenharia-fisica/matriz-curricular-e-ppc",
+            "subjects": build_unila_curriculum(),
+            "electiveGroups": build_unila_elective_groups(),
         },
         {
             "id": "ufla",
@@ -1472,6 +1856,12 @@ def validate(catalog, univ_data):
         assert periods == set(range(1, 11)), f"{u['id']} missing periods: {set(range(1, 11)) - periods}"
         by_id = {s["id"]: s for s in subs}
         assert len(by_id) == len(subs), f"Duplicate subject IDs in {u['id']}"
+        all_by_id = dict(by_id)
+        for grp in u.get("electiveGroups", []):
+            for el in grp.get("subjects", []):
+                assert el["id"] not in all_by_id, f"Duplicate elective ID {el['id']} in {u['id']}"
+                all_by_id[el["id"]] = el
+
         for s in subs:
             assert s["templateId"] in templates, f"Missing template {s['templateId']} in {u['id']}"
             for p in s["prereqs"]:
@@ -1479,6 +1869,19 @@ def validate(catalog, univ_data):
                 assert by_id[p]["period"] < s["period"], (
                     f"Invalid period order in {u['id']}: {p} (P{by_id[p]['period']}) -> {s['id']} (P{s['period']})"
                 )
+            for c in s.get("coreqs", []):
+                assert c in by_id, f"Missing coreq {c} for {s['id']} in {u['id']}"
+                assert by_id[c]["period"] <= s["period"], (
+                    f"Invalid coreq period order in {u['id']}: {c} (P{by_id[c]['period']}) -> {s['id']} (P{s['period']})"
+                )
+
+        for grp in u.get("electiveGroups", []):
+            for el in grp.get("subjects", []):
+                assert el["templateId"] in templates, f"Missing template {el['templateId']} for elective {el['id']}"
+                for p in el.get("prereqs", []):
+                    assert p in all_by_id, f"Missing prereq {p} for elective {el['id']} in {u['id']}"
+                for c in el.get("coreqs", []):
+                    assert c in all_by_id, f"Missing coreq {c} for elective {el['id']} in {u['id']}"
 
 
 def main():

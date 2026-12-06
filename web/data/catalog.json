@@ -4756,6 +4756,858 @@
         ],
         "idealSessionMinutes": 120
       }
+    },
+    "idiomas_adicional": {
+      "id": "idiomas_adicional",
+      "defaultName": "Português / Espanhol Adicional",
+      "axis": "engenharia_gestao",
+      "difficulty": 2,
+      "recommendedStudyHoursPerWeek": 4,
+      "summary": "Desenvolvimento de competência comunicativa intercultural em Português ou Espanhol como língua adicional, abrangendo leitura de textos científicos, produção escrita acadêmica e expressão oral no contexto latino-americano.",
+      "topics": [
+        "Compreensão oral e fonética contrastiva Português/Espanhol",
+        "Vocabulário técnico-científico e cognatos falsos",
+        "Leitura crítica de artigos e manuais de engenharia no idioma adicional",
+        "Redação de resumos, relatórios e e-mails acadêmicos",
+        "Argumentação e apresentação de seminários bilíngues",
+        "Integração cultural e terminologia regional"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Gramática y Redacción Científica en Español / Português",
+            "author": "UNILA / Real Academia",
+            "edition": "1ª ed.",
+            "publisher": "EDUNILA",
+            "tag": "Bilinguismo",
+            "tip": "Base de apoio para o ciclo comum bilíngue da UNILA."
+          },
+          {
+            "title": "Como se Faz uma Tese",
+            "author": "Umberto Eco",
+            "edition": "24ª ed.",
+            "publisher": "Perspectiva",
+            "tag": "Metodologia",
+            "tip": "Ajuda a estruturar revisão bibliográfica, recorte e redação científica do TCC."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Princípios de Química: Questionando a Vida Moderna e o Meio Ambiente",
+            "author": "Peter Atkins & Loretta Jones",
+            "edition": "7ª ed.",
+            "publisher": "Bookman",
+            "tag": "Química Base",
+            "tip": "Liga estrutura atômica e termoquímica diretamente aos princípios físicos."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 35,
+          "exercisesPct": 35,
+          "labProjectPct": 30
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Compreensão e Estruturas Base",
+            "focus": "Fixar falsos cognatos e tempos verbais essenciais.",
+            "milestones": "Fichamento de 3 textos curtos no idioma adicional"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Leitura Técnico-Científica",
+            "focus": "Extrair métodos e conclusões de artigos em espanhol/português.",
+            "milestones": "Resumo estruturado bilíngue"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Produção Escrita Acadêmica",
+            "focus": "Escrever relatório técnico aplicando conectores formais.",
+            "milestones": "Revisão textual em pares"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Comunicação Oral",
+            "focus": "Apresentar seminário técnico de 8 minutos no idioma adicional.",
+            "milestones": "Seminário oral avaliado"
+          }
+        ],
+        "tips": [
+          "Leia manuais técnicos e artigos no idioma adicional para ganhar vocabulário da sua área rapidamente.",
+          "Pratique em grupos mistos com colegas hispanofalantes e lusófonos."
+        ],
+        "idealSessionMinutes": 60
+      }
+    },
+    "etica_ciencia": {
+      "id": "etica_ciencia",
+      "defaultName": "Ética e Ciência",
+      "axis": "engenharia_gestao",
+      "difficulty": 2,
+      "recommendedStudyHoursPerWeek": 3,
+      "summary": "Reflexão filosófica e ética sobre a produção científica e tecnológica: integridade em pesquisa, responsabilidade social do engenheiro, dilemas contemporâneos em IA, energia, meio ambiente e uso dual da tecnologia.",
+      "topics": [
+        "Fundamentos de ética filosófica e bioética",
+        "Integridade científica: plágio, fabricação de dados e autoria",
+        "Responsabilidade profissional e códigos de ética (CONFEA/CREA)",
+        "Tecnologias duais, vigilância, IA e privacidade",
+        "Impactos socioambientais de grandes projetos tecnológicos",
+        "Debates contemporâneos em política científica"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Ética e Engenharia",
+            "author": "Mike W. Martin & Roland Schinzinger",
+            "edition": "4ª ed.",
+            "publisher": "AMGH",
+            "tag": "Referência Principal",
+            "tip": "Estudos de caso clássicos de decisões éticas em engenharia."
+          },
+          {
+            "title": "Ciência, Tecnologia e Sociedade",
+            "author": "Walter A. Bazzo et al.",
+            "edition": "2ª ed.",
+            "publisher": "UFSC",
+            "tag": "Contexto CTS",
+            "tip": "Conecta ciência, valores humanos e sociedade."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Como se Faz uma Tese",
+            "author": "Umberto Eco",
+            "edition": "24ª ed.",
+            "publisher": "Perspectiva",
+            "tag": "Metodologia",
+            "tip": "Ajuda a estruturar revisão bibliográfica, recorte e redação científica do TCC."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 50,
+          "exercisesPct": 10,
+          "labProjectPct": 40
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Teorias Éticas e Ciência",
+            "focus": "Comparar deontologia, utilitarismo e ética da virtude aplicadas à pesquisa.",
+            "milestones": "Resenha crítica de caso histórico"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Integridade em Pesquisa",
+            "focus": "Analisar boas práticas de coleta de dados e revisão por pares.",
+            "milestones": "Estudo de caso de retratação científica"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Responsabilidade Tecnológica",
+            "focus": "Avaliar riscos, segurança e transparência em sistemas de engenharia.",
+            "milestones": "Debate em equipe sobre dilema ético"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Ensaio Final",
+            "focus": "Propor diretrizes éticas para um tema de Engenharia Física.",
+            "milestones": "Ensaio argumentativo estruturado"
+          }
+        ],
+        "tips": [
+          "Conecte os casos éticos discutidos com situações reais de laboratório, patentes e dados experimentais.",
+          "Argumentação clara e objetiva é essencial."
+        ],
+        "idealSessionMinutes": 60
+      }
+    },
+    "eletroquimica": {
+      "id": "eletroquimica",
+      "defaultName": "Engenharia Eletroquímica",
+      "axis": "engenharia_gestao",
+      "difficulty": 4,
+      "recommendedStudyHoursPerWeek": 4,
+      "summary": "Termodinâmica e cinética de processos eletroquímicos: potenciais de eletrodo, equação de Nernst, dupla camada elétrica, equação de Butler-Volmer, eletrólise industrial, corrosão e proteção, baterias, supercapacitores e células a combustível.",
+      "topics": [
+        "Condutividade iônica em eletrólitos e números de transporte",
+        "Termodinâmica eletroquímica, ΔG e equação de Nernst",
+        "Interface eletrodo-eletrólito e dupla camada elétrica",
+        "Cinética de eletrodo: sobrepotencial, Tafel e Butler-Volmer",
+        "Corrosão eletroquímica, diagramas de Pourbaix e proteção catódica",
+        "Eletrodeposição, galvanoplastia e eletrólise industrial",
+        "Baterias (íons de lítio, chumbo-ácido) e supercapacitores",
+        "Células a combustível e geração de hidrogênio verde"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Electrochemical Methods: Fundamentals and Applications",
+            "author": "Allen J. Bard & Larry R. Faulkner",
+            "edition": "3ª ed.",
+            "publisher": "Wiley",
+            "tag": "Bíblia da Eletroquímica",
+            "tip": "Referência completa de termodinâmica, cinética e técnicas voltamétricas."
+          },
+          {
+            "title": "Eletroquímica: Princípios e Aplicações",
+            "author": "Edson A. Ticianelli & Ernesto R. Gonzalez",
+            "edition": "2ª ed.",
+            "publisher": "EdUSP",
+            "tag": "Referência Brasileira",
+            "tip": "Texto claro em português muito adotado em engenharias."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Princípios de Química: Questionando a Vida Moderna e o Meio Ambiente",
+            "author": "Peter Atkins & Loretta Jones",
+            "edition": "7ª ed.",
+            "publisher": "Bookman",
+            "tag": "Química Base",
+            "tip": "Liga estrutura atômica e termoquímica diretamente aos princípios físicos."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 35,
+          "exercisesPct": 40,
+          "labProjectPct": 25
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Termodinâmica e Nernst",
+            "focus": "Calcular potenciais de célula sob condições não-padrão.",
+            "milestones": "12 problemas de pilhas e concentração"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Cinética e Butler-Volmer",
+            "focus": "Interpretar curvas de polarização e gráficos de Tafel.",
+            "milestones": "Ajustar parâmetro α e corrente de troca j₀"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Corrosão e Pourbaix",
+            "focus": "Ler diagramas de Pourbaix para prever regiões de passivação/corrosão.",
+            "milestones": "Relatório prático de célula eletroquímica"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Dispositivos de Armazenamento",
+            "focus": "Comparar eficiência e degradação em baterias e eletrolisadores.",
+            "milestones": "Seminário de aplicação em energia limpa"
+          }
+        ],
+        "tips": [
+          "Domine a diferença entre controle cinético (Butler-Volmer) e controle difusional.",
+          "Excelente ponte entre Química Geral, Termodinâmica e Materiais para energia."
+        ],
+        "idealSessionMinutes": 90
+      }
+    },
+    "eletronica_potencia": {
+      "id": "eletronica_potencia",
+      "defaultName": "Eletrônica de Potência",
+      "axis": "eletronica_controle",
+      "difficulty": 4,
+      "recommendedStudyHoursPerWeek": 5,
+      "summary": "Chaves semicondutoras de potência (diodos rápidos, SCR, MOSFET, IGBT), retificadores controlados e não-controlados, conversores CC-CC (Buck, Boost, Buck-Boost), inversores CC-CA (PWM), acionamento de motores e filtragem harmônica.",
+      "topics": [
+        "Dispositivos semicondutores de potência e perdas de chaveamento",
+        "Retificadores monofásicos e trifásicos a diodos e tiristores (SCR)",
+        "Conversores CC-CC não isolados: Buck, Boost e Buck-Boost",
+        "Conversores CC-CC isolados (Flyback, Forward) e transformadores de alta frequência",
+        "Inversores de tensão monofásicos e trifásicos com modulação PWM",
+        "Distorção harmônica total (THD) e filtros LC",
+        "Dissipação térmica e dimensionamento de dissipadores",
+        "Aplicações em fontes chaveadas, inversores solares e acionamentos"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Eletrônica de Potência",
+            "author": "Muhammad H. Rashid",
+            "edition": "4ª ed.",
+            "publisher": "Pearson",
+            "tag": "Referência Principal",
+            "tip": "Cobre retificadores, conversores CC-CC e inversores com muitos exemplos."
+          },
+          {
+            "title": "Power Electronics: Converters, Applications, and Design",
+            "author": "Ned Mohan, Tore M. Undeland & William P. Robbins",
+            "edition": "3ª ed.",
+            "publisher": "Wiley",
+            "tag": "Projeto & Controle",
+            "tip": "Excelente clareza para análise de formas de onda em regime permanente."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Dispositivos Eletrônicos e Teoria de Circuitos",
+            "author": "Robert L. Boylestad & Louis Nashelsky",
+            "edition": "11ª ed.",
+            "publisher": "Pearson",
+            "tag": "Eletrônica Analógica",
+            "tip": "Padrão para diodos, TBJ, MOSFET e análise em pequenos sinais."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 35,
+          "exercisesPct": 40,
+          "labProjectPct": 25
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Chaves e Retificadores",
+            "focus": "Traçar formas de onda de tensão/corrente no indutor e na carga.",
+            "milestones": "Simular retificador controlado no LTspice"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Conversores CC-CC (Buck/Boost)",
+            "focus": "Aplicar balanço volt-segundo no indutor para obter razão cíclica D.",
+            "milestones": "Dimensionar L e C para ripple especificado"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Inversores e Modulação PWM",
+            "focus": "Analisar espectro harmônico de onda quadrada vs SPWM.",
+            "milestones": "Simular inversor ponte completa PWM"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Projeto de Conversor Aplicado",
+            "focus": "Dimensionar conversor para painel solar ou fonte regulada.",
+            "milestones": "Relatório com simulação e cálculo térmico"
+          }
+        ],
+        "tips": [
+          "O segredo dos conversores CC-CC é o balanço volt-segundo no indutor em regime permanente (⟨v_L⟩ = 0).",
+          "Simule sempre no LTspice/PSIM antes de montar em bancada."
+        ],
+        "idealSessionMinutes": 90
+      }
+    },
+    "pds": {
+      "id": "pds",
+      "defaultName": "Processamento Digital de Sinais",
+      "axis": "eletronica_controle",
+      "difficulty": 4,
+      "recommendedStudyHoursPerWeek": 5,
+      "summary": "Sinais e sistemas em tempo discreto, amostragem e reconstrução (Nyquist-Shannon), Transformada Z, Transformada Discreta de Fourier (DFT/FFT), resposta em frequência de sistemas LTI discretos e projeto de filtros digitais FIR e IIR.",
+      "topics": [
+        "Sinais discretos, convolução linear/circular e sistemas LTI",
+        "Teorema da amostragem de Nyquist, quantização e aliasing",
+        "Transformada Z, região de convergência (ROC) e função de transferência H(z)",
+        "Análise espectral com DFT e algoritmo FFT",
+        "Janelamento espectral (Hamming, Hann, Blackman) e vazamento",
+        "Projeto de filtros FIR por janelamento e método equiripple",
+        "Projeto de filtros IIR (Butterworth, Chebyshev via transformada bilinear)",
+        "Implementação em tempo real em Python/DSP e análise de sinais físicos"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Processamento em Tempo Discreto de Sinais",
+            "author": "Alan V. Oppenheim & Ronald W. Schafer",
+            "edition": "3ª ed.",
+            "publisher": "Pearson",
+            "tag": "Bíblia de PDS",
+            "tip": "Referência clássica e rigorosa para Transformada Z, DFT e filtros."
+          },
+          {
+            "title": "Digital Signal Processing",
+            "author": "John G. Proakis & Dimitris G. Manolakis",
+            "edition": "4ª ed.",
+            "publisher": "Pearson",
+            "tag": "Aplicações",
+            "tip": "Ótima cobertura de projeto de filtros FIR/IIR e análise espectral."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Mathematical Methods for Physicists",
+            "author": "George B. Arfken, Hans J. Weber & Frank E. Harris",
+            "edition": "7ª ed.",
+            "publisher": "Academic Press",
+            "tag": "Bíblia da Física Matemática",
+            "tip": "Referência completa de análise vetorial, funções especiais, Sturm-Liouville e Green."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 35,
+          "exercisesPct": 40,
+          "labProjectPct": 25
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Sinais Discretos e Amostragem",
+            "focus": "Dominar convolução discreta e evitar aliasing na aquisição.",
+            "milestones": "Script Python ilustrando subamostragem e aliasing"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Transformada Z e Polos/Zeros",
+            "focus": "Relacionar polos dentro do círculo unitário com estabilidade.",
+            "milestones": "Plotar diagrama polo-zero e resposta em frequência"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "DFT, FFT e Análise Espectral",
+            "focus": "Usar FFT com janelamento para extrair frequências de sinais ruidosos.",
+            "milestones": "Analisar espectro de áudio ou vibração real"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Projeto de Filtros FIR/IIR",
+            "focus": "Projetar filtro passa-faixa digital para limpar sinal de sensor.",
+            "milestones": "Projeto integrado com scipy.signal"
+          }
+        ],
+        "tips": [
+          "Visualize o plano-Z no círculo unitário |z|=1: é o equivalente do eixo jω do plano-s.",
+          "Use scipy.signal e NumPy para validar cada filtro que você calcular à mão."
+        ],
+        "idealSessionMinutes": 90
+      }
+    },
+    "processos_fab": {
+      "id": "processos_fab",
+      "defaultName": "Processos de Fabricação e Manufatura",
+      "axis": "engenharia_gestao",
+      "difficulty": 3,
+      "recommendedStudyHoursPerWeek": 4,
+      "summary": "Fundamentos dos processos industriais de fabricação mecânica e tecnológica: fundição, conformação plástica, usinagem convencional e CNC, soldagem e união de materiais, metalurgia do pó, manufatura aditiva (impressão 3D) e metrologia dimensional.",
+      "topics": [
+        "Classificação dos processos de fabricação e seleção de rota produtiva",
+        "Fundição de metais e solidificação em moldes",
+        "Conformação mecânica: laminação, forjamento, extrusão e estampagem",
+        "Usinagem: torneamento, fresamento, furação e geometria de corte",
+        "Comando Numérico Computadorizado (CNC) e integração CAD/CAM",
+        "Processos de soldagem e brasagem; zona termicamente afetada",
+        "Metalurgia do pó, sinterização e processamento de polímeros",
+        "Manufatura aditiva (FDM, SLA, SLS) e controle dimensional"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Fundamentos da Manufatura Moderna",
+            "author": "Mikell P. Groover",
+            "edition": "5ª ed.",
+            "publisher": "LTC",
+            "tag": "Referência Principal",
+            "tip": "Cobre todos os processos de fabricação mecânica, polímeros e automação."
+          },
+          {
+            "title": "Tecnologia Mecânica (Vols. 1–3)",
+            "author": "Vicente Chiaverini",
+            "edition": "2ª ed.",
+            "publisher": "McGraw-Hill",
+            "tag": "Clássico Nacional",
+            "tip": "Texto clássico brasileiro sobre metalurgia, usinagem e conformação."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Ciência e Engenharia de Materiais: Uma Introdução",
+            "author": "William D. Callister Jr. & David G. Rethwisch",
+            "edition": "10ª ed.",
+            "publisher": "LTC",
+            "tag": "Referência Principal",
+            "tip": "Base universal de estruturas cristalinas, diagramas de fases e propriedades mecânicas/elétricas."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 35,
+          "exercisesPct": 25,
+          "labProjectPct": 40
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Fundição e Conformação",
+            "focus": "Relacionar parâmetros de solidificação e deformação à microestrutura.",
+            "milestones": "Estudo comparativo de peças fundidas vs forjadas"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Usinagem e CNC",
+            "focus": "Calcular velocidade de corte, avanço e tempo de usinagem.",
+            "milestones": "Roteiro de fabricação de peça em torno/fresa"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Soldagem e Polímeros",
+            "focus": "Entender defeitos térmicos em juntas soldadas e injeção de plásticos.",
+            "milestones": "Relatório técnico de seleção de processo"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Manufatura Aditiva e Prototipagem",
+            "focus": "Preparar arquivo STL/CAD e otimizar orientação de impressão 3D.",
+            "milestones": "Prototipar suporte ou peça instrumental"
+          }
+        ],
+        "tips": [
+          "Sempre projete suas peças no CAD já pensando em como elas serão fabricadas (DFM — Design for Manufacturing).",
+          "Conecta Ciência dos Materiais diretamente com prototipagem real de equipamentos."
+        ],
+        "idealSessionMinutes": 90
+      }
+    },
+    "info_quantica": {
+      "id": "info_quantica",
+      "defaultName": "Tecnologias e Informação Quântica",
+      "axis": "fisica_avancada",
+      "difficulty": 5,
+      "recommendedStudyHoursPerWeek": 5,
+      "summary": "Fundamentos da computação e informação quântica: qubits, esfera de Bloch, portas lógicas quânticas, emaranhamento e desigualdades de Bell, teletransporte, algoritmos quânticos (Deutsch-Jozsa, QFT, Shor, Grover), correção de erros e plataformas físicas (supercondutores, íons aprisionados, fotônica).",
+      "topics": [
+        "Qubits, superposição e visualização na esfera de Bloch",
+        "Portas de 1 e 2 qubits (Pauli, Hadamard, CNOT) e universalidade",
+        "Emaranhamento, estados de Bell e teorema da não-clonagem",
+        "Teletransporte quântico e codificação superdensa",
+        "Algoritmos de Deutsch-Jozsa, Bernstein-Vazirani e Simon",
+        "Transformada Quântica de Fourier e algoritmo de fatoração de Shor",
+        "Busca quântica de Grover e vantagem quadrática",
+        "Noções de correção de erros quânticos e hardware físico (qubits)"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Quantum Computation and Quantum Information",
+            "author": "Michael A. Nielsen & Isaac L. Chuang",
+            "edition": "10th Anniv. Ed.",
+            "publisher": "Cambridge",
+            "tag": "Bíblia da Computação Quântica",
+            "tip": "Referência definitiva para circuitos, algoritmos e informação quântica."
+          },
+          {
+            "title": "Mecânica Quântica Moderna",
+            "author": "J. J. Sakurai & Jim Napolitano",
+            "edition": "2ª ed.",
+            "publisher": "Bookman",
+            "tag": "Nível Avançado",
+            "tip": "Fundamental para formalismo de kets, momento angular e teoria de perturbação."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Mecânica Quântica",
+            "author": "David J. Griffiths",
+            "edition": "2ª ed.",
+            "publisher": "Pearson",
+            "tag": "Referência Principal",
+            "tip": "Abordagem direta da equação de Schrödinger, formalismo de Dirac e spin."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 45,
+          "exercisesPct": 35,
+          "labProjectPct": 20
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Qubits, Esfera de Bloch e Portas",
+            "focus": "Representar estados puros/mistos e multiplicar portas unitárias 2×2 e 4×4.",
+            "milestones": "Simular circuito de Bell no Qiskit/Python"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Emaranhamento e Protocolos",
+            "focus": "Demonstrar teletransporte quântico passo a passo.",
+            "milestones": "Implementar protocolo de teletransporte em simulador"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Algoritmos Quânticos Clássicos",
+            "focus": "Entender interferência construtiva em Deutsch-Jozsa e Grover.",
+            "milestones": "Simular busca de Grover para 3–4 qubits"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Hardware e Tecnologias Quânticas",
+            "focus": "Comparar qubits supercondutores, íons e fotônicos (coerência T1/T2).",
+            "milestones": "Seminário de fronteira em tecnologia quântica"
+          }
+        ],
+        "tips": [
+          "Use Álgebra Linear (produto tensorial ⊗) com fluência — circuitos quânticos são matrizes unitárias!",
+          "Teste seus circuitos gratuitamente no Qiskit (Python) para ver as probabilidades de medição."
+        ],
+        "idealSessionMinutes": 120
+      }
+    },
+    "quimica_analitica_fq": {
+      "id": "quimica_analitica_fq",
+      "defaultName": "Físico-Química e Química Analítica",
+      "axis": "engenharia_gestao",
+      "difficulty": 4,
+      "recommendedStudyHoursPerWeek": 4,
+      "summary": "Termodinâmica química avançada, equilíbrio de fases, soluções eletrolíticas e não-eletrolíticas, cinética química experimental, métodos analíticos clássicos (volumetria, gravimetria) e instrumentais (espectrofotometria, potenciometria, cromatografia).",
+      "topics": [
+        "Gases reais, fugacidade, potencial químico e soluções ideais/reais",
+        "Equilíbrio de fases em sistemas multicomponentes e propriedades coligativas",
+        "Cinética química: leis de velocidade, mecanismos e estado estacionário",
+        "Amostragem, tratamento analítico de dados e calibração",
+        "Equilíbrios ácido-base, precipitação e complexação em solução",
+        "Titulometria volumétrica e análise gravimétrica",
+        "Métodos eletroanalíticos (potenciometria, pHmetria, condutometria)",
+        "Espectrofotometria UV-Vis (Lei de Beer-Lambert) e cromatografia"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Físico-Química (Vols. 1 e 2)",
+            "author": "Peter Atkins & Julio de Paula",
+            "edition": "10ª ed.",
+            "publisher": "LTC",
+            "tag": "Referência Principal",
+            "tip": "Padrão clássico para termodinâmica química, fases e cinética."
+          },
+          {
+            "title": "Fundamentos de Química Analítica",
+            "author": "Douglas A. Skoog et al.",
+            "edition": "9ª ed.",
+            "publisher": "Cengage",
+            "tag": "Química Analítica",
+            "tip": "Excelente cobertura de erros analíticos, equilíbrios e instrumentação."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Química: A Ciência Central",
+            "author": "Theodore L. Brown et al.",
+            "edition": "13ª ed.",
+            "publisher": "Pearson",
+            "tag": "Referência Geral",
+            "tip": "Ótima cobertura de ligações químicas, equilíbrio e eletroquímica."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 35,
+          "exercisesPct": 40,
+          "labProjectPct": 25
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Equilíbrio Químico e Fases",
+            "focus": "Aplicar potencial químico e atividade em misturas reais.",
+            "milestones": "Lista de pressão de vapor e diagramas T-x"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Cinética e Mecanismos",
+            "focus": "Determinar ordem de reação e energia de ativação (Arrhenius).",
+            "milestones": "Ajustar dados cinéticos em Python"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Análise Clássica e Calibração",
+            "focus": "Construir curvas de titulação e calcular desvios analíticos.",
+            "milestones": "Curva de calibração e limite de detecção (LOD)"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Instrumentação Analítica",
+            "focus": "Aplicar Lei de Beer-Lambert e princípios eletroanalíticos.",
+            "milestones": "Relatório experimental de quantificação"
+          }
+        ],
+        "tips": [
+          "Preste atenção às unidades de atividade, molaridade e constantes dos gases.",
+          "Curvas de calibração com análise de regressão são idênticas às de Física Experimental."
+        ],
+        "idealSessionMinutes": 90
+      }
+    },
+    "libras": {
+      "id": "libras",
+      "defaultName": "LIBRAS — Língua Brasileira de Sinais",
+      "axis": "engenharia_gestao",
+      "difficulty": 1,
+      "recommendedStudyHoursPerWeek": 3,
+      "summary": "Fundamentos históricos, culturais e linguísticos da Língua Brasileira de Sinais (LIBRAS), parâmetros fonológicos, vocabulário básico e acadêmico, expressão facial/corporal e comunicação inclusiva com a comunidade surda em ambientes educacionais e profissionais.",
+      "topics": [
+        "Cultura surda, identidade e legislação brasileira (Lei 10.436/2002)",
+        "Parâmetros da LIBRAS: configuração de mão, ponto de articulação, movimento",
+        "Datilologia (alfabeto manual) e números",
+        "Vocabulário cotidiano, universitário e termos científicos/técnicos",
+        "Estrutura gramatical espacial e expressões não-manuais",
+        "Prática de diálogos, interpretação básica e acessibilidade em projetos"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Língua Brasileira de Sinais: Estudos Linguísticos",
+            "author": "Ronice Müller de Quadros & Lodenir Becker Karnopp",
+            "edition": "1ª ed.",
+            "publisher": "Artmed",
+            "tag": "Linguística da LIBRAS",
+            "tip": "Referência fundamental sobre gramática e estrutura espacial da LIBRAS."
+          },
+          {
+            "title": "Dicionário Enciclopédico Ilustrado Trilíngue da LIBRAS",
+            "author": "Fernando César Capovilla et al.",
+            "edition": "3ª ed.",
+            "publisher": "EdUSP",
+            "tag": "Dicionário",
+            "tip": "Excelente consulta de sinais e configurações de mão."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Como se Faz uma Tese",
+            "author": "Umberto Eco",
+            "edition": "24ª ed.",
+            "publisher": "Perspectiva",
+            "tag": "Metodologia",
+            "tip": "Ajuda a estruturar revisão bibliográfica, recorte e redação científica do TCC."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 30,
+          "exercisesPct": 30,
+          "labProjectPct": 40
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Cultura Surda e Parâmetros",
+            "focus": "Dominar datilologia e os 5 parâmetros básicos de sinalização.",
+            "milestones": "Praticar soletração e cumprimentos diariamente"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Vocabulário Acadêmico e Diálogos",
+            "focus": "Construir frases simples respeitando a sintaxe espacial da LIBRAS.",
+            "milestones": "Diálogo curto gravado ou em dupla"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Expressões Não-Manuais",
+            "focus": "Integrar expressão facial para perguntas, negação e intensidade.",
+            "milestones": "Leitura e sinalização de pequeno texto"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Acessibilidade em Engenharia",
+            "focus": "Propor recursos inclusivos em projetos científicos e de extensão.",
+            "milestones": "Apresentação final sinalizada"
+          }
+        ],
+        "tips": [
+          "Pratique 15 minutos por dia diante do espelho ou com colegas — coordenação visual-espacial vem com prática frequente.",
+          "Excelente complemento para projetos de extensão e tecnologia assistiva."
+        ],
+        "idealSessionMinutes": 60
+      }
+    },
+    "quadro_optativa_slot": {
+      "id": "quadro_optativa_slot",
+      "defaultName": "Componente Optativo (Quadro de Optativas)",
+      "axis": "materiais_optica",
+      "difficulty": 4,
+      "recommendedStudyHoursPerWeek": 4,
+      "summary": "Espaço reservado na matriz curricular para cursar disciplinas eletivas pertencentes ao Quadro de Optativas correspondente. Clique na aba 'Disciplinas do Quadro' para explorar todas as opções oficiais, verificar pré-requisitos e escolher sua trilha.",
+      "topics": [
+        "Consultar os Quadros de Optativas oficiais da matriz curricular",
+        "Verificar pré-requisitos e correquisitos das opções disponíveis",
+        "Alinhar a escolha da optativa à ênfase ou linha de pesquisa (IC/TCC)",
+        "Conferir carga horária teórica e prática do componente",
+        "Registrar a disciplina escolhida no seu horário semanal",
+        "Acompanhar créditos optativos integralizados"
+      ],
+      "books": {
+        "basic": [
+          {
+            "title": "Projeto Pedagógico do Curso (PPC) — Matriz Curricular",
+            "author": "Coordenação de Engenharia Física",
+            "edition": "Vigente",
+            "publisher": "Universidade",
+            "tag": "Documento Oficial",
+            "tip": "Consulte a lista completa de disciplinas optativas ofertadas por semestre."
+          },
+          {
+            "title": "Ciência e Engenharia de Materiais: Uma Introdução",
+            "author": "William D. Callister Jr. & David G. Rethwisch",
+            "edition": "10ª ed.",
+            "publisher": "LTC",
+            "tag": "Referência Principal",
+            "tip": "Base universal de estruturas cristalinas, diagramas de fases e propriedades mecânicas/elétricas."
+          }
+        ],
+        "complementary": [
+          {
+            "title": "Óptica",
+            "author": "Eugene Hecht",
+            "edition": "4ª ed.",
+            "publisher": "Fundação Calouste Gulbenkian / Pearson",
+            "tag": "Referência Principal",
+            "tip": "Obra mais completa de óptica geométrica, polarização, interferometria e difração."
+          }
+        ]
+      },
+      "studyPlan": {
+        "distribution": {
+          "theoryPct": 35,
+          "exercisesPct": 35,
+          "labProjectPct": 30
+        },
+        "phases": [
+          {
+            "weeks": "Semanas 1–4",
+            "title": "Explorar Opções do Quadro",
+            "focus": "Abrir o Quadro correspondente e filtrar as opções com pré-requisitos cumpridos.",
+            "milestones": "Listar 2 ou 3 opções favoritas"
+          },
+          {
+            "weeks": "Semanas 5–8",
+            "title": "Conferir Oferta e Horários",
+            "focus": "Checar horários disponíveis no semestre e compatibilidade na agenda.",
+            "milestones": "Vincular disciplina escolhida ao horário"
+          },
+          {
+            "weeks": "Semanas 9–12",
+            "title": "Cursar e Acompanhar Ementa",
+            "focus": "Seguir os tópicos e bibliografia específicos da optativa escolhida.",
+            "milestones": "Concluir avaliações intermediárias"
+          },
+          {
+            "weeks": "Semanas 13–16",
+            "title": "Integralizar Créditos do Quadro",
+            "focus": "Registrar nota final e marcar o componente como concluído.",
+            "milestones": "Créditos optativos validados"
+          }
+        ],
+        "tips": [
+          "Clique na aba 'Disciplinas do Quadro' ao lado para ver todas as disciplinas oficiais disponíveis neste bloco.",
+          "Use os Quadros III, IV e V para direcionar seu perfil para Materiais, Fotônica, Instrumentação ou Informação Quântica."
+        ],
+        "idealSessionMinutes": 90
+      }
     }
   }
 }

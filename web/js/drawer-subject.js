@@ -1,7 +1,8 @@
 /**
  * Subject Detail Drawer / Sheet
- * Shows status controls, grade, personal notes, interactive prerequisites/unlocks,
- * and 4 tabs: Ementa & Tópicos, Livros & Referências, Cronograma de Estudo, Horários Sugeridos.
+ * Shows status controls, grade, personal notes, interactive prerequisites/corequisites/unlocks,
+ * and tabs: Disciplinas do Quadro (for elective slots), Ementa & Tópicos, Livros & Referências,
+ * Cronograma de Estudo, and Horários Sugeridos.
  */
 
 import { buildGoogleCalendarEventUrl } from "./calendar.js";
@@ -9,7 +10,25 @@ import { STATUS_LABELS } from "./graph.js";
 import { DAYS_PT, suggestStudySlotsForSubject } from "./scheduler.js";
 
 export function renderSubjectDrawer(drawerEl, backdropEl, ctx) {
-  const { subject, byId, university, schedule, user, activeTab = "ementa", onClose, onTabChange, onUpdateProgress, onOpenSubject, onAddStudySlot, onDeleteCustomSubject } = ctx;
+  const {
+    subject,
+    byId,
+    allById,
+    electiveGroups = [],
+    university,
+    schedule,
+    user,
+    activeTab = "ementa",
+    drawerQuadroFilter = "all",
+    onQuadroFilterChange,
+    onClose,
+    onTabChange,
+    onUpdateProgress,
+    onOpenSubject,
+    onAddStudySlot,
+    onUseElectiveInSchedule,
+    onDeleteCustomSubject,
+  } = ctx;
 
   if (!subject) {
     drawerEl.classList.add("hidden");
@@ -21,17 +40,39 @@ export function renderSubjectDrawer(drawerEl, backdropEl, ctx) {
   drawerEl.classList.remove("hidden");
   backdropEl.classList.remove("hidden");
 
-  const prereqObjs = subject.prereqs.map((id) => byId.get(id)).filter(Boolean);
-  const depObjs = subject.dependents.map((id) => byId.get(id)).filter(Boolean);
+  const lookupMap = allById || byId;
+  const prereqObjs = (subject.prereqs || []).map((id) => lookupMap.get(id)).filter(Boolean);
+  const coreqObjs = (subject.coreqs || []).map((id) => lookupMap.get(id)).filter(Boolean);
+  const depObjs = (subject.dependents || []).map((id) => lookupMap.get(id)).filter(Boolean);
   const checkedSet = new Set(subject.checkedTopics || []);
+
+  const hasQuadro = Boolean(subject.electiveGroupId && electiveGroups.length);
+  const effectiveTab = !hasQuadro && activeTab === "quadro" ? "ementa" : activeTab;
+
+  // Breadcrumb back to parent Optativa slot when viewing an individual elective
+  const parentSlot = subject.isElective
+    ? Array.from(byId.values()).find(
+        (s) => s.electiveGroupId === subject.groupId || s.electiveGroupId === "qualquer_quadro"
+      )
+    : null;
+
+  const periodPill = subject.isElective
+    ? `${esc(subject.groupTitle || "Optativa")} · ${subject.hours}h · ${subject.credits} créd.`
+    : `${subject.period}º Período · ${subject.hours}h · ${subject.credits} créd.`;
 
   drawerEl.innerHTML = `
     <div class="drawer-header">
       <div style="min-width:0;">
+        ${
+          parentSlot
+            ? `<button class="chip" data-jump-subj="${parentSlot.id}" style="font-size:0.74rem;padding:3px 9px;margin-bottom:7px;">← Voltar para ${esc(parentSlot.name)}</button>`
+            : ""
+        }
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">
           <span class="subject-code">${esc(subject.code)}</span>
           <span class="badge badge-${subject.effectiveStatus}">${STATUS_LABELS[subject.effectiveStatus]}</span>
-          <span class="badge" style="background:rgba(148,163,184,0.12);border-color:var(--border);">${subject.period}º Período · ${subject.hours}h · ${subject.credits} créd.</span>
+          <span class="badge" style="background:rgba(148,163,184,0.12);border-color:var(--border);">${periodPill}</span>
+          ${subject.offeredBy ? `<span class="badge" style="background:rgba(56,189,248,0.1);border-color:var(--border);">${esc(subject.offeredBy)}</span>` : ""}
         </div>
         <h2 style="margin:0;font-size:1.2rem;line-height:1.25;">${esc(subject.name)}</h2>
         <p class="small muted" style="margin:4px 0 0;">
@@ -57,7 +98,7 @@ export function renderSubjectDrawer(drawerEl, backdropEl, ctx) {
         ${
           subject.missingPrereqs.length > 0 && subject.rawStatus === "pending"
             ? `<div class="small" style="color:var(--available);margin-bottom:8px;">
-                ⚠️ Faltam ${subject.missingPrereqs.length} pré-requisito(s) concluído(s): ${subject.missingPrereqs.map((id) => esc(byId.get(id)?.name || id)).join(", ")}.
+                ⚠️ Faltam ${subject.missingPrereqs.length} pré-requisito(s) concluído(s): ${subject.missingPrereqs.map((id) => esc(lookupMap.get(id)?.name || id)).join(", ")}.
                </div>`
             : ""
         }
@@ -81,10 +122,10 @@ export function renderSubjectDrawer(drawerEl, backdropEl, ctx) {
         }
       </div>
 
-      <!-- Pré-requisitos & Desbloqueios -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+      <!-- Pré-requisitos, Correquisitos & Desbloqueios -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;">
         <div class="card" style="padding:11px;">
-          <div class="small muted" style="font-weight:600;margin-bottom:6px;">Pré-requisitos (${prereqObjs.length})</div>
+          <div class="small muted" style="font-weight:600;margin-bottom:6px;">Pré-requisitos (p) (${prereqObjs.length})</div>
           <div style="display:flex;flex-wrap:wrap;gap:5px;">
             ${
               prereqObjs.length
@@ -96,10 +137,27 @@ export function renderSubjectDrawer(drawerEl, backdropEl, ctx) {
                       </button>`
                     )
                     .join("")
-                : `<span class="small muted">Nenhum (acesso livre)</span>`
+                : `<span class="small muted">Não há</span>`
             }
           </div>
         </div>
+        ${
+          coreqObjs.length
+            ? `<div class="card" style="padding:11px;">
+                <div class="small muted" style="font-weight:600;margin-bottom:6px;">Correquisitos (c) (${coreqObjs.length})</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                  ${coreqObjs
+                    .map(
+                      (c) => `<button class="chip" data-jump-subj="${c.id}" style="font-size:0.74rem;padding:3px 8px;">
+                        <span style="color:var(--in-progress);">◆</span>
+                        ${esc(c.name)}
+                      </button>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
         <div class="card" style="padding:11px;">
           <div class="small muted" style="font-weight:600;margin-bottom:6px;">Desbloqueia (${depObjs.length})</div>
           <div style="display:flex;flex-wrap:wrap;gap:5px;">
@@ -120,14 +178,19 @@ export function renderSubjectDrawer(drawerEl, backdropEl, ctx) {
 
       <!-- Abas de Conteúdo -->
       <div class="tabs-bar" role="tablist">
-        <button class="tab-btn ${activeTab === "ementa" ? "active" : ""}" data-tab="ementa">📄 Ementa & Tópicos</button>
-        <button class="tab-btn ${activeTab === "livros" ? "active" : ""}" data-tab="livros">📚 Livros & Referências</button>
-        <button class="tab-btn ${activeTab === "cronograma" ? "active" : ""}" data-tab="cronograma">🧭 Cronograma de Estudo</button>
-        <button class="tab-btn ${activeTab === "horarios" ? "active" : ""}" data-tab="horarios">🗓️ Horários Sugeridos</button>
+        ${
+          hasQuadro
+            ? `<button class="tab-btn ${effectiveTab === "quadro" ? "active" : ""}" data-tab="quadro">📋 Disciplinas do Quadro</button>`
+            : ""
+        }
+        <button class="tab-btn ${effectiveTab === "ementa" ? "active" : ""}" data-tab="ementa">📄 Ementa & Tópicos</button>
+        <button class="tab-btn ${effectiveTab === "livros" ? "active" : ""}" data-tab="livros">📚 Livros & Referências</button>
+        <button class="tab-btn ${effectiveTab === "cronograma" ? "active" : ""}" data-tab="cronograma">🧭 Cronograma de Estudo</button>
+        <button class="tab-btn ${effectiveTab === "horarios" ? "active" : ""}" data-tab="horarios">🗓️ Horários Sugeridos</button>
       </div>
 
       <div id="drawer-tab-content">
-        ${renderTabBody(activeTab, subject, checkedSet, schedule, user, university)}
+        ${renderTabBody(effectiveTab, subject, checkedSet, schedule, user, university, electiveGroups, lookupMap, drawerQuadroFilter)}
       </div>
     </div>
   `;
@@ -163,7 +226,6 @@ export function renderSubjectDrawer(drawerEl, backdropEl, ctx) {
     btn.addEventListener("click", () => onTabChange(btn.dataset.tab));
   });
 
-  // Tab-specific interactions
   drawerEl.querySelectorAll("[data-topic-idx]").forEach((chk) => {
     chk.addEventListener("change", () => {
       const idx = Number(chk.dataset.topicIdx);
@@ -181,9 +243,108 @@ export function renderSubjectDrawer(drawerEl, backdropEl, ctx) {
       if (slot) onAddStudySlot(subject, slot);
     });
   });
+
+  // Quadro tab interactions
+  drawerEl.querySelectorAll("[data-dq-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (onQuadroFilterChange) onQuadroFilterChange(btn.dataset.dqFilter);
+    });
+  });
+
+  drawerEl.querySelectorAll("[data-elec-status]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      onUpdateProgress(btn.dataset.elecId, { status: btn.dataset.elecStatus });
+    });
+  });
+
+  drawerEl.querySelectorAll("[data-elec-use-sched]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (onUseElectiveInSchedule) onUseElectiveInSchedule(btn.dataset.elecUseSched, subject.id);
+    });
+  });
 }
 
-function renderTabBody(tab, subject, checkedSet, schedule, user, university) {
+function renderTabBody(tab, subject, checkedSet, schedule, user, university, electiveGroups, lookupMap, drawerQuadroFilter) {
+  if (tab === "quadro") {
+    const isAnyQuadro = subject.electiveGroupId === "qualquer_quadro";
+    const matchingGroups = isAnyQuadro
+      ? electiveGroups.filter((g) => drawerQuadroFilter === "all" || g.id === drawerQuadroFilter)
+      : electiveGroups.filter((g) => g.id === subject.electiveGroupId);
+
+    const totalOpts = matchingGroups.reduce((acc, g) => acc + g.subjects.length, 0);
+
+    return `
+      ${
+        isAnyQuadro
+          ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+              <button class="chip ${drawerQuadroFilter === "all" ? "active" : ""}" data-dq-filter="all">Todos os Quadros</button>
+              ${electiveGroups
+                .map(
+                  (g) => `<button class="chip ${drawerQuadroFilter === g.id ? "active" : ""}" data-dq-filter="${g.id}">${esc(g.title)} (${g.subjects.length})</button>`
+                )
+                .join("")}
+             </div>`
+          : ""
+      }
+      <p class="small muted" style="margin-top:0;">
+        Mostrando <strong>${totalOpts}</strong> disciplina(s) oficial(is) deste bloco. Marque a que você cursou/está cursando, abra a ementa completa ou vincule direto ao seu horário.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        ${matchingGroups
+          .map(
+            (grp) => `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;">
+              <strong>${esc(grp.title)}</strong>
+              <span class="small muted">${esc(grp.subtitle)}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${grp.subjects
+                .map((el) => {
+                  const reqNames = [
+                    ...(el.prereqs || []).map((id) => `(p) ${lookupMap.get(id)?.name || id}`),
+                    ...(el.coreqs || []).map((id) => `(c) ${lookupMap.get(id)?.name || id}`),
+                  ];
+                  return `
+                  <div class="card" style="padding:11px 13px;border-left:3px solid ${el.effectiveStatus === "completed" ? "var(--completed)" : el.effectiveStatus === "in_progress" ? "var(--in-progress)" : el.effectiveStatus === "available" ? "var(--available)" : "var(--locked)"};">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                      <div>
+                        <div style="font-weight:600;font-size:0.93rem;">${esc(el.name)}</div>
+                        <div class="small muted" style="margin-top:2px;">
+                          ${el.credits} créd. · ${el.hours}h (T:${el.hoursTheory || 0} / P:${el.hoursPractice || 0})
+                          ${el.offeredBy && el.offeredBy !== "Próprio Curso (Engenharia Física)" ? ` · <em>${esc(el.offeredBy)}</em>` : ""}
+                        </div>
+                        <div class="small muted" style="margin-top:3px;">
+                          ${reqNames.length ? reqNames.map(esc).join(" · ") : "Sem pré-requisitos"}
+                        </div>
+                      </div>
+                      <span class="badge badge-${el.effectiveStatus}" style="flex-shrink:0;">${STATUS_LABELS[el.effectiveStatus]}</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid var(--border);justify-content:space-between;align-items:center;">
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <button class="btn btn-sm ${el.rawStatus === "completed" ? "btn-success" : ""}" data-elec-id="${el.id}" data-elec-status="${el.rawStatus === "completed" ? "pending" : "completed"}">
+                          ${el.rawStatus === "completed" ? "✓ Concluída" : "✓ Já Cursei"}
+                        </button>
+                        <button class="btn btn-sm ${el.rawStatus === "in_progress" ? "btn-primary" : ""}" data-elec-id="${el.id}" data-elec-status="${el.rawStatus === "in_progress" ? "pending" : "in_progress"}">
+                          ${el.rawStatus === "in_progress" ? "● Cursando" : "● Cursar"}
+                        </button>
+                        <button class="btn btn-sm" data-elec-use-sched="${el.id}">🗓️ Usar no Horário</button>
+                      </div>
+                      <button class="btn btn-sm" data-jump-subj="${el.id}" style="color:var(--primary);">Ementa & Livros →</button>
+                    </div>
+                  </div>
+                `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
   if (tab === "ementa") {
     const doneCount = subject.topics.filter((_, i) => checkedSet.has(i)).length;
     return `

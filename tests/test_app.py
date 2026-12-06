@@ -51,11 +51,47 @@ class TestDatasets(unittest.TestCase):
             self.assertEqual(periods, set(range(1, 11)), u["id"])
             by_id = {s["id"]: s for s in subs}
             self.assertEqual(len(by_id), len(subs), u["id"])
+            all_by_id = dict(by_id)
+            for grp in u.get("electiveGroups", []):
+                for el in grp.get("subjects", []):
+                    all_by_id[el["id"]] = el
+
             for s in subs:
                 self.assertIn(s["templateId"], templates)
                 for p in s["prereqs"]:
                     self.assertIn(p, by_id, f"{u['id']}: {p} missing")
                     self.assertLess(by_id[p]["period"], s["period"], f"{u['id']}: {p} -> {s['id']}")
+                for c in s.get("coreqs", []):
+                    self.assertIn(c, by_id, f"{u['id']}: coreq {c} missing")
+                    self.assertLessEqual(by_id[c]["period"], s["period"])
+
+            for grp in u.get("electiveGroups", []):
+                for el in grp.get("subjects", []):
+                    self.assertIn(el["templateId"], templates)
+                    for p in el.get("prereqs", []):
+                        self.assertIn(p, all_by_id)
+                    for c in el.get("coreqs", []):
+                        self.assertIn(c, all_by_id)
+
+    def test_unila_official_matrix_and_five_quadros(self):
+        unila = next(u for u in self.univs if u["id"] == "unila")
+        self.assertEqual(len(unila["subjects"]), 62)
+        self.assertEqual(sum(s["hours"] for s in unila["subjects"]), 4913)
+        groups = unila.get("electiveGroups", [])
+        self.assertEqual([g["id"] for g in groups], ["quadro_1", "quadro_2", "quadro_3", "quadro_4", "quadro_5"])
+        self.assertEqual([len(g["subjects"]) for g in groups], [9, 7, 11, 10, 5])
+        slot_ids = {s["id"]: s.get("electiveGroupId") for s in unila["subjects"] if s.get("electiveGroupId")}
+        self.assertEqual(
+            slot_ids,
+            {
+                "opt_q1": "quadro_1",
+                "opt_q2": "quadro_2",
+                "opt_q3": "quadro_3",
+                "opt_q4": "quadro_4",
+                "opt_q5": "quadro_5",
+                "opt_qualquer": "qualquer_quadro",
+            },
+        )
 
 
 class TestServerSecurityAndOAuth(unittest.TestCase):

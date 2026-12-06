@@ -17,10 +17,7 @@ export function buildEnrichedCurriculum(university, catalog, userState) {
   const progressMap = userState?.progress || {};
   const customSubjects = userState?.customSubjects || [];
 
-  const rawSubjects = [...(university?.subjects || []), ...customSubjects];
-  const byId = new Map();
-
-  for (const raw of rawSubjects) {
+  function enrichItem(raw, extra = {}) {
     const tpl = templates[raw.templateId] || templates.optativa_av || {};
     const axisKey = raw.axis || tpl.axis || "materiais_optica";
     const axisInfo = axes[axisKey] || { label: "Formação Geral", color: "#38bdf8" };
@@ -31,8 +28,9 @@ export function buildEnrichedCurriculum(university, catalog, userState) {
       notes: "",
     };
 
-    byId.set(raw.id, {
+    return {
       ...raw,
+      ...extra,
       axis: axisKey,
       axisLabel: axisInfo.label,
       axisColor: axisInfo.color,
@@ -52,22 +50,41 @@ export function buildEnrichedCurriculum(university, catalog, userState) {
       checkedTopics: prog.checkedTopics || [],
       notes: prog.notes || "",
       prereqs: (raw.prereqs || []).filter(Boolean),
+      coreqs: (raw.coreqs || []).filter(Boolean),
       dependents: [],
-    });
+    };
   }
 
-  // Link dependents
-  for (const subj of byId.values()) {
+  const rawSubjects = [...(university?.subjects || []), ...customSubjects];
+  const byId = new Map();
+  for (const raw of rawSubjects) {
+    byId.set(raw.id, enrichItem(raw));
+  }
+
+  const electivesById = new Map();
+  const electiveGroups = (university?.electiveGroups || []).map((grp) => {
+    const enrichedElectives = (grp.subjects || []).map((el) => {
+      const enriched = enrichItem(el, { isElective: true, groupTitle: grp.title });
+      electivesById.set(el.id, enriched);
+      return enriched;
+    });
+    return { ...grp, subjects: enrichedElectives };
+  });
+
+  const allById = new Map([...byId, ...electivesById]);
+
+  // Link dependents across mandatory and elective items
+  for (const subj of allById.values()) {
     for (const pid of subj.prereqs) {
-      const parent = byId.get(pid);
+      const parent = allById.get(pid);
       if (parent) parent.dependents.push(subj.id);
     }
   }
 
   // Compute effective status (completed, in_progress, available, locked)
-  for (const subj of byId.values()) {
+  for (const subj of allById.values()) {
     const missingPrereqs = subj.prereqs.filter((pid) => {
-      const p = byId.get(pid);
+      const p = allById.get(pid);
       return p && p.rawStatus !== "completed";
     });
     subj.missingPrereqs = missingPrereqs;
@@ -87,7 +104,7 @@ export function buildEnrichedCurriculum(university, catalog, userState) {
     (a, b) => a.period - b.period || a.code.localeCompare(b.code)
   );
 
-  return { subjects, byId, axes };
+  return { subjects, byId, electivesById, allById, electiveGroups, axes };
 }
 
 export function getUpstreamChain(subjectId, byId) {

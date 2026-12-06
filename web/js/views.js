@@ -523,7 +523,8 @@ export function renderDashboardView(container, ctx) {
 ============================================================================ */
 export function renderCurriculumView(container, ctx) {
   const { universities, university, curriculum, ui, onSwitchUniversity, onCycleStatus, onOpenDetail, onOpenCustomSubjectModal, onOpenOnboardingModal, onMarkPeriodCompleted } = ctx;
-  const { subjects, byId, axes } = curriculum;
+  const { subjects, byId, allById, electiveGroups = [], axes } = curriculum;
+  const lookupMap = allById || byId;
 
   const q = (ui.gradeSearch || "").trim().toLowerCase();
   const statusFilter = ui.gradeStatusFilter || "all";
@@ -549,6 +550,11 @@ export function renderCurriculumView(container, ctx) {
         <p class="page-subtitle">Hierarquia por período e pré-requisitos. Clique em qualquer disciplina para ver ementa, livros, cronograma de estudo e horários.</p>
       </div>
       <div class="header-actions">
+        ${
+          electiveGroups.length
+            ? `<button class="btn" id="grade-jump-quadros">📋 Quadros de Optativas (${electiveGroups.length})</button>`
+            : ""
+        }
         <button class="btn" id="grade-onboard-btn">⚡ Marcar Períodos Anteriores</button>
         <button class="btn btn-primary" id="grade-add-custom-btn">+ Nova Optativa / Disciplina</button>
       </div>
@@ -629,14 +635,29 @@ export function renderCurriculumView(container, ctx) {
                   </div>
                 </div>
                 <div class="subjects-grid">
-                  ${items.map((s) => renderSubjectCard(s, byId)).join("")}
+                  ${items.map((s) => renderSubjectCard(s, lookupMap, electiveGroups)).join("")}
                 </div>
               </section>
             `;
             })
             .join("")
     }
+
+    ${renderElectiveQuadrosSection(electiveGroups, lookupMap, ui)}
   `;
+
+  const jumpQuadrosBtn = container.querySelector("#grade-jump-quadros");
+  if (jumpQuadrosBtn) {
+    jumpQuadrosBtn.addEventListener("click", () => {
+      container.querySelector("#quadros-optativas-section")?.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+  container.querySelectorAll("[data-quadro-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ui.activeQuadroId = btn.dataset.quadroTab;
+      ctx.rerender();
+    });
+  });
 
   container.querySelector("#grade-univ-select").addEventListener("change", (e) => onSwitchUniversity(e.target.value));
   container.querySelector("#grade-add-custom-btn").addEventListener("click", onOpenCustomSubjectModal);
@@ -697,13 +718,26 @@ export function renderCurriculumView(container, ctx) {
   });
 }
 
-function renderSubjectCard(s, byId) {
-  const prereqHint =
+function renderSubjectCard(s, byId, electiveGroups = []) {
+  const missingNames = s.missingPrereqs.slice(0, 2).map((id) => byId.get(id)?.name || byId.get(id)?.code || id);
+  let prereqHint =
     s.missingPrereqs.length > 0
-      ? `Requer: ${s.missingPrereqs.slice(0, 2).map((id) => byId.get(id)?.code || id).join(", ")}${s.missingPrereqs.length > 2 ? "…" : ""}`
+      ? `Requer: ${missingNames.join(", ")}${s.missingPrereqs.length > 2 ? "…" : ""}`
       : s.prereqs.length > 0
       ? `${s.prereqs.length} pré-req. cumprido(s)`
+      : (s.coreqs && s.coreqs.length > 0)
+      ? `Correq.: ${s.coreqs.map((id) => byId.get(id)?.name || id).join(", ")}`
       : "Sem pré-requisitos";
+
+  let actionLabel = "Ementa & Estudo →";
+  if (s.electiveGroupId) {
+    const grp = electiveGroups.find((g) => g.id === s.electiveGroupId);
+    const optCount = s.electiveGroupId === "qualquer_quadro"
+      ? electiveGroups.reduce((acc, g) => acc + g.subjects.length, 0)
+      : (grp?.subjects.length || 0);
+    prereqHint = `${optCount} opções oficiais`;
+    actionLabel = "📋 Ver Quadro →";
+  }
 
   return `
     <article class="subject-card status-${s.effectiveStatus}" data-card-id="${s.id}">
@@ -716,12 +750,47 @@ function renderSubjectCard(s, byId) {
       <div class="subject-name">${esc(s.name)}</div>
       <div class="subject-meta">
         <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${s.axisColor};margin-right:4px;"></span>${esc(s.axisLabel)}</span>
+        ${s.credits ? `<span>· ${s.credits} créd.</span>` : ""}
       </div>
       <div class="subject-card-actions">
         <span class="small muted">${s.hours}h · ${esc(prereqHint)}</span>
-        <span class="small" style="color:var(--primary);font-weight:600;">Ementa & Estudo →</span>
+        <span class="small" style="color:var(--primary);font-weight:600;">${actionLabel}</span>
       </div>
     </article>
+  `;
+}
+
+function renderElectiveQuadrosSection(electiveGroups, lookupMap, ui) {
+  if (!electiveGroups || !electiveGroups.length) return "";
+  const activeId = electiveGroups.some((g) => g.id === ui.activeQuadroId) ? ui.activeQuadroId : electiveGroups[0].id;
+  const activeGroup = electiveGroups.find((g) => g.id === activeId) || electiveGroups[0];
+  const totalElectives = electiveGroups.reduce((acc, g) => acc + g.subjects.length, 0);
+
+  return `
+    <section id="quadros-optativas-section" class="card" style="margin-top:22px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;font-size:1.18rem;">📋 Quadros Oficiais de Disciplinas Optativas (${totalElectives} opções)</h2>
+          <p class="small muted" style="margin:3px 0 0;">Explore todos os quadros da matriz, confira pré-requisitos/correquisitos e clique em qualquer optativa para ver ementa, livros e estudo.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${electiveGroups
+          .map(
+            (g) => `<button class="chip ${g.id === activeGroup.id ? "active" : ""}" data-quadro-tab="${g.id}">${esc(g.title)} (${g.subjects.length})</button>`
+          )
+          .join("")}
+      </div>
+
+      <div class="small muted" style="margin-bottom:12px;">
+        <strong>${esc(activeGroup.title)}:</strong> ${esc(activeGroup.subtitle)}
+      </div>
+
+      <div class="subjects-grid">
+        ${activeGroup.subjects.map((el) => renderSubjectCard(el, lookupMap, electiveGroups)).join("")}
+      </div>
+    </section>
   `;
 }
 
@@ -729,8 +798,19 @@ function renderSubjectCard(s, byId) {
    4. SCHEDULE & GOOGLE CALENDAR VIEW
 ============================================================================ */
 export function renderScheduleView(container, ctx) {
-  const { university, curriculum, schedule, user, ui, onOpenAddScheduleModal, onEditScheduleItem, onDeleteScheduleItem, onAutoSuggestWeek, onOpenClearScheduleModal, onSyncPeriod, onGoogleStart, onServerGoogleSync } = ctx;
+  const { university, curriculum, schedule, user, ui, onOpenAddScheduleModal, onEditScheduleItem, onDeleteScheduleItem, onAutoSuggestWeek, onOpenClearScheduleModal, onSyncPeriod, onOpenDetail, onGoogleStart, onServerGoogleSync } = ctx;
   const inProgressSubjects = curriculum.subjects.filter((s) => s.effectiveStatus === "in_progress");
+  const electiveGroups = curriculum.electiveGroups || [];
+
+  const slotMap = new Map();
+  for (const s of inProgressSubjects) {
+    if (s.electiveGroupId) slotMap.set(s.id, s);
+  }
+  for (const ev of schedule) {
+    const subj = ev.subjectId ? curriculum.byId.get(ev.subjectId) : null;
+    if (subj?.electiveGroupId) slotMap.set(subj.id, subj);
+  }
+  const optativaSlotsInPeriod = Array.from(slotMap.values());
 
   const classHours = schedule
     .filter((ev) => ev.kind === "class")
@@ -786,6 +866,26 @@ export function renderScheduleView(container, ctx) {
       </div>
     </div>
 
+    ${
+      electiveGroups.length && optativaSlotsInPeriod.length
+        ? `<div class="card" style="padding:13px 14px;margin-bottom:16px;border-left:4px solid var(--accent);">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <strong>📋 Quadros de Optativas deste Período</strong>
+                <div class="small muted">Clique em qualquer Quadro abaixo ou no bloco correspondente da grade para ver e escolher as disciplinas optativas oficiais.</div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${optativaSlotsInPeriod
+                  .map(
+                    (sl) => `<button class="chip active" data-sched-open-quadro="${sl.id}">📋 ${esc(sl.name)} (${sl.credits} créd.)</button>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+           </div>`
+        : ""
+    }
+
     <!-- Desktop Timetable (Mon-Sat, 07:00-21:00) -->
     <div class="timetable-wrap" style="margin-bottom:18px;">
       <div class="timetable-grid">
@@ -809,11 +909,18 @@ export function renderScheduleView(container, ctx) {
                   const top = Math.max(0, toMinutes(ev.startTime) - 7 * 60);
                   const height = Math.max(34, toMinutes(ev.endTime) - toMinutes(ev.startTime));
                   const bg = ev.kind === "class" ? "rgba(56,189,248,0.16)" : "rgba(16,185,129,0.15)";
+                  const isQuadroSlot = Boolean(ev.subjectId && curriculum.byId.get(ev.subjectId)?.electiveGroupId);
                   return `
                   <div class="tt-event kind-${ev.kind}" data-edit-sched="${ev.id}" style="top:${top}px;height:${height}px;border-left-color:${ev.color || "#38bdf8"};background:${bg};">
-                    <div style="font-weight:600;line-height:1.15;">${ev.kind === "class" ? "📘" : "📝"} ${esc(ev.title)}</div>
+                    <div style="font-weight:600;line-height:1.15;">${isQuadroSlot ? "📋" : ev.kind === "class" ? "📘" : "📝"} ${esc(ev.title)}</div>
                     <div class="mono" style="font-size:0.68rem;color:var(--text-muted);">${ev.startTime}–${ev.endTime}</div>
-                    ${ev.location ? `<div style="font-size:0.68rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ev.location)}</div>` : ""}
+                    ${
+                      isQuadroSlot
+                        ? `<div style="font-size:0.67rem;color:var(--primary);font-weight:600;">Clique p/ ver opções do Quadro</div>`
+                        : ev.location
+                        ? `<div style="font-size:0.68rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ev.location)}</div>`
+                        : ""
+                    }
                   </div>
                 `;
                 })
@@ -945,6 +1052,10 @@ export function renderScheduleView(container, ctx) {
   container.querySelector("#sched-auto-study-btn").addEventListener("click", () => {
     const suggested = suggestFullWeekStudyPlan(inProgressSubjects, schedule, user.preferred_slots);
     onAutoSuggestWeek(suggested);
+  });
+
+  container.querySelectorAll("[data-sched-open-quadro]").forEach((btn) => {
+    btn.addEventListener("click", () => onOpenDetail(btn.dataset.schedOpenQuadro));
   });
 
   container.querySelectorAll("[data-edit-sched]").forEach((el) => {

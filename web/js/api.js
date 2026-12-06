@@ -11,15 +11,33 @@ const LOCAL_STATE_PREFIX = "engfisica_local_state_v1_";
 
 let backendAvailable = null;
 
-export async function checkBackend() {
-  if (backendAvailable !== null) return backendAvailable;
+export async function checkBackend(forceRefresh = false) {
+  if (backendAvailable !== null && !forceRefresh) return backendAvailable;
+  const host = window.location.hostname;
+  const isLocalHost = host === "127.0.0.1" || host === "localhost" || host === "::1";
+  if (navigator.onLine === false && !isLocalHost) {
+    backendAvailable = false;
+    return false;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1200);
   try {
-    const res = await fetch("/api/health", { cache: "no-store", credentials: "same-origin" });
+    const res = await fetch("/api/health", {
+      cache: "no-store",
+      credentials: "same-origin",
+      signal: controller.signal,
+    });
     backendAvailable = res.ok;
   } catch {
     backendAvailable = false;
+  } finally {
+    clearTimeout(timer);
   }
   return backendAvailable;
+}
+
+export function isBackendCached() {
+  return Boolean(backendAvailable);
 }
 
 export function getToken() {
@@ -464,5 +482,105 @@ export const api = {
     delete st.progress[subjectId];
     saveLocalState(userId, universityId, st);
     return { ok: true };
+  },
+
+  exportBackup(user, universityId, userState) {
+    const payload = {
+      app: "EngFísica Brasil",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      universityId,
+      profile: {
+        university_id: user?.university_id || universityId,
+        emphasis: user?.emphasis || "Geral",
+        current_period: user?.current_period || 1,
+        weekly_study_goal: user?.weekly_study_goal || 20,
+        preferred_slots: user?.preferred_slots || ["tarde", "noite"],
+      },
+      state: {
+        progress: userState?.progress || {},
+        schedule: userState?.schedule || [],
+        customSubjects: userState?.customSubjects || [],
+      },
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `engfisica-backup-${universityId}-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  },
+
+  async importBackup(userId, fallbackUniversityId, backupObj) {
+    if (!backupObj || typeof backupObj !== "object" || !backupObj.state) {
+      throw new Error("Arquivo de backup inválido. Use um .json exportado pelo EngFísica Brasil.");
+    }
+    const targetUnivId = backupObj.universityId || backupObj.profile?.university_id || fallbackUniversityId;
+    const progress = backupObj.state.progress || {};
+    const schedule = Array.isArray(backupObj.state.schedule) ? backupObj.state.schedule : [];
+    const customSubjects = Array.isArray(backupObj.state.customSubjects) ? backupObj.state.customSubjects : [];
+
+    const hasBackend = await checkBackend();
+    if (hasBackend) {
+      if (backupObj.profile) {
+        await api.updateProfile(userId, {
+          university_id: targetUnivId,
+          emphasis: backupObj.profile.emphasis,
+          current_period: backupObj.profile.current_period,
+          weekly_study_goal: backupObj.profile.weekly_study_goal,
+          preferred_slots: backupObj.profile.preferred_slots,
+        });
+      }
+      for (const cs of customSubjects) {
+        await api.addCustomSubject(userId, targetUnivId, {
+          code: cs.code,
+          name: cs.name,
+          period: cs.period,
+          credits: cs.credits,
+          hours: cs.hours,
+          axis: cs.axis,
+          prereqs: cs.prereqs || [],
+          summary: cs.customSummary || "",
+        });
+      }
+      const progItems = Object.entries(progress).map(([subjectId, val]) => ({ ...val, subjectId }));
+      if (progItems.length) {
+        await api.saveProgress(userId, targetUnivId, progItems);
+      }
+      await api.clearSchedule(userId, targetUnivId, "all");
+      if (schedule.length) {
+        await api.addScheduleBulk(
+          userId,
+          targetUnivId,
+          schedule.map((ev) => ({
+            subjectId: ev.subjectId || null,
+            title: ev.title,
+            kind: ev.kind || "class",
+            dayOfWeek: ev.dayOfWeek,
+            startTime: ev.startTime,
+            endTime: ev.endTime,
+            location: ev.location || "",
+            professor: ev.professor || "",
+            color: ev.color || "#38bdf8",
+          }))
+        );
+      }
+      return targetUnivId;
+    }
+
+    if (backupObj.profile) {
+      await api.updateProfile(userId, { ...backupObj.profile, university_id: targetUnivId });
+    }
+    saveLocalState(userId, targetUnivId, {
+      universityId: targetUnivId,
+      progress,
+      schedule,
+      customSubjects,
+    });
+    return targetUnivId;
   },
 };

@@ -769,7 +769,9 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; "
-            "script-src 'self' https://accounts.google.com; "
+            "script-src 'self'; "
+            "worker-src 'self'; "
+            "manifest-src 'self'; "
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data: https://*.googleusercontent.com https://lh3.googleusercontent.com; "
             "connect-src 'self' https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com; "
@@ -1636,8 +1638,10 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
             ctype = "application/javascript; charset=utf-8"
         elif target.suffix == ".css":
             ctype = "text/css; charset=utf-8"
-        elif target.suffix == ".json":
+        elif target.suffix in (".json", ".webmanifest"):
             ctype = "application/json; charset=utf-8"
+        elif target.suffix == ".png":
+            ctype = "image/png"
         elif target.suffix == ".html":
             ctype = "text/html; charset=utf-8"
         elif ctype is None:
@@ -1648,6 +1652,9 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
         self._send_security_headers()
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        if target.name == "sw.js":
+            self.send_header("Service-Worker-Allowed", "/")
+            self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         self.wfile.write(data)
 

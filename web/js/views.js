@@ -37,7 +37,7 @@ const GOOGLE_G_SVG = `
    1. AUTH VIEW
 ============================================================================ */
 export function renderAuthView(container, ctx) {
-  const { universities, ui, googleStatus, oauthError, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onToggleTheme } = ctx;
+  const { universities, ui, googleStatus, oauthError, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onToggleTheme } = ctx;
   const mode = ui.authTab || "login";
   const gConfigured = Boolean(googleStatus?.configured);
 
@@ -200,6 +200,9 @@ export function renderAuthView(container, ctx) {
             <div class="small muted" style="margin-top:6px;text-align:center;">
               Login demo: <span class="mono">demo@engfisica.br</span> / <span class="mono">engfisica2026</span>
             </div>
+            <button type="button" id="btn-auth-install-pwa" class="btn btn-sm" style="width:100%;margin-top:10px;">
+              📲 Como Instalar Offline (Windows, macOS, iPhone, Android)
+            </button>
           </div>
         </div>
       </section>
@@ -207,6 +210,7 @@ export function renderAuthView(container, ctx) {
   `;
 
   container.querySelector("#auth-theme-btn").addEventListener("click", onToggleTheme);
+  container.querySelector("#btn-auth-install-pwa").addEventListener("click", () => onInstallPwa && onInstallPwa());
   container.querySelector("#btn-google-login").addEventListener("click", () => {
     const includeCal = container.querySelector("#chk-google-cal").checked;
     onGoogleStart({ calendar: includeCal, mode: "login", next: "dashboard" });
@@ -1240,7 +1244,7 @@ export function renderUniversitiesView(container, ctx) {
    6. PROFILE & SECURITY VIEW
 ============================================================================ */
 export function renderProfileView(container, ctx) {
-  const { user, universities, onSaveProfile, onLogout, onLogoutAll, onGoogleStart, onRevokeGoogle, onOpenGoogleConfig, onToggleTheme } = ctx;
+  const { user, universities, onSaveProfile, onLogout, onLogoutAll, onGoogleStart, onRevokeGoogle, onOpenGoogleConfig, onInstallPwa, onExportBackup, onImportBackup, isOffline, isLocalBackend, canInstallPwa, onToggleTheme } = ctx;
   const prefs = new Set(user.preferred_slots || []);
 
   container.innerHTML = `
@@ -1385,6 +1389,28 @@ export function renderProfileView(container, ctx) {
           </div>
         </div>
       </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <h3 class="card-title">
+          <span>📲 App Offline & Backup entre Dispositivos</span>
+          <span class="badge ${isOffline ? "badge-available" : "badge-completed"}">
+            ${isOffline ? "Sem Internet (Offline)" : isLocalBackend ? "Servidor Local SQLite" : "PWA Offline no Dispositivo"}
+          </span>
+        </h3>
+        <p class="small muted" style="margin:0;">
+          Funciona 100% offline no <strong>macOS</strong>, <strong>Windows 11</strong>, <strong>iPhone</strong> e <strong>Android</strong>. Exporte seu backup <code>.json</code> para transferir sua grade, progresso e horários entre aparelhos sem depender da nuvem.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-primary" id="prof-install-pwa">
+            ${canInstallPwa ? "📲 Instalar App Offline Agora" : "📲 Instalar no Celular / PC (Offline)"}
+          </button>
+          <button class="btn" id="prof-export-backup">⬇️ Exportar Backup (.json)</button>
+          <label class="btn" style="cursor:pointer;">
+            ⬆️ Importar Backup (.json)
+            <input id="prof-import-backup" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
     </div>
   `;
 
@@ -1392,6 +1418,13 @@ export function renderProfileView(container, ctx) {
   container.querySelector("#prof-logout-btn").addEventListener("click", onLogout);
   container.querySelector("#prof-oauth-cfg").addEventListener("click", onOpenGoogleConfig);
   container.querySelector("#prof-logout-all").addEventListener("click", onLogoutAll);
+  container.querySelector("#prof-install-pwa").addEventListener("click", () => onInstallPwa && onInstallPwa());
+  container.querySelector("#prof-export-backup").addEventListener("click", () => onExportBackup && onExportBackup());
+  container.querySelector("#prof-import-backup").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file && onImportBackup) onImportBackup(file);
+    e.target.value = "";
+  });
 
   const linkBtn = container.querySelector("#prof-link-google") || container.querySelector("#prof-relink-google");
   if (linkBtn) {

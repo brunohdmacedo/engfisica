@@ -3,7 +3,7 @@
  * shell renderer, Google OAuth setup modal, and global notifications.
  */
 
-import { api } from "./api.js";
+import { api, isBackendCached } from "./api.js";
 import { renderDiagramView } from "./diagram.js";
 import { renderSubjectDrawer } from "./drawer-subject.js";
 import { buildEnrichedCurriculum, computeMetrics } from "./graph.js";
@@ -31,12 +31,15 @@ function escAttr(str) {
   return esc(str).replace(/'/g, "&#39;");
 }
 
+let deferredInstallPrompt = null;
+
 const store = {
   catalog: null,
   universities: [],
   user: null,
   googleStatus: { configured: false, redirectUri: "", clientIdHint: "" },
   oauthError: "",
+  isOffline: typeof navigator !== "undefined" ? !navigator.onLine : false,
   userState: { universityId: "ufscar", progress: {}, schedule: [], customSubjects: [] },
   route: "dashboard",
   ui: {
@@ -198,9 +201,86 @@ function getDerivedContext() {
     onServerGoogleSync: runServerGoogleSync,
     onRevokeGoogle: revokeGoogleAccess,
     onLogoutAll: logoutOtherSessions,
+    onInstallPwa: handleInstallPwa,
+    onExportBackup: exportUserBackup,
+    onImportBackup: importUserBackup,
+    isOffline: store.isOffline,
+    isLocalBackend: isBackendCached(),
+    canInstallPwa: Boolean(deferredInstallPrompt),
     onSaveProfile: saveProfile,
     onLogout: handleLogout,
   };
+}
+
+async function handleInstallPwa() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+    if (choice.outcome === "accepted") {
+      deferredInstallPrompt = null;
+      showToast("EngFísica Brasil instalado para uso offline!", "success");
+      render();
+      return;
+    }
+  }
+  openPwaInstallModal();
+}
+
+function exportUserBackup() {
+  if (!store.user) return;
+  const univ = activeUniversity();
+  api.exportBackup(store.user, univ.id, store.userState);
+  showToast(`Backup exportado (${univ.acronym})! Guarde o .json para restaurar em outro aparelho.`, "success");
+}
+
+async function importUserBackup(file) {
+  if (!file || !store.user) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const targetUniv = await api.importBackup(store.user.id, activeUniversity().id, parsed);
+    store.user = await api.restoreSession(store.universities) || { ...store.user, university_id: targetUniv };
+    store.user.university_id = targetUniv;
+    await loadCurrentUniversityState();
+    showToast("Backup restaurado com sucesso neste dispositivo!", "success");
+    render();
+  } catch (err) {
+    showToast(err.message || "Falha ao importar backup.", "error");
+  }
+}
+
+function openPwaInstallModal() {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">📲 Usar EngFísica Brasil 100% Offline</h3>
+      <button class="btn btn-icon" id="modal-close">✕</button>
+    </div>
+    <p class="small muted" style="margin-top:0;">
+      O aplicativo armazena toda a grade, ementas, bibliografias, diagramas e seus dados no próprio dispositivo, funcionando sem internet após a instalação:
+    </p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+      <div class="card" style="padding:11px;${isIOS ? "border-color:var(--primary);" : ""}">
+        <strong>🍎 iPhone / iPad (iOS Safari)</strong>
+        <div class="small muted">1. Abra este site no <strong>Safari</strong>.<br>2. Toque no ícone <strong>Compartilhar (□↑)</strong>.<br>3. Selecione <strong>Adicionar à Tela de Início</strong>.</div>
+      </div>
+      <div class="card" style="padding:11px;">
+        <strong>🤖 Android (Chrome / Edge)</strong>
+        <div class="small muted">Abra o menu <strong>⋮</strong> do navegador e toque em <strong>Instalar aplicativo</strong> (ou <em>Adicionar à tela inicial</em>).</div>
+      </div>
+      <div class="card" style="padding:11px;">
+        <strong>🪟 Windows 11 & 🍏 macOS (Offline nativo no PC)</strong>
+        <div class="small muted">• Pelo navegador Chrome/Edge: clique no ícone de <strong>Instalar (⊕)</strong> na barra de endereço.<br>• Como programa independente: use <span class="mono">EngFisicaBrasil.exe</span> (Windows 11) ou <span class="mono">Abrir_EngFisica_macOS.command</span> / <span class="mono">EngFisicaBrasil.app</span> (macOS).</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <button class="btn btn-primary" id="pwa-ok-close">Entendi</button>
+    </div>
+  `;
+  modalEl.querySelector("#modal-close").onclick = closeModal;
+  modalEl.querySelector("#pwa-ok-close").onclick = closeModal;
 }
 
 function render() {
@@ -217,6 +297,7 @@ function render() {
       onToggleTheme: toggleTheme,
       onGoogleStart: startGoogleOAuth,
       onOpenGoogleConfig: () => openGoogleConfigModal(),
+      onInstallPwa: handleInstallPwa,
       onLogin: async (email, password) => {
         store.user = await api.login(email, password, store.universities);
         store.oauthError = "";
@@ -1202,6 +1283,29 @@ function openAutoSuggestModal(suggestions) {
 ============================================================================ */
 async function boot() {
   initTheme();
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    render();
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    render();
+  });
+  window.addEventListener("online", () => {
+    store.isOffline = false;
+    render();
+  });
+  window.addEventListener("offline", () => {
+    store.isOffline = true;
+    showToast("Você está offline — usando dados salvos localmente.", "info");
+    render();
+  });
+
   drawerBackdrop.addEventListener("click", closeDrawer);
   modalBackdrop.addEventListener("click", closeModal);
   window.addEventListener("keydown", (e) => {

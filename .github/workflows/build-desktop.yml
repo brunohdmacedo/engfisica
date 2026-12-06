@@ -1,4 +1,4 @@
-name: Build Windows Executable (.exe)
+name: Build Desktop Offline (Windows .exe & macOS .app/.dmg)
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Automated Dataset, Security & OAuth Tests
+      - name: Run Automated Dataset, Security, OAuth & PWA Tests
         run: python -m unittest discover -s tests -v
       - name: Smoke Test Launcher
         run: python launcher.py --check
@@ -46,10 +46,10 @@ jobs:
           Copy-Item dist\EngFisicaBrasil.exe release-win\
           Copy-Item .env.example release-win\.env.example
           @"
-          EngFisica Brasil - Versao Windows (.exe)
-          =========================================
+          EngFisica Brasil - Versao Windows 11 Offline (.exe)
+          ====================================================
 
-          1. De um duplo clique em EngFisicaBrasil.exe.
+          1. De um duplo clique em EngFisicaBrasil.exe (funciona 100% sem internet).
           2. O aplicativo iniciara o servidor local e abrira automaticamente no navegador.
           3. Seus dados (progresso, notas e horarios) ficam salvos em %APPDATA%\EngFisicaBrasil\engfisica.db.
           4. Para testar rapidamente sem criar conta, use:
@@ -63,10 +63,41 @@ jobs:
           path: |
             dist/EngFisicaBrasil.exe
             EngFisicaBrasil-Windows-x64.zip
-      - name: Publish Release Assets (on v* tag)
+      - name: Publish Windows Release Assets (on v* tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/EngFisicaBrasil.exe
             EngFisicaBrasil-Windows-x64.zip
+
+  build-macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python3 -m pip install --upgrade pip pyinstaller
+      - name: Build EngFisicaBrasil.app & .dmg
+        run: |
+          python3 -m PyInstaller --clean --noconfirm engfisica.spec
+          dist/EngFisicaBrasil.app/Contents/MacOS/EngFisicaBrasil --check
+          hdiutil create -volname "EngFisica Brasil" -srcfolder dist/EngFisicaBrasil.app -ov -format UDZO EngFisicaBrasil-macOS.dmg
+          zip -r EngFisicaBrasil-macOS.zip dist/EngFisicaBrasil.app .env.example
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EngFisicaBrasil-macOS
+          path: |
+            EngFisicaBrasil-macOS.dmg
+            EngFisicaBrasil-macOS.zip
+      - name: Publish macOS Release Assets (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            EngFisicaBrasil-macOS.dmg
+            EngFisicaBrasil-macOS.zip

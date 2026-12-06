@@ -162,6 +162,17 @@ class TestServerSecurityAndOAuth(unittest.TestCase):
         self.assertEqual(hdrs.get("X-Content-Type-Options"), "nosniff")
         self.assertIn("Content-Security-Policy", hdrs)
         self.assertIn("frame-ancestors 'none'", hdrs.get("Content-Security-Policy"))
+        self.assertIn("script-src 'self';", hdrs.get("Content-Security-Policy"))
+        self.assertIn("worker-src 'self';", hdrs.get("Content-Security-Policy"))
+
+        st_man, man_raw, _ = self.req("GET", "/manifest.json")
+        self.assertEqual(st_man, 200)
+        self.assertEqual(man_raw["display"], "standalone")
+
+        st_sw, sw_raw, sw_hdrs = self.req("GET", "/sw.js")
+        self.assertEqual(st_sw, 200)
+        self.assertEqual(sw_hdrs.get("Service-Worker-Allowed"), "/")
+        self.assertIn("PRECACHE_URLS", sw_raw)
 
         st, login, _ = self.req("POST", "/api/auth/login", {"email": "demo@engfisica.br", "password": "engfisica2026"})
         self.assertEqual(st, 200)
@@ -461,6 +472,36 @@ class TestPackagingAndLauncher(unittest.TestCase):
         api_js = (ROOT / "web" / "js" / "api.js").read_text(encoding="utf-8")
         self.assertIn("./data/catalog.json", api_js)
         self.assertIn("./data/universities.json", api_js)
+
+    def test_offline_pwa_manifest_icons_and_sw(self):
+        manifest_path = ROOT / "web" / "manifest.json"
+        self.assertTrue(manifest_path.exists())
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["start_url"], "./")
+        self.assertEqual(manifest["scope"], "./")
+        self.assertEqual(manifest["display"], "standalone")
+        for icon in manifest["icons"]:
+            icon_file = (ROOT / "web" / icon["src"].lstrip("./")).resolve()
+            self.assertTrue(icon_file.exists(), icon["src"])
+            self.assertTrue(icon_file.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
+        apple_icon = ROOT / "web" / "icons" / "apple-touch-icon.png"
+        self.assertTrue(apple_icon.exists())
+        self.assertTrue(apple_icon.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
+        sw_js = (ROOT / "web" / "sw.js").read_text(encoding="utf-8")
+        for asset in ("./js/app.js", "./js/api.js", "./data/catalog.json", "./data/universities.json", "./css/styles.css"):
+            self.assertIn(asset, sw_js)
+        self.assertIn('"/api/"', sw_js)
+
+        html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("https://accounts.google.com/gsi/client", html)
+        self.assertIn('rel="manifest"', html)
+        self.assertIn("apple-mobile-web-app-capable", html)
+        self.assertIn("apple-touch-icon", html)
+
+        self.assertTrue((ROOT / "Abrir_EngFisica_macOS.command").exists())
+        self.assertTrue((ROOT / "scripts" / "build_macos.sh").exists())
 
     def test_launcher_self_check(self):
         import sys

@@ -50,7 +50,7 @@ if command -v dpkg-deb >/dev/null 2>&1; then
   cp web/icons/icon-512.png deb-pkg/usr/share/icons/hicolor/512x512/apps/engfisica-brasil.png
   cat > deb-pkg/DEBIAN/control <<'EOF'
 Package: engfisica-brasil
-Version: 1.9.0
+Version: 1.10.0
 Section: education
 Priority: optional
 Architecture: amd64

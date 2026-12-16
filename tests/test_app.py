@@ -707,8 +707,15 @@ class TestPackagingAndLauncher(unittest.TestCase):
 
         for page in ("novidades.html", "privacidade.html", "termos.html"):
             html = (ROOT / "web" / page).read_text(encoding="utf-8")
-            for link in ("./#mapa", "./#mundo", "./#dados", "./novidades.html", "./privacidade.html", "./termos.html"):
+            for link in ("./#mapa", "./#mundo", "./#dados", "./#downloads", "./novidades.html", "./privacidade.html", "./termos.html"):
                 self.assertIn(link, html, f"Missing unified nav link {link} in {page}")
+
+        views_js = (ROOT / "web" / "js" / "views.js").read_text(encoding="utf-8")
+        app_js = (ROOT / "web" / "js" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="downloads"', views_js)
+        self.assertIn("https://github.com/brunohdmacedo/engfisica/releases", views_js)
+        self.assertIn("xattr -cr /Applications/EngFisicaBrasil.app", views_js)
+        self.assertIn("xattr -cr /Applications/EngFisicaBrasil.app", app_js)
 
     def test_launcher_self_check(self):
         import sys

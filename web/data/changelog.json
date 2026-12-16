@@ -4,6 +4,17 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.10",
+      "date": "2026-12-16",
+      "title": "Central de Downloads multiplataforma e aviso de assinatura do macOS",
+      "scopes": ["app", "site"],
+      "items": [
+        "Site e App: nova Central de Downloads (#downloads) reunindo instaladores para Windows (.exe/.zip), macOS (.dmg/.app), Linux (.deb/.tar.gz), iOS/Android (PWA offline) e código-fonte com links diretos para GitHub Releases e Actions.",
+        "macOS: aviso destacado sobre assinatura/Gatekeeper com botão de 1 clique para copiar o comando xattr -cr /Applications/EngFisicaBrasil.app tanto na página de downloads quanto no modal interno do app.",
+        "macOS Build: ícone nativo assets/engfisica.icns adicionado ao empacotador PyInstaller."
+      ]
+    },
+    {
       "version": "v1.9",
       "date": "2026-12-15",
       "title": "Auditoria global com fotos/logos oficiais, guia de ingresso e menus responsivos unificados",

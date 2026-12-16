@@ -424,29 +424,42 @@ function openPwaInstallModal() {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   modalBackdrop.classList.remove("hidden");
   modalEl.classList.remove("hidden");
+  modalEl.classList.add("app-modal-wide");
   modalEl.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;">📲 EngFísica Brasil Offline (Windows, macOS, Linux e Celular)</h3>
+      <h3 style="margin:0;">⬇️ Downloads &amp; Instalação Offline (Windows, macOS, Linux e Celular)</h3>
       <button class="btn btn-icon" id="modal-close">✕</button>
     </div>
     <p class="small muted" style="margin-top:0;">
       O aplicativo armazena todas as grades, ementas, bibliografias, diagramas, Pomodoro e seus dados no próprio dispositivo, funcionando 100% sem internet:
     </p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📦 Baixar em GitHub Releases</a>
+      <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Últimos Builds (Win · Mac · Linux)</a>
+      <a href="https://github.com/brunohdmacedo/engfisica/archive/refs/heads/main.zip" target="_blank" rel="noopener" class="btn btn-sm">🧩 Código-Fonte (.zip)</a>
+    </div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
       <div class="card" style="padding:11px;">
-        <strong>🪟 Windows 11 (Offline nativo .exe)</strong>
-        <div class="small muted">• Execute <span class="mono">EngFisicaBrasil.exe</span> (gerado via <span class="mono">scripts\\build_windows.bat</span> ou GitHub Actions) — dados salvos em <span class="mono">%APPDATA%\\EngFisicaBrasil</span>.<br>• Ou instale como PWA pelo ícone <strong>Instalar (⊕)</strong> no Edge/Chrome.</div>
+        <strong>🪟 Windows 11 / 10 (Offline nativo .exe)</strong>
+        <div class="small muted">• Baixe <span class="mono">EngFisicaBrasil.exe</span> ou <span class="mono">EngFisicaBrasil-Windows-x64.zip</span> — dados salvos em <span class="mono">%APPDATA%\\EngFisicaBrasil</span>.<br>• Se o SmartScreen avisar, clique em <strong>Mais informações → Executar assim mesmo</strong>.</div>
       </div>
-      <div class="card" style="padding:11px;">
+      <div class="card" style="padding:11px;border-color:var(--available);">
         <strong>🍏 macOS (Offline nativo .app / .dmg / .command)</strong>
-        <div class="small muted">• Duplo clique em <span class="mono">Abrir_EngFisica_macOS.command</span> ou instale <span class="mono">EngFisicaBrasil.app</span> / <span class="mono">.dmg</span> (via <span class="mono">./scripts/build_macos.sh</span> ou GitHub Actions).</div>
+        <div class="small muted">• Baixe <span class="mono">EngFisicaBrasil-macOS.dmg</span> ou <span class="mono">.zip</span> e mova <strong>EngFisicaBrasil.app</strong> para <span class="mono">/Applications</span> (ou use <span class="mono">Abrir_EngFisica_macOS.command</span>).</div>
+        <div class="macos-notice-inline">
+          <div class="small"><strong>⚠️ Erro de assinatura / Gatekeeper no macOS?</strong> Abra o <strong>Terminal</strong> e execute:</div>
+          <div class="cmd-copy-row" style="margin-top:6px;">
+            <code class="cmd-code">xattr -cr /Applications/EngFisicaBrasil.app</code>
+            <button type="button" class="btn btn-primary btn-sm" id="modal-copy-xattr">📋 Copiar</button>
+          </div>
+        </div>
       </div>
       <div class="card" style="padding:11px;">
         <strong>🐧 Linux (Offline nativo binário / .deb / .tar.gz / .sh)</strong>
-        <div class="small muted">• Execute <span class="mono">./Abrir_EngFisica_Linux.sh</span> na pasta do projeto ou instale o pacote <span class="mono">EngFisicaBrasil-Linux-x64.deb</span> / <span class="mono">.tar.gz</span> (gerado via <span class="mono">./scripts/build_linux.sh</span> ou GitHub Actions).</div>
+        <div class="small muted">• Instale <span class="mono">EngFisicaBrasil-Linux-x64.deb</span> (<span class="mono">sudo dpkg -i EngFisicaBrasil-Linux-x64.deb</span>), extraia o <span class="mono">.tar.gz</span> ou execute <span class="mono">./Abrir_EngFisica_Linux.sh</span>.</div>
       </div>
       <div class="card" style="padding:11px;${isIOS ? "border-color:var(--primary);" : ""}">
-        <strong>🍎 iPhone / iPad (iOS) & 🤖 Android</strong>
+        <strong>🍎 iPhone / iPad (iOS) &amp; 🤖 Android</strong>
         <div class="small muted">• <strong>iOS Safari:</strong> Compartilhar (□↑) → <strong>Adicionar à Tela de Início</strong>.<br>• <strong>Android Chrome/Edge:</strong> menu <strong>⋮</strong> → <strong>Instalar aplicativo</strong>.</div>
       </div>
     </div>
@@ -454,8 +467,21 @@ function openPwaInstallModal() {
       <button class="btn btn-primary" id="pwa-ok-close">Entendi</button>
     </div>
   `;
-  modalEl.querySelector("#modal-close").onclick = closeModal;
-  modalEl.querySelector("#pwa-ok-close").onclick = closeModal;
+  const closeClean = () => {
+    modalEl.classList.remove("app-modal-wide");
+    closeModal();
+  };
+  modalEl.querySelector("#modal-close").onclick = closeClean;
+  modalEl.querySelector("#pwa-ok-close").onclick = closeClean;
+  modalEl.querySelector("#modal-copy-xattr")?.addEventListener("click", async () => {
+    const cmd = "xattr -cr /Applications/EngFisicaBrasil.app";
+    try {
+      await navigator.clipboard.writeText(cmd);
+      showToast("Comando macOS copiado para a área de transferência!", "success");
+    } catch {
+      window.prompt("Copie o comando abaixo:", cmd);
+    }
+  });
 }
 
 function render() {
@@ -593,7 +619,7 @@ function render() {
       },
     });
     const rawHash = (window.location.hash || "").replace(/^#/, "");
-    if (["plataformas", "novidades", "autor"].includes(rawHash)) {
+    if (["downloads", "plataformas", "novidades", "autor"].includes(rawHash)) {
       requestAnimationFrame(() => {
         document.getElementById(rawHash)?.scrollIntoView({ behavior: "smooth" });
       });

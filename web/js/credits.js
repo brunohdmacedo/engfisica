@@ -149,10 +149,11 @@ export function renderSiteFooterHtml() {
         <nav class="site-footer-col" aria-label="Rodapé: o programa">
           <h4>Programa</h4>
           <ul>
-            <li><a href="#plataformas">Windows, macOS e Linux</a></li>
+            <li><a href="#downloads">⬇️ Downloads (Win, Mac, Linux)</a></li>
+            <li><a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener">GitHub Releases</a></li>
             <li><a href="#novidades">Novidades (Datalog)</a></li>
             <li><a href="#autor">Sobre o autor</a></li>
-            <li><button type="button" class="footer-link-btn" data-open-install="1">Instalar offline (PC e celular)</button></li>
+            <li><button type="button" class="footer-link-btn" data-open-install="1">Instalar offline &amp; aviso macOS</button></li>
             <li><button type="button" class="footer-link-btn" data-open-about="credits">Créditos e licença</button></li>
           </ul>
         </nav>
@@ -227,7 +228,7 @@ export function renderAppFooterHtml(latestVersion = "v1.5") {
         <button type="button" class="app-footer-btn" id="app-footer-datalog">📋 Datalog (${esc(latestVersion)})</button>
         <button type="button" class="app-footer-btn" id="app-footer-author">👤 Sobre o autor</button>
         <button type="button" class="app-footer-btn" id="app-footer-credits">🏆 Créditos</button>
-        <button type="button" class="app-footer-btn" id="app-footer-install">💻 Win · Mac · Linux</button>
+        <button type="button" class="app-footer-btn" id="app-footer-install">⬇️ Downloads (Win · Mac · Linux)</button>
         <a class="app-footer-btn" href="./privacidade.html">🔒 Privacidade</a>
         <a class="app-footer-btn" href="./termos.html">📜 Termos</a>
       </div>

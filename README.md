@@ -30,7 +30,11 @@ Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **Linux**, **i
 
 ### 2. 🍏 macOS (Offline Nativo `.app` / `.dmg` / `.command`)
 - **Uso imediato sem instalar nada:** dê um duplo clique em **`Abrir_EngFisica_macOS.command`** na raiz do projeto (inicia o servidor local com Python 3 e abre no navegador, 100% offline).
-- **Gerar `.app` e `.dmg` nativos:** execute `./scripts/build_macos.sh` no macOS (ou baixe o artefato **`EngFisicaBrasil-macOS`** no GitHub Actions).
+- **Gerar `.app` e `.dmg` nativos:** execute `./scripts/build_macos.sh` no macOS (ou baixe o artefato **`EngFisicaBrasil-macOS`** no GitHub Releases / Actions).
+- **⚠️ Aviso de assinatura (Gatekeeper) no macOS:** como o aplicativo é open-source e gratuito (sem certificado pago Apple Developer), o macOS pode exibir *"está danificado"* ou *"desenvolvedor não verificado"*. Arraste **`EngFisicaBrasil.app`** para `/Applications` e execute no **Terminal**:
+  ```bash
+  xattr -cr /Applications/EngFisicaBrasil.app
+  ```
 - **Via PWA no Safari / Chrome / Edge:** com o app aberto, instale pelo menu *Arquivo → Adicionar ao Dock* (Safari) ou ícone **⊕ Instalar** (Chrome/Edge).
 
 ### 3. 🐧 Linux (Offline Nativo Binário / `.deb` / `.tar.gz` / `.sh`)

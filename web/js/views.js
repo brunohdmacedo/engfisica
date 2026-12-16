@@ -66,7 +66,7 @@ export function renderAuthView(container, ctx) {
           <button type="button" class="btn btn-sm" id="top-open-map">🗺️ Brasil</button>
           <button type="button" class="btn btn-sm" id="top-open-world">🌍 Mundo</button>
           <button type="button" class="btn btn-sm" id="top-open-stats">📈 Dados</button>
-          <a href="#plataformas" class="btn btn-sm">💻 Apps</a>
+          <a href="#downloads" class="btn btn-sm btn-primary">⬇️ Downloads</a>
           <a href="./novidades.html" class="btn btn-sm">📋 Datalog</a>
           <a href="#autor" class="btn btn-sm">👤 Autor</a>
           <a href="./privacidade.html" class="btn btn-sm">🔒 Privacidade</a>
@@ -88,6 +88,7 @@ export function renderAuthView(container, ctx) {
             <button type="button" class="btn btn-primary btn-sm" id="auth-open-map">🗺️ Mapa do Brasil</button>
             <button type="button" class="btn btn-sm" id="auth-open-world">🌍 Mapa Mundi</button>
             <button type="button" class="btn btn-sm" id="auth-open-stats">📈 Dados &amp; Egressos</button>
+            <a href="#downloads" class="btn btn-sm">⬇️ Baixar App (Win · Mac · Linux)</a>
           </div>
         </div>
 
@@ -231,27 +232,89 @@ export function renderAuthView(container, ctx) {
     </div>
 
     <div class="site-sections">
-      <section class="site-section" id="plataformas">
-        <div class="section-head">
-          <h2 class="section-heading">Aplicativo para Windows, macOS e Linux</h2>
-          <p class="muted" style="margin:6px 0 0;">Livre, offline-first, sem telemetria e com os mesmos recursos no computador, celular e navegador.</p>
+      <section class="site-section" id="downloads">
+        <span id="plataformas" aria-hidden="true"></span>
+        <div class="section-head" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+          <div>
+            <h2 class="section-heading">⬇️ Downloads — Windows, macOS, Linux, Celular &amp; Código-Fonte</h2>
+            <p class="muted" style="margin:6px 0 0;">Aplicativo livre (AGPL-3.0), 100% offline-first e sem telemetria. Escolha o seu sistema operacional:</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📦 Todos os Lançamentos (Releases)</a>
+            <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Últimos Builds (Actions)</a>
+          </div>
         </div>
+
         <div class="platform-cards">
-          <article class="card platform-card">
+          <article class="card platform-card download-card">
             <div class="platform-icon">🪟</div>
-            <h3>Windows 11</h3>
-            <p class="small muted">Executável independente <span class="mono">EngFisicaBrasil.exe</span> com SQLite local em <span class="mono">%APPDATA%\EngFisicaBrasil</span> e Pomodoro offline.</p>
+            <h3>Windows 11 / 10 (64-bit)</h3>
+            <p class="small muted">Executável independente <span class="mono">EngFisicaBrasil.exe</span> e pacote <span class="mono">.zip</span> com SQLite local em <span class="mono">%APPDATA%\EngFisicaBrasil</span> e Pomodoro offline.</p>
+            <div class="small muted" style="margin-top:6px;">Se o Windows SmartScreen exibir aviso por ser software livre sem certificado pago, clique em <strong>Mais informações → Executar assim mesmo</strong>.</div>
+            <div class="download-actions">
+              <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .exe / .zip</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Build Actions</a>
+            </div>
           </article>
-          <article class="card platform-card">
+
+          <article class="card platform-card download-card">
             <div class="platform-icon">🍏</div>
-            <h3>macOS</h3>
-            <p class="small muted">Bundle <span class="mono">EngFisicaBrasil.app</span> / <span class="mono">.dmg</span> ou inicializador imediato <span class="mono">Abrir_EngFisica_macOS.command</span>.</p>
+            <h3>macOS (Apple Silicon &amp; Intel)</h3>
+            <p class="small muted">Instalador <span class="mono">EngFisicaBrasil-macOS.dmg</span>, pacote <span class="mono">EngFisicaBrasil.app</span> ou inicializador imediato <span class="mono">Abrir_EngFisica_macOS.command</span>.</p>
+            <div class="download-actions">
+              <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .dmg / .zip</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Build Actions</a>
+            </div>
           </article>
-          <article class="card platform-card">
+
+          <article class="card platform-card download-card">
             <div class="platform-icon">🐧</div>
-            <h3>Linux</h3>
-            <p class="small muted">Binário standalone, pacote <span class="mono">.deb</span>, <span class="mono">.tar.gz</span> com atalho <span class="mono">.desktop</span> e script <span class="mono">Abrir_EngFisica_Linux.sh</span>.</p>
+            <h3>Linux (x64 · .deb &amp; .tar.gz)</h3>
+            <p class="small muted">Pacote <span class="mono">EngFisicaBrasil-Linux-x64.deb</span> (Ubuntu/Debian), <span class="mono">.tar.gz</span> com atalho <span class="mono">.desktop</span> e script <span class="mono">Abrir_EngFisica_Linux.sh</span>.</p>
+            <div class="cmd-copy-row" style="margin-top:8px;">
+              <code class="cmd-code">sudo dpkg -i EngFisicaBrasil-Linux-x64.deb</code>
+              <button type="button" class="btn btn-sm" data-copy-cmd="sudo dpkg -i EngFisicaBrasil-Linux-x64.deb">📋 Copiar</button>
+            </div>
+            <div class="download-actions">
+              <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .deb / .tar.gz</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Build Actions</a>
+            </div>
           </article>
+        </div>
+
+        <!-- Aviso obrigatório e comando pronto para erro de assinatura / Gatekeeper no macOS -->
+        <div class="card macos-notice-box" role="note" aria-label="Aviso para usuários de macOS">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <div style="font-size:1.5rem;line-height:1;">⚠️</div>
+            <div style="min-width:0;flex:1;">
+              <strong style="font-size:0.96rem;">Aviso importante para macOS — Como resolver o erro de assinatura ("app danificado" ou "desenvolvedor não verificado")</strong>
+              <p class="small muted" style="margin:6px 0 8px;">
+                Como o <strong>EngFísica Brasil</strong> é um software livre e gratuito sem certificado pago de desenvolvedor da Apple, o macOS (Gatekeeper) pode bloquear a primeira abertura do aplicativo. Para liberar com segurança, arraste <strong>EngFisicaBrasil.app</strong> para a pasta <strong>Aplicativos</strong> (<span class="mono">/Applications</span>), abra o <strong>Terminal</strong> e execute o comando abaixo:
+              </p>
+              <div class="cmd-copy-row">
+                <code class="cmd-code">xattr -cr /Applications/EngFisicaBrasil.app</code>
+                <button type="button" class="btn btn-primary btn-sm" data-copy-cmd="xattr -cr /Applications/EngFisicaBrasil.app">📋 Copiar comando</button>
+              </div>
+              <p class="small muted" style="margin:8px 0 0;">
+                Se você extraiu o app na pasta <strong>Downloads</strong> sem mover para Aplicativos, use <span class="mono">xattr -cr ~/Downloads/EngFisicaBrasil.app</span> (ou substitua pelo caminho/nome exato do aplicativo). Em seguida, abra normalmente!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Celular (iOS/Android PWA) e Código-Fonte -->
+        <div class="card" style="margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div style="min-width:240px;flex:1;">
+            <strong>📱 iPhone (iOS), Android &amp; Código-Fonte (AGPL-3.0)</strong>
+            <div class="small muted" style="margin-top:4px;">
+              No celular, instale como aplicativo offline (PWA) direto do navegador sem loja. Ou baixe o código-fonte completo em <span class="mono">.zip</span>.
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-sm" data-open-install="1">📲 Instalar no iPhone / Android</button>
+            <a href="https://github.com/brunohdmacedo/engfisica/archive/refs/heads/main.zip" target="_blank" rel="noopener" class="btn btn-sm">🧩 Código-Fonte (.zip)</a>
+            <a href="https://github.com/brunohdmacedo/engfisica" target="_blank" rel="noopener" class="btn btn-sm">🐙 Repositório GitHub</a>
+          </div>
         </div>
       </section>
 
@@ -308,6 +371,21 @@ export function renderAuthView(container, ctx) {
   });
   container.querySelectorAll("[data-open-install]").forEach((btn) => {
     btn.addEventListener("click", () => onInstallPwa && onInstallPwa());
+  });
+  container.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const cmd = btn.dataset.copyCmd || "";
+      const orig = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(cmd);
+        btn.textContent = "✓ Copiado!";
+      } catch {
+        window.prompt("Copie o comando abaixo:", cmd);
+      }
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 2200);
+    });
   });
   container.querySelector("#btn-google-login").addEventListener("click", () => {
     const includeCal = container.querySelector("#chk-google-cal").checked;

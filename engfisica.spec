@@ -41,7 +41,7 @@ if sys.platform == "darwin":
         strip=False,
         upx=False,
         console=False,
-        icon=str(ROOT / "web" / "icons" / "icon-512.png"),
+        icon=str(ROOT / "assets" / "engfisica.icns"),
     )
     coll = COLLECT(
         exe,
@@ -54,7 +54,7 @@ if sys.platform == "darwin":
     app = BUNDLE(
         coll,
         name="EngFisicaBrasil.app",
-        icon=str(ROOT / "web" / "icons" / "icon-512.png"),
+        icon=str(ROOT / "assets" / "engfisica.icns"),
         bundle_identifier="br.engfisica.app",
         info_plist={
             "CFBundleDisplayName": "EngFísica Brasil",

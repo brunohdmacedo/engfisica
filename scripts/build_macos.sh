@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 echo "=== EngFísica Brasil — Build Offline macOS (.app / .dmg) ==="
 python3 --version
 
-python3 -m pip install --upgrade pip pyinstaller
+python3 -m pip install --upgrade pip pyinstaller pillow
 python3 -m unittest discover -s tests -v
 python3 scripts/make_icon.py
 python3 -m PyInstaller --clean --noconfirm engfisica.spec

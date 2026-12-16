@@ -528,6 +528,10 @@ class TestPackagingAndLauncher(unittest.TestCase):
         raw = ico.read_bytes()
         self.assertTrue(raw.startswith(b"\x00\x00\x01\x00"))
 
+        icns = ROOT / "assets" / "engfisica.icns"
+        self.assertTrue(icns.exists())
+        self.assertTrue(icns.read_bytes().startswith(b"icns"))
+
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn("./css/styles.css", html)
         self.assertIn("./js/app.js", html)

@@ -75,8 +75,9 @@ export function renderAuthView(container, ctx) {
             Organize as disciplinas já cursadas, em andamento e pendentes, registre seu tempo real de estudo no Pomodoro integrado, navegue pelo diagrama dinâmico e use 100% offline no Windows, macOS, Linux, iPhone e Android.
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
-            <button type="button" class="btn btn-primary btn-sm" id="auth-open-map">🗺️ Mapa do Brasil (Zoom &amp; Fotos)</button>
-            <button type="button" class="btn btn-sm" id="auth-open-stats">📈 Dados, Egressos &amp; Demografia</button>
+            <button type="button" class="btn btn-primary btn-sm" id="auth-open-map">🗺️ Mapa do Brasil</button>
+            <button type="button" class="btn btn-sm" id="auth-open-world">🌍 Mapa Mundi</button>
+            <button type="button" class="btn btn-sm" id="auth-open-stats">📈 Dados &amp; Egressos</button>
           </div>
         </div>
 
@@ -277,6 +278,7 @@ export function renderAuthView(container, ctx) {
   container.querySelector("#auth-theme-btn").addEventListener("click", onToggleTheme);
   container.querySelector("#auth-bg-btn")?.addEventListener("click", () => onCycleBgMode && onCycleBgMode());
   container.querySelector("#auth-open-map")?.addEventListener("click", () => onNavigate && onNavigate("mapa"));
+  container.querySelector("#auth-open-world")?.addEventListener("click", () => onNavigate && onNavigate("mundo"));
   container.querySelector("#auth-open-stats")?.addEventListener("click", () => onNavigate && onNavigate("dados"));
   container.querySelector("#btn-auth-install-pwa").addEventListener("click", () => onInstallPwa && onInstallPwa());
   container.querySelector("#site-open-datalog-modal")?.addEventListener("click", () => onOpenAboutModal && onOpenAboutModal("datalog"));

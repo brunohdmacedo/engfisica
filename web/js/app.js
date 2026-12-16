@@ -22,8 +22,9 @@ import {
   renderScheduleView,
   renderUniversitiesView,
 } from "./views.js";
+import { renderWorldMapView } from "./world-map.js";
 
-const ROUTES = ["dashboard", "grade", "diagrama", "mapa", "dados", "pomodoro", "horarios", "universidades", "perfil"];
+const ROUTES = ["dashboard", "grade", "diagrama", "mapa", "mundo", "dados", "pomodoro", "horarios", "universidades", "perfil"];
 
 function esc(str) {
   return String(str || "")
@@ -59,6 +60,8 @@ const store = {
   universities: [],
   brazilMap: { states: [] },
   courseStats: { universities: [] },
+  worldMap: { countries: [] },
+  worldUniversities: { universities: [] },
   changelog: { entries: [] },
   user: null,
   googleStatus: { configured: false, redirectUri: "", clientIdHint: "" },
@@ -91,6 +94,9 @@ const store = {
     mapRegionFilter: "all",
     mapPhotoIdx: 0,
     mapTransform: null,
+    worldSelectedId: "ist-lisboa",
+    worldContinentFilter: "all",
+    worldTransform: null,
     statsUniversityFilter: "all",
     statsEmployerSector: "all",
   },
@@ -265,6 +271,8 @@ function getDerivedContext() {
     studySessions: store.userState.studySessions || [],
     brazilMap: store.brazilMap,
     courseStats: store.courseStats,
+    worldMap: store.worldMap,
+    worldUniversities: store.worldUniversities,
     changelog: store.changelog,
     isAuthenticated: Boolean(store.user),
     ui: store.ui,
@@ -457,8 +465,8 @@ function render() {
     pomoMiniBar?.classList.add("hidden");
     closeDrawer();
 
-    if (store.route === "mapa" || store.route === "dados") {
-      const latestVersion = store.changelog?.entries?.[0]?.version || "v1.7";
+    if (store.route === "mapa" || store.route === "dados" || store.route === "mundo") {
+      const latestVersion = store.changelog?.entries?.[0]?.version || "v1.8";
       appEl.innerHTML = `
         <div class="public-explorer-shell">
           <header class="novidades-topbar">
@@ -477,7 +485,8 @@ function render() {
                 </div>
               </div>
               <nav class="novidades-nav">
-                <button type="button" class="btn btn-sm ${store.route === "mapa" ? "btn-primary" : ""}" id="pub-nav-mapa">🗺️ Mapa do Brasil</button>
+                <button type="button" class="btn btn-sm ${store.route === "mapa" ? "btn-primary" : ""}" id="pub-nav-mapa">🗺️ Brasil</button>
+                <button type="button" class="btn btn-sm ${store.route === "mundo" ? "btn-primary" : ""}" id="pub-nav-mundo">🌍 Mundo</button>
                 <button type="button" class="btn btn-sm ${store.route === "dados" ? "btn-primary" : ""}" id="pub-nav-dados">📈 Dados &amp; Censo</button>
                 <button type="button" class="btn btn-sm" id="pub-theme-btn">🌓 Tema</button>
                 <button type="button" class="btn btn-sm" id="pub-back-auth">🔐 Entrar / Login</button>
@@ -489,6 +498,7 @@ function render() {
         </div>
       `;
       appEl.querySelector("#pub-nav-mapa").addEventListener("click", () => navigate("mapa"));
+      appEl.querySelector("#pub-nav-mundo").addEventListener("click", () => navigate("mundo"));
       appEl.querySelector("#pub-nav-dados").addEventListener("click", () => navigate("dados"));
       appEl.querySelector("#pub-theme-btn").addEventListener("click", toggleTheme);
       appEl.querySelector("#pub-back-auth").addEventListener("click", () => {
@@ -505,6 +515,8 @@ function render() {
         university: store.universities[0],
         brazilMap: store.brazilMap,
         courseStats: store.courseStats,
+        worldMap: store.worldMap,
+        worldUniversities: store.worldUniversities,
         ui: store.ui,
         isAuthenticated: false,
         rerender: render,
@@ -513,6 +525,7 @@ function render() {
       };
       const pubEl = document.getElementById("pub-page-content");
       if (store.route === "mapa") renderBrazilMapView(pubEl, pubCtx);
+      else if (store.route === "mundo") renderWorldMapView(pubEl, pubCtx);
       else renderCourseStatsView(pubEl, pubCtx);
       return;
     }
@@ -576,6 +589,7 @@ function render() {
     ["grade", "📚", "Grade & Ementas"],
     ["diagrama", "🕸️", "Diagrama"],
     ["mapa", "🗺️", "Mapa do Brasil"],
+    ["mundo", "🌍", "No Mundo"],
     ["dados", "📈", "Dados & Censo"],
     ["pomodoro", "⏱️", "Pomodoro"],
     ["horarios", "🗓️", "Horários & Agenda"],
@@ -662,9 +676,9 @@ function render() {
         </div>
         <div style="display:flex;gap:5px;align-items:center;">
           <span class="badge badge-completed">${ctx.metrics.pct}%</span>
+          <button class="btn btn-sm" data-nav="mundo" title="Engenharia Física no Mundo">🌍</button>
           <button class="btn btn-sm" data-nav="diagrama" title="Diagrama">🕸️</button>
           <button class="btn btn-sm" data-nav="horarios" title="Horários">🗓️</button>
-          <button class="btn btn-sm" id="mobile-bg-btn" title="Fundo Engenharia Física: ${escAttr(getBgModeLabel())}">⚛️</button>
           <button class="btn btn-sm" data-nav="perfil" title="Perfil">⚙️</button>
         </div>
       </header>
@@ -717,6 +731,8 @@ function render() {
     });
   } else if (store.route === "mapa") {
     renderBrazilMapView(pageEl, ctx);
+  } else if (store.route === "mundo") {
+    renderWorldMapView(pageEl, ctx);
   } else if (store.route === "dados") {
     renderCourseStatsView(pageEl, ctx);
   } else if (store.route === "pomodoro") {
@@ -1603,11 +1619,12 @@ async function boot() {
   if (oauthErr) store.oauthError = oauthErr;
 
   try {
-    const [{ catalog, universities }, googleStatus, changelog, { brazilMap, courseStats }] = await Promise.all([
+    const [{ catalog, universities }, googleStatus, changelog, { brazilMap, courseStats }, { worldMap, worldUniversities }] = await Promise.all([
       api.loadDatasets(),
       api.getGoogleStatus().catch(() => ({ configured: false, redirectUri: "", clientIdHint: "" })),
       api.loadChangelog(),
       api.loadMapAndStats(),
+      api.loadWorldMapData(),
     ]);
     store.catalog = catalog;
     store.universities = universities;
@@ -1615,6 +1632,8 @@ async function boot() {
     store.changelog = changelog || { entries: [] };
     store.brazilMap = brazilMap || { states: [] };
     store.courseStats = courseStats || { universities: [] };
+    store.worldMap = worldMap || { countries: [] };
+    store.worldUniversities = worldUniversities || { universities: [] };
 
     pomodoroEngine.setOnFocusComplete((sessionPayload) => {
       addStudySession(sessionPayload);

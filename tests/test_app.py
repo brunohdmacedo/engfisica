@@ -662,6 +662,28 @@ class TestPackagingAndLauncher(unittest.TestCase):
         for asset in ("./js/brazil-map.js", "./js/course-stats.js", "./data/brazil-map.json", "./data/courses-stats.json"):
             self.assertIn(asset, sw_js)
 
+    def test_world_map_and_universities_datasets(self):
+        wmap = json.loads((ROOT / "web" / "data" / "world-map.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(wmap["countries"]), 150)
+        for ct in wmap["countries"]:
+            self.assertTrue(ct["path"].startswith("M"))
+
+        wuni = json.loads((ROOT / "web" / "data" / "world-universities.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(wuni["universities"]), 24)
+        continents = {u["continent"] for u in wuni["universities"]}
+        for expected in ("América do Sul", "América do Norte", "Europa", "Ásia", "Oceania", "África"):
+            self.assertIn(expected, continents)
+
+        for u in wuni["universities"]:
+            self.assertTrue(u["courseUrl"].startswith("https://"))
+            self.assertTrue(u["admissionUrl"].startswith("https://"))
+            rel = u["image"].lstrip("./")
+            self.assertTrue((ROOT / "web" / rel).exists(), f"Missing world asset: {rel}")
+
+        sw_js = (ROOT / "web" / "sw.js").read_text(encoding="utf-8")
+        for asset in ("./js/world-map.js", "./data/world-map.json", "./data/world-universities.json"):
+            self.assertIn(asset, sw_js)
+
     def test_launcher_self_check(self):
         import sys
         sys.path.insert(0, str(ROOT))

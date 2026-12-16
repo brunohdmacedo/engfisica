@@ -2452,6 +2452,18 @@ html[data-bg="off"] .brand-logo svg circle {
   cursor: grabbing;
 }
 
+.world-map-viewport {
+  height: min(60vh, 520px);
+  min-height: 360px;
+}
+
+@media (max-width: 640px) {
+  .world-map-viewport {
+    height: 320px;
+    min-height: 300px;
+  }
+}
+
 .brazil-map-svg {
   width: 100%;
   height: 100%;

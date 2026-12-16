@@ -4,6 +4,15 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.8",
+      "date": "2026-12-15",
+      "title": "Mapa Mundi interativo de Engenharia Física (26 universidades · 6 continentes)",
+      "scopes": ["app", "site"],
+      "items": [
+        "App e Site: nova aba Mapa Mundi (#mundo) 100% offline com zoom nas cidades, 26 universidades de referência mundial em 18 países (IST Lisboa, ETH Zürich, Stanford, Cornell, UBC, TUM, TU Delft, UTokyo, NUS, IIT Bombay, ANU, Stellenbosch, UC Chile, UNAL, Balseiro e Rede Brasil), laboratórios parceiros e links oficiais de curso e intercâmbio."
+      ]
+    },
+    {
       "version": "v1.7",
       "date": "2026-12-15",
       "title": "Mapa interativo do Brasil com zoom/fotos e página de Dados, Egressos e Demografia",

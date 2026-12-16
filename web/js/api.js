@@ -202,6 +202,20 @@ export const api = {
     }
   },
 
+  async loadWorldMapData() {
+    try {
+      const [wMapRes, wUniRes] = await Promise.all([
+        fetch("./data/world-map.json"),
+        fetch("./data/world-universities.json"),
+      ]);
+      const worldMap = wMapRes.ok ? await wMapRes.json() : { countries: [] };
+      const worldUniversities = wUniRes.ok ? await wUniRes.json() : { universities: [] };
+      return { worldMap, worldUniversities };
+    } catch {
+      return { worldMap: { countries: [] }, worldUniversities: { universities: [] } };
+    }
+  },
+
   async getGoogleStatus() {
     const [hasBackend, publicCfg] = await Promise.all([checkBackend(), loadPublicGoogleConfig()]);
     const publicClientId = publicCfg.clientId || "";

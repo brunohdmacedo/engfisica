@@ -46,28 +46,38 @@ export function renderAuthView(container, ctx) {
 
   container.innerHTML = `
     <div class="auth-site-wrap">
+    <header class="novidades-topbar site-topbar">
+      <div class="novidades-topbar-inner" style="max-width:1360px;">
+        <a href="./" class="brand-box" style="padding:0;text-decoration:none;color:inherit;">
+          <div class="brand-logo">
+            <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#38bdf8" stroke-width="4" transform="rotate(30 32 32)"/>
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#818cf8" stroke-width="4" transform="rotate(-30 32 32)"/>
+              <circle cx="32" cy="32" r="5" fill="#38bdf8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">EngFísica Brasil</div>
+            <div class="brand-sub">Plataforma Nacional &amp; Global</div>
+          </div>
+        </a>
+        <button type="button" class="btn btn-sm mobile-menu-toggle" id="auth-menu-btn" aria-expanded="false" aria-controls="auth-site-nav" aria-label="Abrir menu de navegação">☰ Menu</button>
+        <nav class="novidades-nav" id="auth-site-nav" aria-label="Navegação principal do site">
+          <button type="button" class="btn btn-sm" id="top-open-map">🗺️ Brasil</button>
+          <button type="button" class="btn btn-sm" id="top-open-world">🌍 Mundo</button>
+          <button type="button" class="btn btn-sm" id="top-open-stats">📈 Dados</button>
+          <a href="#plataformas" class="btn btn-sm">💻 Apps</a>
+          <a href="./novidades.html" class="btn btn-sm">📋 Datalog</a>
+          <a href="#autor" class="btn btn-sm">👤 Autor</a>
+          <a href="./privacidade.html" class="btn btn-sm">🔒 Privacidade</a>
+          <a href="./termos.html" class="btn btn-sm">📜 Termos</a>
+          <button type="button" class="btn btn-sm" id="auth-bg-btn" title="Alternar fundo dinâmico de Engenharia Física">⚛️ ${esc(bgModeLabel || "Dinâmico")}</button>
+          <button type="button" class="btn btn-sm" id="auth-theme-btn">🌓 Tema</button>
+        </nav>
+      </div>
+    </header>
     <div class="auth-page">
       <section class="auth-hero">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-          <div class="brand-box" style="padding:0;">
-            <div class="brand-logo">
-              <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
-                <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#38bdf8" stroke-width="4" transform="rotate(30 32 32)"/>
-                <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#818cf8" stroke-width="4" transform="rotate(-30 32 32)"/>
-                <circle cx="32" cy="32" r="5" fill="#38bdf8"/>
-              </svg>
-            </div>
-            <div>
-              <div class="brand-title">EngFísica Brasil</div>
-              <div class="brand-sub">Mapa Nacional de Graduação</div>
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-sm" id="auth-bg-btn" title="Alternar fundo dinâmico de Engenharia Física">⚛️ Fundo: ${esc(bgModeLabel || "Dinâmico")}</button>
-            <button class="btn btn-sm" id="auth-theme-btn">🌓 Alternar Tema</button>
-          </div>
-        </div>
-
         <div>
           <span class="badge badge-in_progress" style="margin-bottom:10px;">Windows · macOS · Linux · Web/PWA Offline · 11 Universidades</span>
           <h1>Grade, pré-requisitos, Pomodoro de estudos e Google Agenda para Engenharia Física.</h1>
@@ -275,8 +285,19 @@ export function renderAuthView(container, ctx) {
   `;
 
   bindAuthorAvatarFallbacks(container);
+  const authMenuBtn = container.querySelector("#auth-menu-btn");
+  const authSiteNav = container.querySelector("#auth-site-nav");
+  if (authMenuBtn && authSiteNav) {
+    authMenuBtn.addEventListener("click", () => {
+      const open = authSiteNav.classList.toggle("is-open");
+      authMenuBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
   container.querySelector("#auth-theme-btn").addEventListener("click", onToggleTheme);
   container.querySelector("#auth-bg-btn")?.addEventListener("click", () => onCycleBgMode && onCycleBgMode());
+  container.querySelector("#top-open-map")?.addEventListener("click", () => onNavigate && onNavigate("mapa"));
+  container.querySelector("#top-open-world")?.addEventListener("click", () => onNavigate && onNavigate("mundo"));
+  container.querySelector("#top-open-stats")?.addEventListener("click", () => onNavigate && onNavigate("dados"));
   container.querySelector("#auth-open-map")?.addEventListener("click", () => onNavigate && onNavigate("mapa"));
   container.querySelector("#auth-open-world")?.addEventListener("click", () => onNavigate && onNavigate("mundo"));
   container.querySelector("#auth-open-stats")?.addEventListener("click", () => onNavigate && onNavigate("dados"));

@@ -31,10 +31,16 @@
           </div>
         </a>
 
-        <nav class="novidades-nav" aria-label="Navegação do Datalog">
-          <a href="./" class="btn btn-sm">Início</a>
-          <a href="./#pomodoro" class="btn btn-sm">⏱️ Pomodoro</a>
-          <a href="./#autor" class="btn btn-sm">👤 Autor</a>
+        <button type="button" class="btn btn-sm mobile-menu-toggle" id="standalone-menu-btn" aria-expanded="false" aria-controls="standalone-nav" aria-label="Abrir menu de navegação">☰ Menu</button>
+
+        <nav class="novidades-nav" id="standalone-nav" aria-label="Navegação principal">
+          <a href="./" class="btn btn-sm">🏠 Início</a>
+          <a href="./#mapa" class="btn btn-sm">🗺️ Brasil</a>
+          <a href="./#mundo" class="btn btn-sm">🌍 Mundo</a>
+          <a href="./#dados" class="btn btn-sm">📈 Dados</a>
+          <a href="./novidades.html" class="btn btn-sm btn-primary" aria-current="page">📋 Datalog</a>
+          <a href="./privacidade.html" class="btn btn-sm">🔒 Privacidade</a>
+          <a href="./termos.html" class="btn btn-sm">📜 Termos</a>
           <button type="button" class="btn btn-sm" id="nov-theme-btn">🌓 Tema</button>
         </nav>
       </div>
@@ -64,6 +70,15 @@
     </main>
 
     <footer class="novidades-footer">
+      <nav class="standalone-footer-links" aria-label="Links rápidos">
+        <a href="./">Início / App</a>
+        <a href="./#mapa">Mapa Brasil</a>
+        <a href="./#mundo">Mapa Mundi</a>
+        <a href="./#dados">Dados &amp; Censo</a>
+        <a href="./novidades.html">Datalog</a>
+        <a href="./privacidade.html">Privacidade</a>
+        <a href="./termos.html">Termos de Serviço</a>
+      </nav>
       <span>
         © <span id="nov-ano">2026</span>
         <a href="https://capivatech.github.io/" target="_blank" rel="noopener">Capivatech</a>

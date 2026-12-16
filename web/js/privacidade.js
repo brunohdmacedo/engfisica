@@ -13,6 +13,15 @@ function boot() {
     physicsBg?.setTheme(next);
   });
 
+  const menuBtn = document.getElementById("standalone-menu-btn");
+  const navEl = document.getElementById("standalone-nav");
+  if (menuBtn && navEl) {
+    menuBtn.addEventListener("click", () => {
+      const open = navEl.classList.toggle("is-open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
   const ano = document.getElementById("priv-ano");
   if (ano) ano.textContent = String(new Date().getFullYear());
 }

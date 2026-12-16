@@ -228,6 +228,8 @@ export function renderAppFooterHtml(latestVersion = "v1.5") {
         <button type="button" class="app-footer-btn" id="app-footer-author">👤 Sobre o autor</button>
         <button type="button" class="app-footer-btn" id="app-footer-credits">🏆 Créditos</button>
         <button type="button" class="app-footer-btn" id="app-footer-install">💻 Win · Mac · Linux</button>
+        <a class="app-footer-btn" href="./privacidade.html">🔒 Privacidade</a>
+        <a class="app-footer-btn" href="./termos.html">📜 Termos</a>
       </div>
     </footer>
   `;

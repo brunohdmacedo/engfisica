@@ -398,6 +398,7 @@ function openAboutModal(initialTab = "author") {
 
 function openPhotoLightbox(photo) {
   if (!photo) return;
+  const isLogo = Boolean(photo.isLogo) || /-logo\./i.test(photo.src || "");
   modalBackdrop.classList.remove("hidden");
   modalEl.classList.remove("hidden");
   modalEl.classList.add("app-modal-wide");
@@ -410,7 +411,7 @@ function openPhotoLightbox(photo) {
       <button type="button" class="btn btn-icon" id="lightbox-close" aria-label="Fechar">✕</button>
     </div>
     <div style="text-align:center;">
-      <img src="${escAttr(photo.src)}" alt="${escAttr(photo.caption || "")}" style="max-width:100%;max-height:70vh;border-radius:12px;border:1px solid var(--border);" />
+      <img class="${isLogo ? "photo-is-logo" : ""}" src="${escAttr(photo.src)}" alt="${escAttr(photo.caption || "")}" style="max-width:100%;max-height:70vh;border-radius:12px;border:1px solid var(--border);" />
     </div>
   `;
   modalEl.querySelector("#lightbox-close").onclick = () => {
@@ -466,12 +467,12 @@ function render() {
     closeDrawer();
 
     if (store.route === "mapa" || store.route === "dados" || store.route === "mundo") {
-      const latestVersion = store.changelog?.entries?.[0]?.version || "v1.8";
+      const latestVersion = store.changelog?.entries?.[0]?.version || "v1.9";
       appEl.innerHTML = `
         <div class="public-explorer-shell">
           <header class="novidades-topbar">
             <div class="novidades-topbar-inner" style="max-width:1420px;">
-              <div class="brand-box" style="padding:0;">
+              <a href="./" class="brand-box" id="pub-brand-home" style="padding:0;text-decoration:none;color:inherit;">
                 <div class="brand-logo">
                   <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                     <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#38bdf8" stroke-width="4" transform="rotate(30 32 32)"/>
@@ -483,13 +484,17 @@ function render() {
                   <div class="brand-title">EngFísica Brasil</div>
                   <div class="brand-sub">Exploração Pública</div>
                 </div>
-              </div>
-              <nav class="novidades-nav">
+              </a>
+              <button type="button" class="btn btn-sm mobile-menu-toggle" id="pub-menu-btn" aria-expanded="false" aria-controls="pub-site-nav" aria-label="Abrir menu de navegação">☰ Menu</button>
+              <nav class="novidades-nav" id="pub-site-nav" aria-label="Navegação pública">
+                <button type="button" class="btn btn-sm" id="pub-back-auth">🏠 Início / Login</button>
                 <button type="button" class="btn btn-sm ${store.route === "mapa" ? "btn-primary" : ""}" id="pub-nav-mapa">🗺️ Brasil</button>
                 <button type="button" class="btn btn-sm ${store.route === "mundo" ? "btn-primary" : ""}" id="pub-nav-mundo">🌍 Mundo</button>
                 <button type="button" class="btn btn-sm ${store.route === "dados" ? "btn-primary" : ""}" id="pub-nav-dados">📈 Dados &amp; Censo</button>
+                <a href="./novidades.html" class="btn btn-sm">📋 Datalog</a>
+                <a href="./privacidade.html" class="btn btn-sm">🔒 Privacidade</a>
+                <a href="./termos.html" class="btn btn-sm">📜 Termos</a>
                 <button type="button" class="btn btn-sm" id="pub-theme-btn">🌓 Tema</button>
-                <button type="button" class="btn btn-sm" id="pub-back-auth">🔐 Entrar / Login</button>
               </nav>
             </div>
           </header>
@@ -497,6 +502,20 @@ function render() {
           ${renderAppFooterHtml(latestVersion)}
         </div>
       `;
+      const pubMenuBtn = appEl.querySelector("#pub-menu-btn");
+      const pubSiteNav = appEl.querySelector("#pub-site-nav");
+      if (pubMenuBtn && pubSiteNav) {
+        pubMenuBtn.addEventListener("click", () => {
+          const open = pubSiteNav.classList.toggle("is-open");
+          pubMenuBtn.setAttribute("aria-expanded", String(open));
+        });
+      }
+      appEl.querySelector("#pub-brand-home")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        store.route = "dashboard";
+        window.location.hash = "";
+        render();
+      });
       appEl.querySelector("#pub-nav-mapa").addEventListener("click", () => navigate("mapa"));
       appEl.querySelector("#pub-nav-mundo").addEventListener("click", () => navigate("mundo"));
       appEl.querySelector("#pub-nav-dados").addEventListener("click", () => navigate("dados"));
@@ -573,6 +592,12 @@ function render() {
         render();
       },
     });
+    const rawHash = (window.location.hash || "").replace(/^#/, "");
+    if (["plataformas", "novidades", "autor"].includes(rawHash)) {
+      requestAnimationFrame(() => {
+        document.getElementById(rawHash)?.scrollIntoView({ behavior: "smooth" });
+      });
+    }
     return;
   }
 
@@ -600,12 +625,11 @@ function render() {
   const mobileBottomNavItems = [
     ["dashboard", "📊", "Painel"],
     ["grade", "📚", "Grade"],
-    ["mapa", "🗺️", "Mapa"],
-    ["dados", "📈", "Dados"],
-    ["pomodoro", "⏱️", "Pomodoro"],
+    ["mapa", "🗺️", "Brasil"],
+    ["mundo", "🌍", "Mundo"],
   ];
 
-  const latestVersion = store.changelog?.entries?.[0]?.version || "v1.7";
+  const latestVersion = store.changelog?.entries?.[0]?.version || "v1.9";
 
   const avatarHtml = store.user.avatar_url
     ? `<img class="avatar-img" src="${escAttr(store.user.avatar_url)}" alt="${escAttr(store.user.name)}" />`
@@ -656,7 +680,14 @@ function render() {
           <button class="btn btn-sm" id="sidebar-theme-btn" style="flex:1;">🌓 Tema</button>
           <button class="btn btn-sm" id="sidebar-bg-btn" style="flex:1;" title="Alternar fundo dinâmico de Engenharia Física">⚛️ ${esc(getBgModeLabel())}</button>
         </div>
-        <button class="btn btn-sm" id="sidebar-about-btn" style="width:100%;">📋 Créditos, Datalog & Autor</button>
+        <button class="btn btn-sm" id="sidebar-about-btn" style="width:100%;">📋 Créditos, Datalog &amp; Autor</button>
+        <div class="sidebar-quick-links">
+          <a href="./novidades.html">Datalog</a>
+          <span>·</span>
+          <a href="./privacidade.html">Privacidade</a>
+          <span>·</span>
+          <a href="./termos.html">Termos</a>
+        </div>
         <div class="user-mini-card">
           ${avatarHtml}
           <div style="min-width:0;flex:1;">
@@ -668,18 +699,56 @@ function render() {
       </div>
     </aside>
 
+    <!-- Mobile / Tablet Full Navigation Drawer -->
+    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop hidden" aria-hidden="true"></div>
+    <aside id="mobile-nav-drawer" class="mobile-nav-drawer hidden" role="dialog" aria-modal="true" aria-label="Menu completo de navegação">
+      <div class="mobile-nav-head">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span class="univ-dot" style="background:${ctx.university.accentColor}"></span>
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:0.95rem;">EngFísica Brasil</div>
+            <div class="small muted">${esc(ctx.university.acronym)} · ${ctx.metrics.pct}% concluído</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-icon" id="mobile-nav-close" aria-label="Fechar menu">✕</button>
+      </div>
+      <nav class="mobile-nav-list" aria-label="Todas as páginas do aplicativo">
+        ${navItems
+          .map(
+            ([key, icon, label]) => `
+          <button type="button" class="nav-btn ${store.route === key ? "active" : ""}" data-mobile-nav="${key}">
+            <span class="nav-icon">${icon}</span>
+            <span>${label}</span>
+          </button>
+        `
+          )
+          .join("")}
+      </nav>
+      <div class="mobile-nav-section-title">Páginas, Sistema &amp; Legal</div>
+      <div class="mobile-nav-extra">
+        <a href="./novidades.html" class="btn btn-sm">📋 Datalog / Novidades</a>
+        <a href="./privacidade.html" class="btn btn-sm">🔒 Privacidade</a>
+        <a href="./termos.html" class="btn btn-sm">📜 Termos de Serviço</a>
+        <button type="button" class="btn btn-sm" id="mobile-drawer-install">📲 Instalar Offline</button>
+        <button type="button" class="btn btn-sm" id="mobile-drawer-about">👤 Autor &amp; Créditos</button>
+        <button type="button" class="btn btn-sm" id="mobile-theme-btn">🌓 Alternar Tema</button>
+        <button type="button" class="btn btn-sm" id="mobile-bg-btn">⚛️ Fundo: ${esc(getBgModeLabel())}</button>
+        <button type="button" class="btn btn-sm btn-danger" id="mobile-drawer-logout">⎋ Sair da Conta</button>
+      </div>
+    </aside>
+
     <div class="main-area">
       <header class="mobile-topbar">
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <button type="button" class="btn btn-sm" id="mobile-topbar-menu-btn" aria-label="Abrir menu completo">☰</button>
           <span class="univ-dot" style="background:${ctx.university.accentColor}"></span>
-          <strong>EngFísica · ${esc(ctx.university.acronym)}</strong>
+          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">EngFísica · ${esc(ctx.university.acronym)}</strong>
         </div>
         <div style="display:flex;gap:5px;align-items:center;">
           <span class="badge badge-completed">${ctx.metrics.pct}%</span>
-          <button class="btn btn-sm" data-nav="mundo" title="Engenharia Física no Mundo">🌍</button>
-          <button class="btn btn-sm" data-nav="diagrama" title="Diagrama">🕸️</button>
-          <button class="btn btn-sm" data-nav="horarios" title="Horários">🗓️</button>
-          <button class="btn btn-sm" data-nav="perfil" title="Perfil">⚙️</button>
+          <button type="button" class="btn btn-sm" data-nav="dados" title="Dados &amp; Censo">📈</button>
+          <button type="button" class="btn btn-sm" data-nav="pomodoro" title="Pomodoro">⏱️</button>
+          <button type="button" class="btn btn-sm" data-nav="perfil" title="Perfil">⚙️</button>
         </div>
       </header>
 
@@ -698,9 +767,47 @@ function render() {
         `
           )
           .join("")}
+        <button type="button" class="bottom-nav-btn" id="mobile-bottom-menu-btn" aria-label="Abrir menu completo">
+          <span style="font-size:1.1rem;">☰</span>
+          <span>Menu</span>
+        </button>
       </nav>
     </div>
   `;
+
+  const mobileDrawer = appEl.querySelector("#mobile-nav-drawer");
+  const mobileBackdrop = appEl.querySelector("#mobile-nav-backdrop");
+  const openMobileDrawer = () => {
+    mobileDrawer?.classList.remove("hidden");
+    mobileBackdrop?.classList.remove("hidden");
+  };
+  const closeMobileDrawer = () => {
+    mobileDrawer?.classList.add("hidden");
+    mobileBackdrop?.classList.add("hidden");
+  };
+
+  appEl.querySelector("#mobile-topbar-menu-btn")?.addEventListener("click", openMobileDrawer);
+  appEl.querySelector("#mobile-bottom-menu-btn")?.addEventListener("click", openMobileDrawer);
+  appEl.querySelector("#mobile-nav-close")?.addEventListener("click", closeMobileDrawer);
+  mobileBackdrop?.addEventListener("click", closeMobileDrawer);
+  appEl.querySelectorAll("[data-mobile-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeMobileDrawer();
+      navigate(btn.dataset.mobileNav);
+    });
+  });
+  appEl.querySelector("#mobile-drawer-install")?.addEventListener("click", () => {
+    closeMobileDrawer();
+    handleInstallPwa();
+  });
+  appEl.querySelector("#mobile-drawer-about")?.addEventListener("click", () => {
+    closeMobileDrawer();
+    openAboutModal("author");
+  });
+  appEl.querySelector("#mobile-drawer-logout")?.addEventListener("click", () => {
+    closeMobileDrawer();
+    handleLogout();
+  });
 
   appEl.querySelectorAll("[data-nav]").forEach((btn) => {
     btn.addEventListener("click", () => navigate(btn.dataset.nav));

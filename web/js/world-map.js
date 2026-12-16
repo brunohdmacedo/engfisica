@@ -48,13 +48,23 @@ export function renderWorldMapView(container, ctx) {
 
   const continents = ["all", "América do Sul", "América do Norte", "Europa", "Ásia", "Oceania", "África"];
   const continentFilter = ui.worldContinentFilter || "all";
-  const filteredUnis =
+  const matchFilter = ui.worldMatchFilter || "all";
+  let filteredUnis =
     continentFilter === "all" ? allUnis : allUnis.filter((u) => u.continent === continentFilter);
+  if (matchFilter !== "all") {
+    filteredUnis = filteredUnis.filter((u) => u.matchType === matchFilter);
+  }
 
   if (!ui.worldSelectedId || !allUnis.some((u) => u.id === ui.worldSelectedId)) {
     ui.worldSelectedId = "ist-lisboa";
   }
   const selected = allUnis.find((u) => u.id === ui.worldSelectedId) || allUnis[0];
+  const selPhotos = Array.isArray(selected.photos) && selected.photos.length
+    ? selected.photos
+    : [{ src: selected.image, caption: selected.name, credit: "EngFísica Brasil" }];
+  const activePhotoIdx = Math.min(Number(ui.worldPhotoIdx || 0), Math.max(0, selPhotos.length - 1));
+  const activePhoto = selPhotos[activePhotoIdx];
+  const isExact = selected.matchType === "exact";
   const activeCountryISOs = new Set(allUnis.map((u) => u.iso));
   const proj = worldMap.projection;
 
@@ -91,8 +101,11 @@ export function renderWorldMapView(container, ctx) {
           )
           .join("")}
       </div>
-      <div style="margin-left:auto;min-width:250px;">
-        <select id="world-quick-select" class="select" aria-label="Ir direto para uma universidade no mundo">
+      <div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <button type="button" class="chip ${matchFilter === "all" ? "active" : ""}" data-world-match="all">Todos tipos</button>
+        <button type="button" class="chip ${matchFilter === "exact" ? "active" : ""}" data-world-match="exact">✅ Nome Exato</button>
+        <button type="button" class="chip ${matchFilter === "equivalent" ? "active" : ""}" data-world-match="equivalent">⚖️ Equivalentes</button>
+        <select id="world-quick-select" class="select" style="min-width:230px;width:auto;" aria-label="Ir direto para uma universidade no mundo">
           ${allUnis
             .map(
               (u) =>
@@ -181,35 +194,70 @@ export function renderWorldMapView(container, ctx) {
       <!-- Right: Selected Global University Card -->
       <aside class="card map-detail-card">
         <div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="badge badge-in_progress" style="border-color:${selected.accentColor};color:${selected.accentColor};">${selected.flag} ${esc(selected.acronym)}</span>
-            <span class="small muted">${esc(selected.city)}, ${esc(selected.country)} · ${esc(selected.continent)}</span>
+            <span class="badge ${isExact ? "badge-completed" : "badge-available"}">
+              ${isExact ? "✅ Engenharia Física (Nome Oficial)" : "⚖️ Curso Equivalente"}
+            </span>
           </div>
+          <div class="small muted" style="margin-top:4px;">${esc(selected.city)}, ${esc(selected.country)} · ${esc(selected.continent)}</div>
           <h2 style="margin:6px 0 3px;font-size:1.15rem;line-height:1.25;">${esc(selected.name)}</h2>
           <div class="small" style="color:var(--primary);font-weight:600;">${esc(selected.degreeName)}</div>
         </div>
 
         <div class="campus-gallery">
           <button type="button" class="campus-main-btn" id="world-open-lightbox" title="Clique para ampliar">
-            <img class="campus-main-img" src="${escAttr(selected.image)}" alt="${escAttr(selected.name)} — ${escAttr(selected.city)}" />
+            <img class="campus-main-img ${activePhoto.isLogo || /-logo\./i.test(activePhoto.src || "") ? "photo-is-logo" : ""}" src="${escAttr(activePhoto.src)}" alt="${escAttr(activePhoto.caption)}" />
             <span class="campus-zoom-hint">🔍 Ampliar</span>
           </button>
+          <div class="small muted" style="margin-top:5px;">
+            <strong>${esc(activePhoto.caption)}</strong> · <span>${esc(activePhoto.credit)}</span>
+          </div>
+          ${
+            selPhotos.length > 1
+              ? `<div class="campus-thumbs">
+                  ${selPhotos
+                    .map(
+                      (ph, idx) => `
+                    <button type="button" class="campus-thumb-btn ${idx === activePhotoIdx ? "active" : ""}" data-world-photo="${idx}" title="${escAttr(ph.caption)}">
+                      <img class="${ph.isLogo || /-logo\./i.test(ph.src || "") ? "photo-is-logo" : ""}" src="${escAttr(ph.src)}" alt="${escAttr(ph.caption)}" />
+                    </button>
+                  `
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+        </div>
+
+        <div class="map-admission-box" style="margin-bottom:10px;border-left:3px solid ${isExact ? "var(--completed)" : "var(--available)"};">
+          <strong style="font-size:0.86rem;">${isExact ? "✅ Nomenclatura Oficial Verificada" : "⚖️ Por que equivale a Engenharia Física?"}</strong>
+          <p class="small muted" style="margin:5px 0 0;">${esc(selected.equivalenceNote || "")}</p>
         </div>
 
         <div class="map-mini-kpis">
           <div class="map-mini-kpi">
             <span class="small muted">Duração</span>
-            <strong style="font-size:0.9rem;">${esc(selected.duration)}</strong>
+            <strong style="font-size:0.86rem;">${esc(selected.duration)}</strong>
           </div>
           <div class="map-mini-kpi">
             <span class="small muted">Idioma(s)</span>
-            <strong style="font-size:0.86rem;">${esc(selected.languages)}</strong>
+            <strong style="font-size:0.82rem;">${esc(selected.languages)}</strong>
           </div>
           <div class="map-mini-kpi">
             <span class="small muted">Custo / Bolsas</span>
-            <strong style="font-size:0.8rem;color:var(--completed);">${esc(selected.tuitionNote)}</strong>
+            <strong style="font-size:0.78rem;color:var(--completed);">${esc(selected.tuitionNote)}</strong>
           </div>
         </div>
+
+        ${
+          selected.courseDetails
+            ? `<div style="margin:10px 0;">
+                <div class="small muted" style="margin-bottom:4px;font-weight:600;">📚 Detalhes do curso e estrutura:</div>
+                <p class="small muted" style="margin:0;">${esc(selected.courseDetails)}</p>
+              </div>`
+            : ""
+        }
 
         <div style="margin:10px 0;">
           <div class="small muted" style="margin-bottom:6px;font-weight:600;">🔬 Áreas de destaque:</div>
@@ -226,11 +274,18 @@ export function renderWorldMapView(container, ctx) {
         </div>
 
         <div class="map-admission-box">
-          <strong style="font-size:0.9rem;">✈️ Ingresso &amp; Mobilidade Internacional</strong>
-          <p class="small muted" style="margin:6px 0 12px;">${esc(selected.admissionSummary)}</p>
+          <strong style="font-size:0.9rem;">✈️ Como Ingressar &amp; Mobilidade Internacional</strong>
+          <p class="small muted" style="margin:6px 0 8px;">${esc(selected.admissionSummary)}</p>
+          ${
+            (selected.admissionSteps || []).length
+              ? `<ol class="small muted" style="margin:0 0 12px;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+                  ${selected.admissionSteps.map((st) => `<li>${esc(st)}</li>`).join("")}
+                </ol>`
+              : ""
+          }
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <a class="btn btn-primary btn-sm" href="${escAttr(selected.courseUrl)}" target="_blank" rel="noopener">🔗 Página do Curso ↗</a>
-            <a class="btn btn-sm" href="${escAttr(selected.admissionUrl)}" target="_blank" rel="noopener">✈️ Como Ingressar ↗</a>
+            <a class="btn btn-sm" href="${escAttr(selected.admissionUrl)}" target="_blank" rel="noopener">✈️ Portal de Ingresso ↗</a>
           </div>
           ${
             selected.id === "brasil-rede"
@@ -393,6 +448,7 @@ export function renderWorldMapView(container, ctx) {
     if (!target) return;
     ui.worldPrevTransform = { ...ui.worldTransform };
     ui.worldSelectedId = target.id;
+    ui.worldPhotoIdx = 0;
     const pos = projectPoint(proj, target.lon, target.lat);
     ui.worldTransform = {
       scale: 3.6,
@@ -452,19 +508,34 @@ export function renderWorldMapView(container, ctx) {
         const inRegion = allUnis.filter((u) => u.continent === nextContinent);
         if (inRegion.length && !inRegion.some((u) => u.id === ui.worldSelectedId)) {
           ui.worldSelectedId = inRegion[0].id;
+          ui.worldPhotoIdx = 0;
         }
       }
       rerender();
     });
   });
 
+  container.querySelectorAll("[data-world-match]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ui.worldMatchFilter = btn.dataset.worldMatch;
+      rerender();
+    });
+  });
+
+  container.querySelectorAll("[data-world-photo]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ui.worldPhotoIdx = Number(btn.dataset.worldPhoto) || 0;
+      rerender();
+    });
+  });
+
   container.querySelector("#world-open-lightbox")?.addEventListener("click", () => {
-    if (onOpenPhotoLightbox) {
+    if (onOpenPhotoLightbox && activePhoto) {
       onOpenPhotoLightbox({
-        src: selected.image,
+        src: activePhoto.src,
         university: `${selected.flag} ${selected.name}`,
-        caption: `${selected.city}, ${selected.country} — ${selected.degreeName}`,
-        credit: "EngFísica Brasil (SVG offline)",
+        caption: activePhoto.caption,
+        credit: activePhoto.credit,
       });
     }
   });

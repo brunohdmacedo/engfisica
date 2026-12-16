@@ -2854,6 +2854,153 @@ html[data-bg="off"] .brand-logo svg circle {
   }
 }
 
+/* Official Logo Framing (Campus / University Fallback) */
+.photo-is-logo {
+  object-fit: contain !important;
+  padding: 18px;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
+}
+
+.campus-thumb-btn img.photo-is-logo {
+  padding: 4px;
+}
+
+/* Unified Site Topbar, Standalone Footer & Mobile Navigation Drawer */
+.site-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.mobile-menu-toggle {
+  display: none;
+}
+
+.sidebar-quick-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.sidebar-quick-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.sidebar-quick-links a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.standalone-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+}
+
+.standalone-footer-links a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.standalone-footer-links a:hover {
+  text-decoration: underline;
+}
+
+.mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 95;
+}
+
+.mobile-nav-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(310px, 86vw);
+  background: var(--bg-elevated, #0f172a);
+  border-right: 1px solid var(--border);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
+}
+
+.mobile-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.mobile-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-nav-section-title {
+  margin: 14px 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.mobile-nav-extra {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mobile-nav-extra .btn {
+  justify-content: center;
+  text-align: center;
+  min-height: 36px;
+}
+
+@media (max-width: 960px) {
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+  .novidades-topbar-inner {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .novidades-nav {
+    display: none;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .novidades-nav.is-open {
+    display: flex;
+  }
+  .novidades-nav .btn {
+    flex: 1 1 auto;
+    min-height: 38px;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-logo svg ellipse,
   .brand-logo svg circle,

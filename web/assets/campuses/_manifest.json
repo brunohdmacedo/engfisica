@@ -1,0 +1,175 @@
+{
+  "ufscar": [
+    {
+      "src": "./assets/campuses/ufscar-1.jpg",
+      "caption": "Foto do campus — Universidade Federal de São Carlos",
+      "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/ufscar-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UFSCar (São Carlos/SP)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    },
+    {
+      "src": "./assets/campuses/ufscar-lab.svg",
+      "caption": "Infraestrutura de laboratórios e ênfases — UFSCar (São Carlos/SP)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "usp-eel": [
+    {
+      "src": "./assets/campuses/usp-eel-1.jpg",
+      "caption": "Foto do campus — USP — Escola de Engenharia de Lorena",
+      "credit": "Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/usp-eel-campus.svg",
+      "caption": "Cartão ilustrativo do campus — USP · EEL (Lorena/SP)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    },
+    {
+      "src": "./assets/campuses/usp-eel-lab.svg",
+      "caption": "Infraestrutura de laboratórios e ênfases — USP · EEL (Lorena/SP)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "unicamp": [
+    {
+      "src": "./assets/campuses/unicamp-1.jpg",
+      "caption": "Foto do campus — Universidade Estadual de Campinas",
+      "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/unicamp-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UNICAMP (Campinas/SP)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    },
+    {
+      "src": "./assets/campuses/unicamp-lab.svg",
+      "caption": "Infraestrutura de laboratórios e ênfases — UNICAMP (Campinas/SP)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "ufrgs": [
+    {
+      "src": "./assets/campuses/ufrgs-1.jpg",
+      "caption": "Foto do campus — Universidade Federal do Rio Grande do Sul",
+      "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/ufrgs-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UFRGS (Porto Alegre/RS)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    },
+    {
+      "src": "./assets/campuses/ufrgs-lab.svg",
+      "caption": "Infraestrutura de laboratórios e ênfases — UFRGS (Porto Alegre/RS)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "unila": [
+    {
+      "src": "./assets/campuses/unila-1.jpg",
+      "caption": "Foto do campus — Univ. Fed. da Integração Latino-Americana",
+      "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/unila-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UNILA (Foz do Iguaçu/PR)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "ufla": [
+    {
+      "src": "./assets/campuses/ufla-1.jpg",
+      "caption": "Foto do campus — Universidade Federal de Lavras",
+      "credit": "Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/ufla-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UFLA (Lavras/MG)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    },
+    {
+      "src": "./assets/campuses/ufla-lab.svg",
+      "caption": "Infraestrutura de laboratórios e ênfases — UFLA (Lavras/MG)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "ufvjm": [
+    {
+      "src": "./assets/campuses/ufvjm-logo.png",
+      "caption": "Logo oficial — UFVJM (UFVJM — Campus Janaúba)",
+      "credit": "Wikipédia / Wikimedia Commons (logo offline)",
+      "isLogo": true
+    },
+    {
+      "src": "./assets/campuses/ufvjm-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UFVJM (Janaúba/MG)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    },
+    {
+      "src": "./assets/campuses/ufvjm-lab.svg",
+      "caption": "Infraestrutura de laboratórios e ênfases — UFVJM (Janaúba/MG)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "ufg": [
+    {
+      "src": "./assets/campuses/ufg-1.jpg",
+      "caption": "Foto do campus — Universidade Federal de Goiás",
+      "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/ufg-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UFG (Goiânia/GO)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    },
+    {
+      "src": "./assets/campuses/ufg-lab.svg",
+      "caption": "Infraestrutura de laboratórios e ênfases — UFG (Goiânia/GO)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "ufms": [
+    {
+      "src": "./assets/campuses/ufms-1.jpg",
+      "caption": "Foto do campus — Universidade Federal de Mato Grosso do Sul",
+      "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/ufms-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UFMS (Campo Grande/MS)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "uems": [
+    {
+      "src": "./assets/campuses/uems-1.jpg",
+      "caption": "Foto do campus — Universidade Estadual de Mato Grosso do Sul",
+      "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/uems-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UEMS (Dourados/MS)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ],
+  "ufopa": [
+    {
+      "src": "./assets/campuses/ufopa-1.jpg",
+      "caption": "Foto do campus — Universidade Federal do Oeste do Pará",
+      "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+    },
+    {
+      "src": "./assets/campuses/ufopa-campus.svg",
+      "caption": "Cartão ilustrativo do campus — UFOPA (Santarém/PA)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    },
+    {
+      "src": "./assets/campuses/ufopa-lab.svg",
+      "caption": "Infraestrutura de laboratórios e ênfases — UFOPA (Santarém/PA)",
+      "credit": "EngFísica Brasil (SVG offline)"
+    }
+  ]
+}

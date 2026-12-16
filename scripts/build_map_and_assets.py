@@ -11,11 +11,13 @@ Pure Python stdlib, zero external dependencies.
 import json
 import math
 import subprocess
+import time
 import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP_OUT = ROOT / "web" / "data" / "brazil-map.json"
+STATS_OUT = ROOT / "web" / "data" / "courses-stats.json"
 CAMPUS_DIR = ROOT / "web" / "assets" / "campuses"
 CAMPUS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -83,7 +85,7 @@ UNIVERSITIES_META = [
     ("unicamp", "UNICAMP", "Universidade Estadual de Campinas", "Campinas", "SP", 2010, "#818cf8", "Instituto de Fisica Gleb Wataghin Unicamp"),
     ("ufrgs", "UFRGS", "Universidade Federal do Rio Grande do Sul", "Porto Alegre", "RS", 2009, "#10b981", "UFRGS Campus do Vale Porto Alegre"),
     ("unila", "UNILA", "Univ. Fed. da Integração Latino-Americana", "Foz do Iguaçu", "PR", 2015, "#14b8a6", "UNILA Foz do Iguacu Parque Tecnologico Itaipu"),
-    ("ufla", "UFLA", "Universidade Federal de Lavras", "Lavras", "MG", 2018, "#22c55e", "Universidade Federal de Lavras campus"),
+    ("ufla", "UFLA", "Universidade Federal de Lavras", "Lavras", "MG", 2018, "#22c55e", "UFLA Lavras"),
     ("ufvjm", "UFVJM", "UFVJM — Campus Janaúba", "Janaúba", "MG", 2014, "#f59e0b", "UFVJM Campus Janauba"),
     ("ufg", "UFG", "Universidade Federal de Goiás", "Goiânia", "GO", 2010, "#a855f7", "Universidade Federal de Goias Campus Samambaia"),
     ("ufms", "UFMS", "Universidade Federal de Mato Grosso do Sul", "Campo Grande", "MS", 2016, "#06b6d4", "Universidade Federal de Mato Grosso do Sul Campo Grande"),
@@ -165,7 +167,27 @@ def polygon_area_and_centroid(ring_xy):
     return abs(area), round(cx / (6.0 * area), 1), round(cy / (6.0 * area), 1)
 
 
+UNIVERSITIES_WIKI = {
+    "ufscar": ("pt", "Universidade_Federal_de_São_Carlos"),
+    "usp-eel": ("pt", "Escola_de_Engenharia_de_Lorena_da_Universidade_de_São_Paulo"),
+    "unicamp": ("pt", "Universidade_Estadual_de_Campinas"),
+    "ufrgs": ("pt", "Universidade_Federal_do_Rio_Grande_do_Sul"),
+    "unila": ("pt", "Universidade_Federal_da_Integração_Latino-Americana"),
+    "ufla": ("pt", "Universidade_Federal_de_Lavras"),
+    "ufvjm": ("pt", "Universidade_Federal_dos_Vales_do_Jequitinhonha_e_Mucuri"),
+    "ufg": ("pt", "Universidade_Federal_de_Goiás"),
+    "ufms": ("pt", "Universidade_Federal_de_Mato_Grosso_do_Sul"),
+    "uems": ("pt", "Universidade_Estadual_de_Mato_Grosso_do_Sul"),
+    "ufopa": ("pt", "Universidade_Federal_do_Oeste_do_Pará"),
+}
+
+
 def build_brazil_map():
+    if MAP_OUT.exists():
+        existing = json.loads(MAP_OUT.read_text(encoding="utf-8"))
+        if len(existing.get("states", [])) == 27:
+            print(f"Reusing existing {MAP_OUT} (27 states)")
+            return 27
     raw_geo = None
     for url in GEOJSON_URLS:
         try:
@@ -231,49 +253,181 @@ def build_brazil_map():
     return len(states_out)
 
 
-def fetch_wikimedia_campus_photo(univ_id: str, query: str) -> dict | None:
-    params = urllib.parse.urlencode(
-        {
-            "action": "query",
-            "generator": "search",
-            "gsrsearch": query,
-            "gsrnamespace": "6",
-            "gsrlimit": "6",
-            "prop": "imageinfo",
-            "iiprop": "url|mime|extmetadata",
-            "iiurlwidth": "600",
-            "format": "json",
-        }
-    )
-    url = f"https://commons.wikimedia.org/w/api.php?{params}"
-    try:
-        data = json.loads(http_get(url, timeout=14).decode("utf-8"))
-        pages = list((data.get("query") or {}).get("pages", {}).values())
-        for page in pages:
-            title = (page.get("title") or "").lower()
-            if any(bad in title for bad in ("logo", "brasao", "brasão", "mapa", "flag", "bandeira", "escudo", ".svg", ".pdf", "diagrama")):
-                continue
-            ii = (page.get("imageinfo") or [{}])[0]
-            mime = ii.get("mime", "")
-            thumb = ii.get("thumburl") or ii.get("url")
-            if not thumb or mime not in ("image/jpeg", "image/png"):
-                continue
-            img_bytes = http_get(thumb, timeout=14)
-            is_jpg = img_bytes.startswith(b"\xff\xd8\xff")
-            is_png = img_bytes.startswith(b"\x89PNG\r\n\x1a\n")
-            if not (is_jpg or is_png) or len(img_bytes) > 220_000 or len(img_bytes) < 5_000:
-                continue
-            ext = "jpg" if is_jpg else "png"
-            out_file = CAMPUS_DIR / f"{univ_id}-1.{ext}"
-            out_file.write_bytes(img_bytes)
-            print(f"  Saved Wikimedia photo: {out_file.name} ({len(img_bytes) // 1024} KB)")
+def fetch_wikimedia_campus_photo(univ_id: str, query: str, name: str = "") -> dict | None:
+    for ext in ("jpg", "png"):
+        existing = CAMPUS_DIR / f"{univ_id}-1.{ext}"
+        if existing.exists() and existing.stat().st_size > 4000:
             return {
-                "src": f"./assets/campuses/{out_file.name}",
-                "caption": f"Vista fotográfica — {page.get('title', '').replace('File:', '').rsplit('.', 1)[0]}",
-                "credit": "Wikimedia Commons (uso offline local)",
+                "src": f"./assets/campuses/{existing.name}",
+                "caption": f"Foto do campus — {name or univ_id.upper()}",
+                "credit": "Wikipédia / Wikimedia Commons (cópia offline)",
             }
-    except Exception as err:
-        print(f"  Wikimedia lookup skipped for {univ_id}: {err}")
+
+    # 1) Try Portuguese Wikipedia REST summary photo (skip logos/brasões)
+    if univ_id in UNIVERSITIES_WIKI:
+        lang, article = UNIVERSITIES_WIKI[univ_id]
+        api_url = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(article)}"
+        try:
+            summary = json.loads(http_get(api_url, timeout=14).decode("utf-8"))
+            thumb = (summary.get("thumbnail") or {}).get("source")
+            low = (thumb or "").lower()
+            if thumb and not any(bad in low for bad in ("logo", "brasao", "brasão", "marca", "flag", "bandeira", "escudo", ".svg", "coat_of_arms", "seal")):
+                img_bytes = http_get(thumb, timeout=14)
+                is_jpg = img_bytes.startswith(b"\xff\xd8\xff")
+                is_png = img_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+                if (is_jpg or is_png) and 4000 < len(img_bytes) < 450_000:
+                    ext = "jpg" if is_jpg else "png"
+                    out_file = CAMPUS_DIR / f"{univ_id}-1.{ext}"
+                    out_file.write_bytes(img_bytes)
+                    print(f"  [WIKI] Saved Brazil photo: {out_file.name} ({len(img_bytes) // 1024} KB)")
+                    return {
+                        "src": f"./assets/campuses/{out_file.name}",
+                        "caption": f"Foto do campus — {name or univ_id.upper()}",
+                        "credit": "Wikipédia / Wikimedia Commons (cópia offline)",
+                    }
+        except Exception:
+            pass
+
+    # 2) Wikimedia Commons search with polite pacing
+    for q in (query, name):
+        if not q:
+            continue
+        time.sleep(0.35)
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": q,
+                "gsrnamespace": "6",
+                "gsrlimit": "8",
+                "prop": "imageinfo",
+                "iiprop": "url|mime|extmetadata",
+                "iiurlwidth": "520",
+                "format": "json",
+            }
+        )
+        url = f"https://commons.wikimedia.org/w/api.php?{params}"
+        try:
+            data = json.loads(http_get(url, timeout=14).decode("utf-8"))
+            pages = list((data.get("query") or {}).get("pages", {}).values())
+            for page in pages:
+                title = (page.get("title") or "").lower()
+                if any(bad in title for bad in ("logo", "brasao", "brasão", "marca", "mapa", "flag", "bandeira", "escudo", ".svg", ".pdf", "diagrama")):
+                    continue
+                ii = (page.get("imageinfo") or [{}])[0]
+                mime = ii.get("mime", "")
+                thumb = ii.get("thumburl") or ii.get("url")
+                if not thumb or mime not in ("image/jpeg", "image/png"):
+                    continue
+                time.sleep(0.25)
+                try:
+                    img_bytes = http_get(thumb, timeout=14)
+                except Exception:
+                    continue
+                is_jpg = img_bytes.startswith(b"\xff\xd8\xff")
+                is_png = img_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+                if not (is_jpg or is_png) or len(img_bytes) > 450_000 or len(img_bytes) < 4_000:
+                    continue
+                ext = "jpg" if is_jpg else "png"
+                out_file = CAMPUS_DIR / f"{univ_id}-1.{ext}"
+                out_file.write_bytes(img_bytes)
+                print(f"  [COMMONS] Saved Brazil photo: {out_file.name} ({len(img_bytes) // 1024} KB)")
+                return {
+                    "src": f"./assets/campuses/{out_file.name}",
+                    "caption": f"Foto do campus — {name or univ_id.upper()}",
+                    "credit": "Wikimedia Commons (cópia offline)",
+                }
+        except Exception as err:
+            print(f"  Wikimedia lookup skipped for {univ_id}: {err}")
+    return None
+
+
+def fetch_brazil_logo(univ_id: str, acronym: str, name: str) -> dict | None:
+    for ext in ("png", "jpg", "svg"):
+        existing = CAMPUS_DIR / f"{univ_id}-logo.{ext}"
+        if existing.exists() and existing.stat().st_size > 400:
+            return {
+                "src": f"./assets/campuses/{existing.name}",
+                "caption": f"Logo oficial — {acronym} ({name})",
+                "credit": "Wikipédia / Wikimedia Commons (logo offline)",
+                "isLogo": True,
+            }
+
+    # 1) Try Wikipedia REST lead image (often official logo/brasão)
+    if univ_id in UNIVERSITIES_WIKI:
+        lang, article = UNIVERSITIES_WIKI[univ_id]
+        api_url = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(article)}"
+        try:
+            summary = json.loads(http_get(api_url, timeout=14).decode("utf-8"))
+            for key in ("thumbnail", "originalimage"):
+                src = (summary.get(key) or {}).get("source")
+                if not src:
+                    continue
+                img = http_get(src, timeout=14)
+                is_jpg = img.startswith(b"\xff\xd8\xff")
+                is_png = img.startswith(b"\x89PNG\r\n\x1a\n")
+                is_svg = b"<svg" in img[:500].lower()
+                if (is_jpg or is_png or is_svg) and 400 < len(img) < 450_000:
+                    ext = "jpg" if is_jpg else "png" if is_png else "svg"
+                    out_file = CAMPUS_DIR / f"{univ_id}-logo.{ext}"
+                    out_file.write_bytes(img)
+                    print(f"  [LOGO-WIKI] Saved Brazil logo: {out_file.name} ({len(img) // 1024} KB)")
+                    return {
+                        "src": f"./assets/campuses/{out_file.name}",
+                        "caption": f"Logo oficial — {acronym} ({name})",
+                        "credit": "Wikipédia / Wikimedia Commons (logo offline)",
+                        "isLogo": True,
+                    }
+        except Exception:
+            pass
+
+    # 2) Commons logo/brasão search
+    for q in (f"{acronym} logo", f"Brasão {name}", f"{name} logo"):
+        time.sleep(0.35)
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": q,
+                "gsrnamespace": "6",
+                "gsrlimit": "8",
+                "prop": "imageinfo",
+                "iiprop": "url|mime",
+                "iiurlwidth": "420",
+                "format": "json",
+            }
+        )
+        try:
+            data = json.loads(http_get(f"https://commons.wikimedia.org/w/api.php?{params}", timeout=14).decode("utf-8"))
+            for page in (data.get("query") or {}).get("pages", {}).values():
+                ii = (page.get("imageinfo") or [{}])[0]
+                mime = ii.get("mime", "")
+                if mime not in ("image/png", "image/jpeg", "image/svg+xml"):
+                    continue
+                thumb = ii.get("thumburl") or ii.get("url")
+                if not thumb:
+                    continue
+                time.sleep(0.25)
+                try:
+                    img = http_get(thumb, timeout=14)
+                except Exception:
+                    continue
+                is_jpg = img.startswith(b"\xff\xd8\xff")
+                is_png = img.startswith(b"\x89PNG\r\n\x1a\n")
+                is_svg = b"<svg" in img[:500].lower()
+                if (is_jpg or is_png or is_svg) and 400 < len(img) < 450_000:
+                    ext = "jpg" if is_jpg else "png" if is_png else "svg"
+                    out_file = CAMPUS_DIR / f"{univ_id}-logo.{ext}"
+                    out_file.write_bytes(img)
+                    print(f"  [LOGO-COMMONS] Saved Brazil logo: {out_file.name} ({len(img) // 1024} KB)")
+                    return {
+                        "src": f"./assets/campuses/{out_file.name}",
+                        "caption": f"Logo oficial — {acronym} ({name})",
+                        "credit": "Wikimedia Commons (logo offline)",
+                        "isLogo": True,
+                    }
+        except Exception:
+            pass
     return None
 
 
@@ -336,18 +490,43 @@ def main():
     assert count == 27, f"Expected 27 states, got {count}"
 
     manifest = {}
+    photos_n = 0
+    logos_n = 0
     for uid, acronym, name, city, state, year, color, query in UNIVERSITIES_META:
         print(f"Processing campus visuals for {acronym} ({city}/{state})...")
         photos = []
-        wm = fetch_wikimedia_campus_photo(uid, query)
+        wm = fetch_wikimedia_campus_photo(uid, query, name)
         if wm:
             photos.append(wm)
+            photos_n += 1
+        else:
+            lg = fetch_brazil_logo(uid, acronym, name)
+            if lg:
+                photos.append(lg)
+                logos_n += 1
         photos.append(write_svg_campus_card(uid, acronym, name, city, state, year, color))
+        lab_svg = CAMPUS_DIR / f"{uid}-lab.svg"
+        if lab_svg.exists():
+            photos.append(
+                {
+                    "src": f"./assets/campuses/{lab_svg.name}",
+                    "caption": f"Infraestrutura de laboratórios e ênfases — {acronym} ({city}/{state})",
+                    "credit": "EngFísica Brasil (SVG offline)",
+                }
+            )
         manifest[uid] = photos
 
     manifest_out = CAMPUS_DIR / "_manifest.json"
     manifest_out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("Saved campus asset manifest:", manifest_out)
+    print(f"Saved campus asset manifest: {manifest_out} ({photos_n} photos, {logos_n} logos)")
+
+    if STATS_OUT.exists():
+        stats = json.loads(STATS_OUT.read_text(encoding="utf-8"))
+        for u in stats.get("universities", []):
+            if u.get("id") in manifest:
+                u["photos"] = manifest[u["id"]]
+        STATS_OUT.write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"Updated {STATS_OUT} with local campus photos/logos")
 
 
 if __name__ == "__main__":

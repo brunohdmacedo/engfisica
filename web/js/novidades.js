@@ -26,6 +26,15 @@ async function boot() {
     });
   }
 
+  const menuBtn = document.getElementById("standalone-menu-btn");
+  const navEl = document.getElementById("standalone-nav");
+  if (menuBtn && navEl) {
+    menuBtn.addEventListener("click", () => {
+      const open = navEl.classList.toggle("is-open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
   const anoEl = document.getElementById("nov-ano");
   if (anoEl) anoEl.textContent = String(new Date().getFullYear());
 

@@ -28,6 +28,11 @@
       "admissionSummary": "Ingresso anual via SiSU com nota do ENEM (pesos maiores em Matemática e Ciências da Natureza) e reserva legal de 50% para escola pública.",
       "photos": [
         {
+          "src": "./assets/campuses/ufscar-1.jpg",
+          "caption": "Foto do campus — Universidade Federal de São Carlos",
+          "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+        },
+        {
           "src": "./assets/campuses/ufscar-campus.svg",
           "caption": "Cartão ilustrativo do campus — UFSCar (São Carlos/SP)",
           "credit": "EngFísica Brasil (SVG offline)"
@@ -184,6 +189,11 @@
       "admissionSummary": "Ingresso pelo vestibular FUVEST, ENEM-USP e Provão Paulista Seriado, com reserva de 50% das vagas para estudantes de escolas públicas e cotas PPI.",
       "photos": [
         {
+          "src": "./assets/campuses/usp-eel-1.jpg",
+          "caption": "Foto do campus — USP — Escola de Engenharia de Lorena",
+          "credit": "Wikimedia Commons (cópia offline)"
+        },
+        {
           "src": "./assets/campuses/usp-eel-campus.svg",
           "caption": "Cartão ilustrativo do campus — USP · EEL (Lorena/SP)",
           "credit": "EngFísica Brasil (SVG offline)"
@@ -330,6 +340,11 @@
       "admissionSummary": "Ingresso pelo Curso 51 (Física, Matemática e Engenharia Física) via Vestibular Comvest, ENEM-UNICAMP, Vagas Olímpicas e Vestibular Indígena.",
       "photos": [
         {
+          "src": "./assets/campuses/unicamp-1.jpg",
+          "caption": "Foto do campus — Universidade Estadual de Campinas",
+          "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+        },
+        {
           "src": "./assets/campuses/unicamp-campus.svg",
           "caption": "Cartão ilustrativo do campus — UNICAMP (Campinas/SP)",
           "credit": "EngFísica Brasil (SVG offline)"
@@ -475,6 +490,11 @@
       ],
       "admissionSummary": "Vagas divididas entre o Vestibular tradicional da UFRGS e o SiSU (ENEM), com 50% de reserva para ações afirmativas (escola pública, renda, PPI e PcD).",
       "photos": [
+        {
+          "src": "./assets/campuses/ufrgs-1.jpg",
+          "caption": "Foto do campus — Universidade Federal do Rio Grande do Sul",
+          "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+        },
         {
           "src": "./assets/campuses/ufrgs-campus.svg",
           "caption": "Cartão ilustrativo do campus — UFRGS (Porto Alegre/RS)",
@@ -623,7 +643,7 @@
       "photos": [
         {
           "src": "./assets/campuses/unila-1.jpg",
-          "caption": "Foto do campus — Universidade Federal da Integração Latino-Americana",
+          "caption": "Foto do campus — Univ. Fed. da Integração Latino-Americana",
           "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
         },
         {
@@ -773,6 +793,11 @@
       "admissionSummary": "Ingresso pelo SiSU (ENEM) e pelo Processo de Avaliação Seriada (PAS-UFLA), com forte base em física experimental, materiais e instrumentação.",
       "photos": [
         {
+          "src": "./assets/campuses/ufla-1.jpg",
+          "caption": "Foto do campus — Universidade Federal de Lavras",
+          "credit": "Wikimedia Commons (cópia offline)"
+        },
+        {
           "src": "./assets/campuses/ufla-campus.svg",
           "caption": "Cartão ilustrativo do campus — UFLA (Lavras/MG)",
           "credit": "EngFísica Brasil (SVG offline)"
@@ -914,6 +939,12 @@
       "admissionSummary": "Ingresso via Bacharelado em Ciência e Tecnologia (BC&T) pelo SiSU/ENEM ou SASI-UFVJM, seguido da formação específica em Engenharia Física.",
       "photos": [
         {
+          "src": "./assets/campuses/ufvjm-logo.png",
+          "caption": "Logo oficial — UFVJM (UFVJM — Campus Janaúba)",
+          "credit": "Wikipédia / Wikimedia Commons (logo offline)",
+          "isLogo": true
+        },
+        {
           "src": "./assets/campuses/ufvjm-campus.svg",
           "caption": "Cartão ilustrativo do campus — UFVJM (Janaúba/MG)",
           "credit": "EngFísica Brasil (SVG offline)"
@@ -1048,6 +1079,11 @@
       ],
       "admissionSummary": "Ingresso 100% pelo SiSU com a nota do ENEM no Campus Samambaia em Goiânia, com ênfase em nanotecnologia, biofísica e computação científica.",
       "photos": [
+        {
+          "src": "./assets/campuses/ufg-1.jpg",
+          "caption": "Foto do campus — Universidade Federal de Goiás",
+          "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+        },
         {
           "src": "./assets/campuses/ufg-campus.svg",
           "caption": "Cartão ilustrativo do campus — UFG (Goiânia/GO)",
@@ -1191,8 +1227,8 @@
       "photos": [
         {
           "src": "./assets/campuses/ufms-1.jpg",
-          "caption": "Vista fotográfica — Estacionamento do Hospital Universitário da UFMS, Campo Grande, dezembro de 2022 (3)",
-          "credit": "Wikimedia Commons (uso offline local)"
+          "caption": "Foto do campus — Universidade Federal de Mato Grosso do Sul",
+          "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
         },
         {
           "src": "./assets/campuses/ufms-campus.svg",
@@ -1327,8 +1363,8 @@
       "photos": [
         {
           "src": "./assets/campuses/uems-1.jpg",
-          "caption": "Vista fotográfica — Campus Nova Andradina da Universidade Estadual de Mato Grosso do Sul",
-          "credit": "Wikimedia Commons (uso offline local)"
+          "caption": "Foto do campus — Universidade Estadual de Mato Grosso do Sul",
+          "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
         },
         {
           "src": "./assets/campuses/uems-campus.svg",
@@ -1461,6 +1497,11 @@
       ],
       "admissionSummary": "Único curso público de Engenharia Física na Região Norte, com ingresso pelo Processo Seletivo Regular (nota do ENEM) e processos especiais indígena e quilombola.",
       "photos": [
+        {
+          "src": "./assets/campuses/ufopa-1.jpg",
+          "caption": "Foto do campus — Universidade Federal do Oeste do Pará",
+          "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+        },
         {
           "src": "./assets/campuses/ufopa-campus.svg",
           "caption": "Cartão ilustrativo do campus — UFOPA (Santarém/PA)",

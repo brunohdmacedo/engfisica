@@ -4,6 +4,17 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.9",
+      "date": "2026-12-15",
+      "title": "Auditoria global com fotos/logos oficiais, guia de ingresso e menus responsivos unificados",
+      "scopes": ["app", "site"],
+      "items": [
+        "Mapa Mundi: auditoria completa das 26 universidades em 17 países diferenciando 15 graduações de Engenharia Física com denominação oficial exata e 11 cursos equivalentes (Física Aplicada / Engineering Science), com justificativa de equivalência, detalhes curriculares e passo a passo de ingresso.",
+        "Fotos e Logos Offline: 100% das instituições do Mapa Mundi (24 fotos de campi + 2 logos oficiais) e do Mapa do Brasil (10 fotos de campi + 1 logo oficial) salvas localmente para funcionamento 100% offline.",
+        "Navegação Unificada & Mobile: menu responsivo completo em todas as páginas (Início, Exploração Pública, Datalog, Privacidade, Termos) e gaveta lateral mobile (☰ Menu) dando acesso imediato a todas as 10 abas do app em Windows, macOS, Linux, iPhone e Android."
+      ]
+    },
+    {
       "version": "v1.8",
       "date": "2026-12-15",
       "title": "Mapa Mundi interativo de Engenharia Física (26 universidades · 6 continentes)",

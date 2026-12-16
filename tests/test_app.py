@@ -677,12 +677,34 @@ class TestPackagingAndLauncher(unittest.TestCase):
         for u in wuni["universities"]:
             self.assertTrue(u["courseUrl"].startswith("https://"))
             self.assertTrue(u["admissionUrl"].startswith("https://"))
-            rel = u["image"].lstrip("./")
-            self.assertTrue((ROOT / "web" / rel).exists(), f"Missing world asset: {rel}")
+            self.assertIn(u.get("matchType"), ("exact", "equivalent"))
+            self.assertTrue(len(u.get("equivalenceNote", "")) >= 20)
+            self.assertTrue(len(u.get("courseDetails", "")) >= 20)
+            self.assertGreaterEqual(len(u.get("admissionSteps", [])), 2)
+            self.assertGreaterEqual(len(u.get("photos", [])), 1)
+            for ph in u["photos"]:
+                rel = ph["src"].lstrip("./")
+                fpath = ROOT / "web" / rel
+                self.assertTrue(fpath.exists(), f"Missing world asset: {rel}")
+                if fpath.suffix == ".svg":
+                    import xml.etree.ElementTree as ET
+                    ET.fromstring(fpath.read_text(encoding="utf-8"))
+
+        non_card_count = sum(
+            1
+            for u in wuni["universities"]
+            if any(ph["src"].endswith((".jpg", ".png")) or "-logo." in ph["src"] for ph in u.get("photos", []))
+        )
+        self.assertGreaterEqual(non_card_count, 20, "Expected at least 20 world universities with real campus photos or official logos")
 
         sw_js = (ROOT / "web" / "sw.js").read_text(encoding="utf-8")
-        for asset in ("./js/world-map.js", "./data/world-map.json", "./data/world-universities.json"):
+        for asset in ("./js/world-map.js", "./data/world-map.json", "./data/world-universities.json", "./novidades.html", "./privacidade.html", "./termos.html"):
             self.assertIn(asset, sw_js)
+
+        for page in ("novidades.html", "privacidade.html", "termos.html"):
+            html = (ROOT / "web" / page).read_text(encoding="utf-8")
+            for link in ("./#mapa", "./#mundo", "./#dados", "./novidades.html", "./privacidade.html", "./termos.html"):
+                self.assertIn(link, html, f"Missing unified nav link {link} in {page}")
 
     def test_launcher_self_check(self):
         import sys

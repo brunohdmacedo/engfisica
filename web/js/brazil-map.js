@@ -217,7 +217,7 @@ export function renderBrazilMapView(container, ctx) {
             ? `
           <div class="campus-gallery">
             <button type="button" class="campus-main-btn" id="map-open-lightbox" title="Clique para ampliar foto">
-              <img class="campus-main-img" src="${escAttr(activePhoto.src)}" alt="${escAttr(activePhoto.caption)}" />
+              <img class="campus-main-img ${activePhoto.isLogo || /-logo\./i.test(activePhoto.src || "") ? "photo-is-logo" : ""}" src="${escAttr(activePhoto.src)}" alt="${escAttr(activePhoto.caption)}" />
               <span class="campus-zoom-hint">🔍 Ampliar</span>
             </button>
             <div class="small muted" style="margin-top:6px;">
@@ -230,7 +230,7 @@ export function renderBrazilMapView(container, ctx) {
                       .map(
                         (ph, idx) => `
                       <button type="button" class="campus-thumb-btn ${idx === activePhotoIdx ? "active" : ""}" data-photo-idx="${idx}" title="${escAttr(ph.caption)}">
-                        <img src="${escAttr(ph.src)}" alt="${escAttr(ph.caption)}" />
+                        <img class="${ph.isLogo || /-logo\./i.test(ph.src || "") ? "photo-is-logo" : ""}" src="${escAttr(ph.src)}" alt="${escAttr(ph.caption)}" />
                       </button>
                     `
                       )

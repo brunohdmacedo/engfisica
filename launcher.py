@@ -44,6 +44,17 @@ def open_app_browser(url: str):
                 return
             except Exception:
                 pass
+    elif sys.platform.startswith("linux"):
+        for browser in ("google-chrome", "chromium", "chromium-browser", "brave-browser"):
+            try:
+                subprocess.Popen(
+                    [browser, f"--app={url}"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                return
+            except Exception:
+                pass
     webbrowser.open(url, new=1)
 
 
@@ -88,8 +99,8 @@ def launch_gui(url: str, data_dir: Path, httpd):
     import tkinter as tk
 
     root = tk.Tk()
-    root.title("EngFísica Brasil")
-    root.geometry("400x215")
+    root.title("EngFísica Brasil — Windows / macOS / Linux")
+    root.geometry("440x295")
     root.resizable(False, False)
     root.configure(bg="#0b1020")
 
@@ -161,6 +172,42 @@ def launch_gui(url: str, data_dir: Path, httpd):
         pady=5,
         cursor="hand2",
     ).pack(side="right", expand=True, fill="x", padx=(5, 0))
+
+    row2 = tk.Frame(frame, bg="#0b1020")
+    row2.pack(fill="x", pady=(8, 0))
+
+    tk.Button(
+        row2,
+        text="Sobre, Créditos & Datalog",
+        command=lambda: open_app_browser(f"{url}novidades.html"),
+        bg="#121c34",
+        fg="#5eead4",
+        relief="flat",
+        padx=10,
+        pady=5,
+        cursor="hand2",
+    ).pack(side="left", expand=True, fill="x", padx=(0, 5))
+
+    tk.Button(
+        row2,
+        text="Autor (brunohdmacedo.tech)",
+        command=lambda: webbrowser.open("https://brunohdmacedo.tech/", new=2),
+        bg="#121c34",
+        fg="#93c5fd",
+        relief="flat",
+        padx=10,
+        pady=5,
+        cursor="hand2",
+    ).pack(side="right", expand=True, fill="x", padx=(5, 0))
+
+    tk.Label(
+        frame,
+        text="© 2026 Capivatech por Bruno H. D. Macedo · Código livre sob AGPL-3.0\nEngenharia Física & PPGFISA · UNILA · e^(iπ) + 1 = 0",
+        font=("Segoe UI", 8),
+        fg="#94a3b8",
+        bg="#0b1020",
+        justify="center",
+    ).pack(side="bottom", pady=(12, 0))
 
     root.protocol("WM_DELETE_WINDOW", shutdown_and_exit)
     root.mainloop()

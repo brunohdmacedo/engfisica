@@ -305,6 +305,22 @@ def init_db():
                 summary TEXT NOT NULL DEFAULT '',
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS study_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                university_id TEXT NOT NULL,
+                subject_id TEXT,
+                subject_name TEXT NOT NULL DEFAULT '',
+                subject_code TEXT NOT NULL DEFAULT '',
+                duration_minutes INTEGER NOT NULL,
+                mode TEXT NOT NULL DEFAULT 'pomodoro',
+                cycles INTEGER NOT NULL DEFAULT 1,
+                notes TEXT NOT NULL DEFAULT '',
+                started_at TEXT NOT NULL,
+                ended_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
             """
         )
         _ensure_user_columns(conn)
@@ -395,6 +411,21 @@ def seed_demo_user(conn: sqlite3.Connection):
             VALUES (?, 'ufscar', ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (user_id, *item),
+        )
+
+    now_dt = dt.datetime.now(dt.timezone.utc)
+    demo_sessions = [
+        ("fmat", "Física Matemática", "FIS-501", 50, "pomodoro", 2, "Teorema dos Resíduos e séries de Laurent", (now_dt - dt.timedelta(hours=3)).isoformat(), (now_dt - dt.timedelta(hours=2, minutes=10)).isoformat()),
+        ("fmod", "Física Moderna", "FIS-502", 25, "pomodoro", 1, "Poço quadrado infinito e tunelamento", (now_dt - dt.timedelta(days=1, hours=2)).isoformat(), (now_dt - dt.timedelta(days=1, hours=1, minutes=35)).isoformat()),
+        ("circ", "Circuitos Elétricos", "ENG-503", 25, "pomodoro", 1, "Análise nodal e equivalentes de Thévenin", (now_dt - dt.timedelta(days=2, hours=4)).isoformat(), (now_dt - dt.timedelta(days=2, hours=3, minutes=35)).isoformat()),
+    ]
+    for sess in demo_sessions:
+        conn.execute(
+            """
+            INSERT INTO study_sessions (user_id, university_id, subject_id, subject_name, subject_code, duration_minutes, mode, cycles, notes, started_at, ended_at)
+            VALUES (?, 'ufscar', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (user_id, *sess),
         )
 
 
@@ -489,11 +520,38 @@ def load_user_state(conn: sqlite3.Connection, user_id: int, university_id: str) 
         for r in cust_rows
     ]
 
+    sess_rows = conn.execute(
+        """
+        SELECT id, university_id, subject_id, subject_name, subject_code, duration_minutes, mode, cycles, notes, started_at, ended_at
+        FROM study_sessions
+        WHERE user_id = ? AND university_id = ?
+        ORDER BY ended_at DESC, id DESC
+        """,
+        (user_id, university_id),
+    ).fetchall()
+    study_sessions = [
+        {
+            "id": r["id"],
+            "universityId": r["university_id"],
+            "subjectId": r["subject_id"],
+            "subjectName": r["subject_name"],
+            "subjectCode": r["subject_code"],
+            "durationMinutes": r["duration_minutes"],
+            "mode": r["mode"],
+            "cycles": r["cycles"],
+            "notes": r["notes"],
+            "startedAt": r["started_at"],
+            "endedAt": r["ended_at"],
+        }
+        for r in sess_rows
+    ]
+
     return {
         "universityId": university_id,
         "progress": progress,
         "schedule": schedule,
         "customSubjects": custom_subjects,
+        "studySessions": study_sessions,
     }
 
 
@@ -1383,6 +1441,51 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
                     created.append({**it, "id": cur.lastrowid, "universityId": univ_id})
                 return self._send_json(HTTPStatus.CREATED, {"items": created})
 
+            if path == "/api/study-sessions":
+                univ_id = body.get("universityId") or user["university_id"]
+                try:
+                    duration_minutes = int(body.get("durationMinutes", 0))
+                except (TypeError, ValueError):
+                    duration_minutes = 0
+                if duration_minutes < 1 or duration_minutes > 720:
+                    return self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Duração deve ser entre 1 e 720 minutos."})
+                subject_id = body.get("subjectId") or None
+                subject_name = (body.get("subjectName") or "Estudo Geral").strip()
+                subject_code = (body.get("subjectCode") or "").strip()
+                mode = (body.get("mode") or "pomodoro").strip()
+                if mode not in ("pomodoro", "manual"):
+                    mode = "pomodoro"
+                cycles = max(1, min(24, int(body.get("cycles") or 1)))
+                notes = (body.get("notes") or "").strip()[:400]
+                now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+                ended_at = (body.get("endedAt") or now_iso).strip()
+                started_at = (body.get("startedAt") or ended_at).strip()
+                cur = conn.execute(
+                    """
+                    INSERT INTO study_sessions (user_id, university_id, subject_id, subject_name, subject_code, duration_minutes, mode, cycles, notes, started_at, ended_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (user["id"], univ_id, subject_id, subject_name, subject_code, duration_minutes, mode, cycles, notes, started_at, ended_at),
+                )
+                return self._send_json(
+                    HTTPStatus.CREATED,
+                    {
+                        "session": {
+                            "id": cur.lastrowid,
+                            "universityId": univ_id,
+                            "subjectId": subject_id,
+                            "subjectName": subject_name,
+                            "subjectCode": subject_code,
+                            "durationMinutes": duration_minutes,
+                            "mode": mode,
+                            "cycles": cycles,
+                            "notes": notes,
+                            "startedAt": started_at,
+                            "endedAt": ended_at,
+                        }
+                    },
+                )
+
             if path == "/api/custom-subjects":
                 univ_id = body.get("universityId") or user["university_id"]
                 name = (body.get("name") or "").strip()
@@ -1613,6 +1716,21 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
                 sid_str = path.split("/api/schedule/", 1)[1]
                 if sid_str.isdigit():
                     conn.execute("DELETE FROM user_schedule WHERE id = ? AND user_id = ?", (int(sid_str), user["id"]))
+                    return self._send_json(HTTPStatus.OK, {"ok": True})
+
+            if path == "/api/study-sessions":
+                qs = urllib.parse.parse_qs(parsed.query)
+                univ_id = (qs.get("university_id") or [user["university_id"]])[0]
+                cur = conn.execute(
+                    "DELETE FROM study_sessions WHERE user_id = ? AND university_id = ?",
+                    (user["id"], univ_id),
+                )
+                return self._send_json(HTTPStatus.OK, {"ok": True, "deleted": cur.rowcount})
+
+            if path.startswith("/api/study-sessions/"):
+                sid_str = path.split("/api/study-sessions/", 1)[1]
+                if sid_str.isdigit():
+                    conn.execute("DELETE FROM study_sessions WHERE id = ? AND user_id = ?", (int(sid_str), user["id"]))
                     return self._send_json(HTTPStatus.OK, {"ok": True})
 
             if path.startswith("/api/custom-subjects/"):

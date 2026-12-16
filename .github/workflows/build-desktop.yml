@@ -1,4 +1,4 @@
-name: Build Desktop Offline (Windows .exe & macOS .app/.dmg)
+name: Build Desktop Offline (Windows, macOS & Linux)
 
 on:
   workflow_dispatch:
@@ -101,3 +101,31 @@ jobs:
           files: |
             EngFisicaBrasil-macOS.dmg
             EngFisicaBrasil-macOS.zip
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Linux Offline Packages (.tar.gz & .deb)
+        run: |
+          chmod +x scripts/build_linux.sh Abrir_EngFisica_Linux.sh
+          ./scripts/build_linux.sh
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EngFisicaBrasil-Linux-x64
+          path: |
+            dist/EngFisicaBrasil
+            dist/EngFisicaBrasil-Linux-x64.tar.gz
+            dist/EngFisicaBrasil-Linux-x64.deb
+      - name: Publish Linux Release Assets (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/EngFisicaBrasil-Linux-x64.tar.gz
+            dist/EngFisicaBrasil-Linux-x64.deb

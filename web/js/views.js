@@ -9,7 +9,9 @@
  */
 
 import { buildGoogleCalendarEventUrl, downloadIcsFile } from "./calendar.js";
+import { bindAuthorAvatarFallbacks, renderAuthorSectionHtml, renderDatalogEntriesHtml, renderSiteFooterHtml } from "./credits.js";
 import { STATUS_LABELS } from "./graph.js";
+import { computeStudyStats, formatMinutesHuman } from "./pomodoro.js";
 import { DAYS_PT, DAYS_SHORT, suggestFullWeekStudyPlan, toMinutes } from "./scheduler.js";
 
 function esc(str) {
@@ -37,11 +39,13 @@ const GOOGLE_G_SVG = `
    1. AUTH VIEW
 ============================================================================ */
 export function renderAuthView(container, ctx) {
-  const { universities, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onToggleTheme } = ctx;
+  const { universities, changelog, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onOpenAboutModal, onToggleTheme } = ctx;
   const mode = ui.authTab || "login";
   const gConfigured = Boolean(googleStatus?.configured);
+  const changelogEntries = changelog?.entries || [];
 
   container.innerHTML = `
+    <div class="auth-site-wrap">
     <div class="auth-page">
       <section class="auth-hero">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
@@ -65,29 +69,29 @@ export function renderAuthView(container, ctx) {
         </div>
 
         <div>
-          <span class="badge badge-in_progress" style="margin-bottom:10px;">11 Universidades Públicas · Login Seguro com Google</span>
-          <h1>Entre com sua conta Google e já vincule grade, estudos e Google Agenda.</h1>
+          <span class="badge badge-in_progress" style="margin-bottom:10px;">Windows · macOS · Linux · Web/PWA Offline · 11 Universidades</span>
+          <h1>Grade, pré-requisitos, Pomodoro de estudos e Google Agenda para Engenharia Física.</h1>
           <p class="muted" style="font-size:1rem;margin-top:10px;max-width:560px;">
-            Organize as disciplinas já cursadas, em andamento e pendentes em uma hierarquia por período e pré-requisitos, navegue pelo diagrama dinâmico e sincronize tudo diretamente com seu Google Agenda.
+            Organize as disciplinas já cursadas, em andamento e pendentes, registre seu tempo real de estudo no Pomodoro integrado, navegue pelo diagrama dinâmico e use 100% offline no Windows, macOS, Linux, iPhone e Android.
           </p>
         </div>
 
         <div class="auth-hero-highlights">
           <div class="auth-feature">
             <strong>🏛️ Grades do Brasil Todo</strong>
-            <span class="small muted">UFSCar, USP EEL, UNICAMP, UFRGS, UNILA, UFLA, UFVJM, UFG, UFMS, UEMS e UFOPA.</span>
+            <span class="small muted">UFSCar, USP EEL, UNICAMP, UFRGS, UNILA (matriz oficial + 5 Quadros), UFLA, UFVJM, UFG, UFMS, UEMS e UFOPA.</span>
           </div>
           <div class="auth-feature">
-            <strong>🕸️ Diagrama Dinâmico</strong>
-            <span class="small muted">Grafo interativo com zoom, caminho crítico e destaque de pré-requisitos e desbloqueios.</span>
+            <strong>⏱️ Pomodoro & Tempo de Estudo</strong>
+            <span class="small muted">Cronômetro por disciplina, alertas offline, registro automático/manual e estatísticas semanais.</span>
           </div>
           <div class="auth-feature">
-            <strong>🔐 Segurança Ponta a Ponta</strong>
-            <span class="small muted">OAuth 2.0 + PKCE (S256), cookies HttpOnly, proteção CSRF e tokens criptografados no servidor.</span>
+            <strong>💻 Windows, macOS & Linux</strong>
+            <span class="small muted">Aplicativo desktop nativo offline (.exe, .app/.dmg, .deb/.tar.gz) e PWA instalável sem telemetria.</span>
           </div>
           <div class="auth-feature">
-            <strong>🗓️ Google Agenda Integrado</strong>
-            <span class="small muted">Login único que já vincula aulas e blocos de estudo ao seu calendário Google.</span>
+            <strong>🕸️ Diagrama & Google Agenda</strong>
+            <span class="small muted">Grafo interativo com caminho crítico, login seguro OAuth 2.0 + PKCE e exportação .ics offline.</span>
           </div>
         </div>
       </section>
@@ -204,17 +208,78 @@ export function renderAuthView(container, ctx) {
               Login demo: <span class="mono">demo@engfisica.br</span> / <span class="mono">engfisica2026</span>
             </div>
             <button type="button" id="btn-auth-install-pwa" class="btn btn-sm" style="width:100%;margin-top:10px;">
-              📲 Como Instalar Offline (Windows, macOS, iPhone, Android)
+              📲 Como Instalar Offline (Windows, macOS, Linux, iPhone, Android)
             </button>
           </div>
         </div>
       </section>
     </div>
+
+    <div class="site-sections">
+      <section class="site-section" id="plataformas">
+        <div class="section-head">
+          <h2 class="section-heading">Aplicativo para Windows, macOS e Linux</h2>
+          <p class="muted" style="margin:6px 0 0;">Livre, offline-first, sem telemetria e com os mesmos recursos no computador, celular e navegador.</p>
+        </div>
+        <div class="platform-cards">
+          <article class="card platform-card">
+            <div class="platform-icon">🪟</div>
+            <h3>Windows 11</h3>
+            <p class="small muted">Executável independente <span class="mono">EngFisicaBrasil.exe</span> com SQLite local em <span class="mono">%APPDATA%\EngFisicaBrasil</span> e Pomodoro offline.</p>
+          </article>
+          <article class="card platform-card">
+            <div class="platform-icon">🍏</div>
+            <h3>macOS</h3>
+            <p class="small muted">Bundle <span class="mono">EngFisicaBrasil.app</span> / <span class="mono">.dmg</span> ou inicializador imediato <span class="mono">Abrir_EngFisica_macOS.command</span>.</p>
+          </article>
+          <article class="card platform-card">
+            <div class="platform-icon">🐧</div>
+            <h3>Linux</h3>
+            <p class="small muted">Binário standalone, pacote <span class="mono">.deb</span>, <span class="mono">.tar.gz</span> com atalho <span class="mono">.desktop</span> e script <span class="mono">Abrir_EngFisica_Linux.sh</span>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="site-section" id="novidades">
+        <div class="section-head" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+          <div>
+            <h2 class="section-heading">Novidades · Datalog</h2>
+            <p class="muted" style="margin:6px 0 0;">Últimas atualizações do aplicativo e do site (fonte única <span class="mono">changelog.json</span>).</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="site-open-datalog-modal">📋 Abrir Datalog completo</button>
+            <a href="./novidades.html" class="btn btn-sm btn-primary">Ver todas as atualizações →</a>
+          </div>
+        </div>
+        <div class="datalog-timeline">
+          ${renderDatalogEntriesHtml(changelogEntries, { limit: 3 })}
+        </div>
+      </section>
+
+      <section class="site-section" id="autor">
+        <div class="section-head">
+          <h2 class="section-heading">Sobre o autor</h2>
+          <p class="muted" style="margin:6px 0 0;">Quem faz e mantém o EngFísica Brasil.</p>
+        </div>
+        ${renderAuthorSectionHtml()}
+      </section>
+    </div>
+
+    ${renderSiteFooterHtml()}
+    </div>
   `;
 
+  bindAuthorAvatarFallbacks(container);
   container.querySelector("#auth-theme-btn").addEventListener("click", onToggleTheme);
   container.querySelector("#auth-bg-btn")?.addEventListener("click", () => onCycleBgMode && onCycleBgMode());
   container.querySelector("#btn-auth-install-pwa").addEventListener("click", () => onInstallPwa && onInstallPwa());
+  container.querySelector("#site-open-datalog-modal")?.addEventListener("click", () => onOpenAboutModal && onOpenAboutModal("datalog"));
+  container.querySelectorAll("[data-open-about]").forEach((btn) => {
+    btn.addEventListener("click", () => onOpenAboutModal && onOpenAboutModal(btn.dataset.openAbout));
+  });
+  container.querySelectorAll("[data-open-install]").forEach((btn) => {
+    btn.addEventListener("click", () => onInstallPwa && onInstallPwa());
+  });
   container.querySelector("#btn-google-login").addEventListener("click", () => {
     const includeCal = container.querySelector("#chk-google-cal").checked;
     onGoogleStart({ calendar: includeCal, mode: "login", next: "dashboard" });
@@ -304,9 +369,12 @@ export function renderAuthView(container, ctx) {
    2. DASHBOARD VIEW
 ============================================================================ */
 export function renderDashboardView(container, ctx) {
-  const { user, university, metrics, curriculum, schedule, onNavigate, onOpenDetail, onOpenOnboardingModal, onGoogleStart } = ctx;
+  const { user, university, metrics, curriculum, schedule, studySessions, onNavigate, onOpenDetail, onOpenOnboardingModal, onGoogleStart } = ctx;
   const activeSubjects = curriculum.subjects.filter((s) => s.effectiveStatus === "in_progress");
   const availableSubjects = curriculum.subjects.filter((s) => s.effectiveStatus === "available").slice(0, 6);
+  const studyStats = computeStudyStats(studySessions || []);
+  const weeklyGoalMin = Math.max(60, (Number(user.weekly_study_goal) || 20) * 60);
+  const weeklyStudyPct = Math.min(100, Math.round((studyStats.weekMin / weeklyGoalMin) * 100));
 
   const r = 62;
   const circ = 2 * Math.PI * r;
@@ -331,6 +399,7 @@ export function renderDashboardView(container, ctx) {
             : `<button class="btn" id="dash-link-google-btn">🔗 Vincular Google + Agenda</button>`
         }
         <button class="btn" id="dash-onboard-btn">⚡ Atualizar Períodos em Lote</button>
+        <button class="btn" id="dash-pomo-btn">⏱️ Pomodoro (${formatMinutesHuman(studyStats.weekMin)} / 7d)</button>
         <button class="btn btn-primary" id="dash-diagram-btn">🕸️ Abrir Diagrama Interativo</button>
       </div>
     </div>
@@ -378,9 +447,10 @@ export function renderDashboardView(container, ctx) {
           <span class="small muted">${metrics.counts.locked} bloqueadas por pré-requisito</span>
         </div>
         <div class="kpi-card">
-          <span class="small muted">Previsão de Conclusão</span>
-          <div class="kpi-value">${metrics.estSemestersLeft} <span class="small muted">semestre(s)</span></div>
-          <span class="small muted">Restam ${metrics.remainingHours}h obrigatórias/optativas</span>
+          <span class="small muted">Tempo de Estudo (7 dias · Pomodoro)</span>
+          <div class="kpi-value" style="color:var(--accent);">${formatMinutesHuman(studyStats.weekMin)} <span class="small muted">/ ${user.weekly_study_goal}h</span></div>
+          <div class="bar-track" style="margin:6px 0;"><div class="bar-fill" style="width:${weeklyStudyPct}%;background:var(--accent);"></div></div>
+          <span class="small muted">Hoje: ${formatMinutesHuman(studyStats.todayMin)} · ${metrics.estSemestersLeft} sem. p/ concluir</span>
         </div>
       </div>
     </div>
@@ -510,6 +580,7 @@ export function renderDashboardView(container, ctx) {
   }
 
   container.querySelector("#dash-onboard-btn").addEventListener("click", onOpenOnboardingModal);
+  container.querySelector("#dash-pomo-btn").addEventListener("click", () => onNavigate("pomodoro"));
   container.querySelector("#dash-diagram-btn").addEventListener("click", () => onNavigate("diagrama"));
   container.querySelector("#dash-go-grade").addEventListener("click", () => onNavigate("grade"));
   container.querySelector("#dash-go-sched").addEventListener("click", () => onNavigate("horarios"));

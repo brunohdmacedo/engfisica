@@ -3,6 +3,7 @@
 Cross-platform PyInstaller spec for EngFísica Brasil:
 - Windows: standalone single-file dist/EngFisicaBrasil.exe
 - macOS: standalone dist/EngFisicaBrasil.app bundle
+- Linux: standalone single-file dist/EngFisicaBrasil ELF binary
 """
 
 import sys
@@ -58,9 +59,26 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleDisplayName": "EngFísica Brasil",
             "CFBundleName": "EngFísica Brasil",
-            "CFBundleShortVersionString": "1.0.0",
+            "CFBundleShortVersionString": "1.5.0",
             "NSHighResolutionCapable": True,
         },
+    )
+elif sys.platform.startswith("linux"):
+    exe = EXE(
+        pyz,
+        a.scripts,
+        a.binaries,
+        a.datas,
+        [],
+        name="EngFisicaBrasil",
+        debug=False,
+        bootloader_ignore_signals=False,
+        strip=False,
+        upx=True,
+        upx_exclude=[],
+        runtime_tmpdir=None,
+        console=False,
+        disable_windowed_traceback=False,
     )
 else:
     exe = EXE(

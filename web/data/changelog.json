@@ -1,0 +1,67 @@
+{
+  "app": "EngFísica Brasil",
+  "author": "Bruno H. D. Macedo",
+  "license": "AGPL-3.0",
+  "entries": [
+    {
+      "version": "v1.5",
+      "date": "2026-12-15",
+      "title": "Pomodoro de estudos, suporte Linux, Datalog e Sobre o autor",
+      "scopes": ["app", "site"],
+      "items": [
+        "App: novo Pomodoro de Estudos integrado às disciplinas com registro automático e manual do tempo de estudo (SQLite local, offline e backup .json).",
+        "App: mini-barra flutuante do cronômetro ativo ao navegar entre Painel, Grade, Diagrama e Horários.",
+        "App e Site: rodapé com créditos (Capivatech / AGPL-3.0), seção 'Sobre o autor' com foto e contatos, e janela/página dinâmica de Datalog alimentada por changelog.json.",
+        "Linux: empacotamento nativo (binário standalone, .tar.gz, .deb e Abrir_EngFisica_Linux.sh) adicionado ao fluxo de release junto com Windows 11 e macOS."
+      ]
+    },
+    {
+      "version": "v1.4",
+      "date": "2026-12-06",
+      "title": "Fundo interativo de Engenharia Física e glassmorphism",
+      "scopes": ["app", "site"],
+      "items": [
+        "App e Site: fundo animado em canvas 100% offline com grade de osciloscópio, ondas eletromagnéticas/quânticas, orbitais 3D, rede cristalina, equações clássicas e difração ao clique.",
+        "Controle rápido de intensidade (Dinâmico / Sutil / Desligado) respeitando prefers-reduced-motion."
+      ]
+    },
+    {
+      "version": "v1.3",
+      "date": "2026-12-06",
+      "title": "Modo 100% offline (PWA + Desktop) e Backup JSON",
+      "scopes": ["app", "site"],
+      "items": [
+        "Service Worker e Manifest PWA para uso em modo avião no iPhone (iOS), Android, Windows, macOS e Linux.",
+        "Exportação e importação de backup .json entre computador e celular sem depender de nuvem."
+      ]
+    },
+    {
+      "version": "v1.2",
+      "date": "2026-12-06",
+      "title": "Matriz oficial UNILA e 5 Quadros de Optativas",
+      "scopes": ["app"],
+      "items": [
+        "Atualização completa da matriz de Engenharia Física da UNILA conforme MatrizEngenhariaFsica.pdf, incluindo correquisitos e Quadros I a V de optativas clicáveis."
+      ]
+    },
+    {
+      "version": "v1.1",
+      "date": "2026-12-06",
+      "title": "Login Google OAuth 2.0 + PKCE e sincronização de horários",
+      "scopes": ["app"],
+      "items": [
+        "Login seguro com Google (PKCE S256, cookie HttpOnly, CSRF e cofre criptografado) com vinculação ao Google Agenda.",
+        "Limpeza seletiva de horários e remoção automática de disciplinas já concluídas ao atualizar o período."
+      ]
+    },
+    {
+      "version": "v1.0",
+      "date": "2026-12-06",
+      "title": "Primeira versão",
+      "scopes": ["app", "site"],
+      "items": [
+        "Plataforma com as 11 universidades públicas de Engenharia Física do Brasil, hierarquia de pré-requisitos, diagrama dinâmico interativo, bibliografias, plano de 16 semanas e exportação .ics."
+      ]
+    }
+  ]
+}

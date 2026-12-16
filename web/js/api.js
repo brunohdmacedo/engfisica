@@ -140,16 +140,25 @@ async function ensureLocalDemoUser(universities) {
     { id: 5, universityId: "ufscar", subjectId: "circ", title: "Circuitos Elétricos", kind: "class", dayOfWeek: 1, startTime: "14:00", endTime: "16:00", location: "AT-4 · Lab 03", professor: "Prof. Marcos Souza", color: "#f59e0b" },
     { id: 6, universityId: "ufscar", subjectId: "circ", title: "Circuitos Elétricos", kind: "class", dayOfWeek: 3, startTime: "14:00", endTime: "16:00", location: "AT-4 · Lab 03", professor: "Prof. Marcos Souza", color: "#f59e0b" },
   ];
-  localStorage.setItem(`${LOCAL_STATE_PREFIX}1_ufscar`, JSON.stringify({ universityId: "ufscar", progress, schedule, customSubjects: [] }));
+  const nowMs = Date.now();
+  const studySessions = [
+    { id: 1, universityId: "ufscar", subjectId: "fmat", subjectName: "Física Matemática", subjectCode: "FIS-501", durationMinutes: 50, mode: "pomodoro", cycles: 2, notes: "Teorema dos Resíduos e séries de Laurent", startedAt: new Date(nowMs - 3 * 3600000).toISOString(), endedAt: new Date(nowMs - 130 * 60000).toISOString() },
+    { id: 2, universityId: "ufscar", subjectId: "fmod", subjectName: "Física Moderna", subjectCode: "FIS-502", durationMinutes: 25, mode: "pomodoro", cycles: 1, notes: "Poço quadrado infinito e tunelamento", startedAt: new Date(nowMs - 26 * 3600000).toISOString(), endedAt: new Date(nowMs - 25.5 * 3600000).toISOString() },
+    { id: 3, universityId: "ufscar", subjectId: "circ", subjectName: "Circuitos Elétricos", subjectCode: "ENG-503", durationMinutes: 25, mode: "pomodoro", cycles: 1, notes: "Análise nodal e equivalentes de Thévenin", startedAt: new Date(nowMs - 52 * 3600000).toISOString(), endedAt: new Date(nowMs - 51.5 * 3600000).toISOString() },
+  ];
+  localStorage.setItem(`${LOCAL_STATE_PREFIX}1_ufscar`, JSON.stringify({ universityId: "ufscar", progress, schedule, customSubjects: [], studySessions }));
 }
 
 function getLocalState(userId, universityId) {
   const key = `${LOCAL_STATE_PREFIX}${userId}_${universityId}`;
   try {
     const parsed = JSON.parse(localStorage.getItem(key) || "null");
-    if (parsed) return parsed;
+    if (parsed) {
+      if (!Array.isArray(parsed.studySessions)) parsed.studySessions = [];
+      return parsed;
+    }
   } catch { /* ignore */ }
-  return { universityId, progress: {}, schedule: [], customSubjects: [] };
+  return { universityId, progress: {}, schedule: [], customSubjects: [], studySessions: [] };
 }
 
 function saveLocalState(userId, universityId, state) {
@@ -165,6 +174,16 @@ export const api = {
     const catalog = await catRes.json();
     const uniData = await uniRes.json();
     return { catalog, universities: uniData.universities };
+  },
+
+  async loadChangelog() {
+    try {
+      const res = await fetch("./data/changelog.json");
+      if (!res.ok) return { entries: [] };
+      return await res.json();
+    } catch {
+      return { entries: [] };
+    }
   },
 
   async getGoogleStatus() {
@@ -484,10 +503,62 @@ export const api = {
     return { ok: true };
   },
 
+  async addStudySession(userId, universityId, session) {
+    const hasBackend = await checkBackend();
+    if (hasBackend) {
+      const data = await apiFetch("/api/study-sessions", {
+        method: "POST",
+        body: JSON.stringify({ ...session, universityId }),
+      });
+      return data.session;
+    }
+    const st = getLocalState(userId, universityId);
+    const nowIso = new Date().toISOString();
+    const created = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      universityId,
+      subjectId: session.subjectId || null,
+      subjectName: session.subjectName || "Estudo Geral",
+      subjectCode: session.subjectCode || "",
+      durationMinutes: Number(session.durationMinutes) || 25,
+      mode: session.mode || "pomodoro",
+      cycles: Number(session.cycles) || 1,
+      notes: session.notes || "",
+      startedAt: session.startedAt || nowIso,
+      endedAt: session.endedAt || nowIso,
+    };
+    st.studySessions = [created, ...(st.studySessions || [])];
+    saveLocalState(userId, universityId, st);
+    return created;
+  },
+
+  async deleteStudySession(userId, universityId, id) {
+    const hasBackend = await checkBackend();
+    if (hasBackend) {
+      return apiFetch(`/api/study-sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
+    }
+    const st = getLocalState(userId, universityId);
+    st.studySessions = (st.studySessions || []).filter((s) => s.id !== id);
+    saveLocalState(userId, universityId, st);
+    return { ok: true };
+  },
+
+  async clearStudySessions(userId, universityId) {
+    const hasBackend = await checkBackend();
+    if (hasBackend) {
+      return apiFetch(`/api/study-sessions?university_id=${encodeURIComponent(universityId)}`, { method: "DELETE" });
+    }
+    const st = getLocalState(userId, universityId);
+    const deleted = (st.studySessions || []).length;
+    st.studySessions = [];
+    saveLocalState(userId, universityId, st);
+    return { ok: true, deleted };
+  },
+
   exportBackup(user, universityId, userState) {
     const payload = {
       app: "EngFísica Brasil",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       universityId,
       profile: {
@@ -501,6 +572,7 @@ export const api = {
         progress: userState?.progress || {},
         schedule: userState?.schedule || [],
         customSubjects: userState?.customSubjects || [],
+        studySessions: userState?.studySessions || [],
       },
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
@@ -523,6 +595,7 @@ export const api = {
     const progress = backupObj.state.progress || {};
     const schedule = Array.isArray(backupObj.state.schedule) ? backupObj.state.schedule : [];
     const customSubjects = Array.isArray(backupObj.state.customSubjects) ? backupObj.state.customSubjects : [];
+    const studySessions = Array.isArray(backupObj.state.studySessions) ? backupObj.state.studySessions : [];
 
     const hasBackend = await checkBackend();
     if (hasBackend) {
@@ -569,6 +642,22 @@ export const api = {
           }))
         );
       }
+      if (studySessions.length) {
+        await api.clearStudySessions(userId, targetUnivId);
+        for (const sess of studySessions) {
+          await api.addStudySession(userId, targetUnivId, {
+            subjectId: sess.subjectId || null,
+            subjectName: sess.subjectName || "Estudo Geral",
+            subjectCode: sess.subjectCode || "",
+            durationMinutes: sess.durationMinutes || 25,
+            mode: sess.mode || "pomodoro",
+            cycles: sess.cycles || 1,
+            notes: sess.notes || "",
+            startedAt: sess.startedAt,
+            endedAt: sess.endedAt,
+          });
+        }
+      }
       return targetUnivId;
     }
 
@@ -580,6 +669,7 @@ export const api = {
       progress,
       schedule,
       customSubjects,
+      studySessions,
     });
     return targetUnivId;
   },

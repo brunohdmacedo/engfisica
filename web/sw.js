@@ -1,14 +1,18 @@
 /* EngFísica Brasil — Offline-First Service Worker */
 
-const CACHE_NAME = "engfisica-brasil-v3";
+const CACHE_NAME = "engfisica-brasil-v4";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./novidades.html",
   "./manifest.json",
   "./css/styles.css",
   "./js/app.js",
   "./js/api.js",
   "./js/physics-bg.js",
+  "./js/pomodoro.js",
+  "./js/credits.js",
+  "./js/novidades.js",
   "./js/graph.js",
   "./js/scheduler.js",
   "./js/calendar.js",
@@ -17,9 +21,11 @@ const PRECACHE_URLS = [
   "./js/views.js",
   "./data/catalog.json",
   "./data/universities.json",
+  "./data/changelog.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./icons/autor.png",
 ];
 
 self.addEventListener("install", (event) => {

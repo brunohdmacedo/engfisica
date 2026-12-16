@@ -457,6 +457,68 @@ class TestServerSecurityAndOAuth(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertEqual(res["deleted"], 1)
 
+    def test_pomodoro_study_sessions_crud_and_state(self):
+        st, body, _ = self.req(
+            "POST",
+            "/api/auth/register",
+            {"name": "Estudante Pomodoro", "email": "pomo@engfisica.br", "password": "StrongPassword!1", "university_id": "ufscar", "current_period": 5},
+        )
+        self.assertEqual(st, 201)
+        token = body["token"]
+
+        # Create Pomodoro session and manual session
+        st, created, _ = self.req(
+            "POST",
+            "/api/study-sessions",
+            {
+                "universityId": "ufscar",
+                "subjectId": "fmat",
+                "subjectName": "Física Matemática",
+                "subjectCode": "FIS-501",
+                "durationMinutes": 25,
+                "mode": "pomodoro",
+                "cycles": 1,
+                "notes": "Integrais de contorno",
+            },
+            token=token,
+        )
+        self.assertEqual(st, 201)
+        sid = created["session"]["id"]
+        self.assertEqual(created["session"]["durationMinutes"], 25)
+
+        st, created2, _ = self.req(
+            "POST",
+            "/api/study-sessions",
+            {
+                "universityId": "ufscar",
+                "subjectId": "fmod",
+                "subjectName": "Física Moderna",
+                "subjectCode": "FIS-502",
+                "durationMinutes": 45,
+                "mode": "manual",
+                "cycles": 1,
+                "notes": "Leitura cap. 3",
+            },
+            token=token,
+        )
+        self.assertEqual(st, 201)
+
+        # GET /api/state returns both studySessions
+        st, state, _ = self.req("GET", "/api/state?university_id=ufscar", token=token)
+        self.assertEqual(st, 200)
+        self.assertEqual(len(state["studySessions"]), 2)
+
+        # Delete single session
+        st, _, _ = self.req("DELETE", f"/api/study-sessions/{sid}", token=token)
+        self.assertEqual(st, 200)
+        st, state, _ = self.req("GET", "/api/state?university_id=ufscar", token=token)
+        self.assertEqual(len(state["studySessions"]), 1)
+
+        # Clear remaining sessions
+        st, cleared, _ = self.req("DELETE", "/api/study-sessions?university_id=ufscar", token=token)
+        self.assertEqual(st, 200)
+        self.assertEqual(cleared["deleted"], 1)
+
 
 class TestPackagingAndLauncher(unittest.TestCase):
     def test_ico_asset_and_relative_pages_paths(self):
@@ -490,20 +552,40 @@ class TestPackagingAndLauncher(unittest.TestCase):
         self.assertTrue(apple_icon.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
         sw_js = (ROOT / "web" / "sw.js").read_text(encoding="utf-8")
-        for asset in ("./js/app.js", "./js/api.js", "./js/physics-bg.js", "./data/catalog.json", "./data/universities.json", "./css/styles.css"):
+        for asset in (
+            "./js/app.js",
+            "./js/api.js",
+            "./js/physics-bg.js",
+            "./js/pomodoro.js",
+            "./js/credits.js",
+            "./js/novidades.js",
+            "./novidades.html",
+            "./data/catalog.json",
+            "./data/universities.json",
+            "./data/changelog.json",
+            "./css/styles.css",
+        ):
             self.assertIn(asset, sw_js)
         self.assertIn('"/api/"', sw_js)
         self.assertTrue((ROOT / "web" / "js" / "physics-bg.js").exists())
+        self.assertTrue((ROOT / "web" / "js" / "pomodoro.js").exists())
+        self.assertTrue((ROOT / "web" / "js" / "credits.js").exists())
+        self.assertTrue((ROOT / "web" / "novidades.html").exists())
+        changelog = json.loads((ROOT / "web" / "data" / "changelog.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(changelog["entries"]), 5)
 
         html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("https://accounts.google.com/gsi/client", html)
         self.assertIn('id="physics-bg-canvas"', html)
+        self.assertIn('id="pomo-mini-bar"', html)
         self.assertIn('rel="manifest"', html)
         self.assertIn("apple-mobile-web-app-capable", html)
         self.assertIn("apple-touch-icon", html)
 
         self.assertTrue((ROOT / "Abrir_EngFisica_macOS.command").exists())
+        self.assertTrue((ROOT / "Abrir_EngFisica_Linux.sh").exists())
         self.assertTrue((ROOT / "scripts" / "build_macos.sh").exists())
+        self.assertTrue((ROOT / "scripts" / "build_linux.sh").exists())
 
     def test_launcher_self_check(self):
         import sys

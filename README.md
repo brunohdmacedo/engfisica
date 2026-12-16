@@ -1,6 +1,6 @@
 # EngFísica Brasil
 
-Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **iPhone (iOS)** e **Android** para acompanhamento curricular, ementas, bibliografias, diagrama dinâmico de pré-requisitos, planejamento de estudos, Quadros de Optativas e vinculação com o **Google Agenda** para todos os cursos de **Engenharia Física** das universidades públicas do Brasil.
+Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **Linux**, **iPhone (iOS)** e **Android** para acompanhamento curricular, ementas, bibliografias, diagrama dinâmico de pré-requisitos, **Pomodoro com registro de tempo de estudos**, Quadros de Optativas e vinculação com o **Google Agenda** para todos os cursos de **Engenharia Física** das universidades públicas do Brasil.
 
 ---
 
@@ -11,7 +11,9 @@ Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **iPhone (iOS)
 - **Diagrama Dinâmico Interativo:** grafo SVG + HTML com pan, zoom, busca em destaque, foco em cadeia anterior/futura (*upstream*/*downstream*) e **Caminho Crítico**.
 - **Ementa, Livros, Cronograma e Horários:** checklist de tópicos estudados, bibliografia básica e complementar, plano semestral de 16 semanas e sugestão automática de horários livres sem conflito com as aulas.
 - **Limpeza & Atualização de Horários por Período:** ao mudar o período atual, conclui períodos anteriores, remove automaticamente horários de disciplinas já cursadas e gera a nova grade do período escolhido.
-- **Funciona 100% Offline + Backup `.json` entre Aparelhos:** Service Worker (`web/sw.js`) + Manifest PWA (`web/manifest.json`) + armazenamento local no navegador (`localStorage`) ou banco SQLite local no PC, com exportação/importação de backup `.json` na aba **Perfil & Segurança**.
+- **Pomodoro & Registro de Estudos:** cronômetro integrado às disciplinas (perfis 25/5/15, 50/10/20, 15/3/10 ou personalizado), alerta sonoro offline via Web Audio, mini-barra flutuante ao navegar entre telas, registro automático/manual de sessões em SQLite/`localStorage` e estatísticas por disciplina.
+- **Rodapé, Créditos, Datalog & Sobre o Autor:** rodapé completo no site e dentro dos aplicativos desktop/mobile, página e modal de Datalog alimentados por `web/data/changelog.json` (`web/novidades.html`) e seção *Sobre o autor* (**Bruno H. D. Macedo · Capivatech · AGPL-3.0**).
+- **Funciona 100% Offline + Backup `.json` entre Aparelhos:** Service Worker (`web/sw.js`) + Manifest PWA (`web/manifest.json`) + armazenamento local no navegador (`localStorage`) ou banco SQLite local no PC, com exportação/importação de backup `.json` (incluindo histórico do Pomodoro) na aba **Perfil & Segurança**.
 - **Login Seguro com Google (OAuth 2.0 + PKCE `S256`) + Google Agenda (quando online):** cookies `HttpOnly`, proteção CSRF (`X-CSRF-Token`), tokens criptografados no servidor, sincronização direta com Google Calendar API v3 e exportação `.ics` (RFC 5545) inclusive offline.
 
 ---
@@ -28,13 +30,18 @@ Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **iPhone (iOS)
 - **Gerar `.app` e `.dmg` nativos:** execute `./scripts/build_macos.sh` no macOS (ou baixe o artefato **`EngFisicaBrasil-macOS`** no GitHub Actions).
 - **Via PWA no Safari / Chrome / Edge:** com o app aberto, instale pelo menu *Arquivo → Adicionar ao Dock* (Safari) ou ícone **⊕ Instalar** (Chrome/Edge).
 
-### 3. 🍎 iPhone / iPad (iOS — 100% Offline como App na Tela de Início)
+### 3. 🐧 Linux (Offline Nativo Binário / `.deb` / `.tar.gz` / `.sh`)
+- **Uso imediato sem compilar:** execute `./Abrir_EngFisica_Linux.sh` na raiz do projeto.
+- **Gerar pacotes nativos:** execute `./scripts/build_linux.sh` (gera `dist/EngFisicaBrasil`, `dist/EngFisicaBrasil-Linux-x64.tar.gz` com atalho `.desktop` e `dist/EngFisicaBrasil-Linux-x64.deb`) ou baixe o artefato **`EngFisicaBrasil-Linux-x64`** no GitHub Actions.
+- Os dados ficam salvos localmente em `~/.engfisica-brasil/engfisica.db`.
+
+### 4. 🍎 iPhone / iPad (iOS — 100% Offline como App na Tela de Início)
 1. Publique o projeto no **GitHub Pages** (automático pelo workflow `.github/workflows/deploy-pages.yml` — funciona em HTTPS) ou acesse pelo Safari na rede local.
 2. Abra o link no **Safari** (na primeira abertura com internet, o Service Worker salva todas as páginas, grades, ementas e diagramas no aparelho).
 3. Toque no botão **Compartilhar (□↑)** → **Adicionar à Tela de Início** → **Adicionar**.
 4. Depois disso, o ícone **EngFísica** abre em tela cheia e funciona **100% sem internet (modo avião)** salvando tudo no aparelho.
 
-### 4. 🤖 Android (100% Offline como App Instalado)
+### 5. 🤖 Android (100% Offline como App Instalado)
 1. Abra o link do GitHub Pages (ou servidor local) no **Chrome** ou **Edge**.
 2. Toque em **📲 Instalar App Offline** (ou no menu **⋮ → Instalar aplicativo**).
 3. O app é instalado no celular e passa a funcionar integralmente offline.
@@ -52,7 +59,7 @@ git branch -M main
 git push -u origin main
 ```
 
-Para gerar e anexar automaticamente `EngFisicaBrasil.exe` (Windows) e `EngFisicaBrasil-macOS.dmg` (macOS) em **Releases**:
+Para gerar e anexar automaticamente `EngFisicaBrasil.exe` (Windows), `EngFisicaBrasil-macOS.dmg` (macOS) e `EngFisicaBrasil-Linux-x64.tar.gz` / `.deb` (Linux) em **Releases**:
 
 ```bash
 git tag v1.0.0
@@ -78,3 +85,11 @@ Conta demo pré-populada: `demo@engfisica.br` / `engfisica2026`.
 python3 -m unittest discover -s tests -v
 python3 launcher.py --check
 ```
+
+---
+
+## Créditos, Datalog & Sobre o Autor
+
+- **Autor:** [Bruno H. D. Macedo](https://brunohdmacedo.tech/) — Engenharia Física e mestrado em Física Aplicada · PPGFISA · UNILA · Foz do Iguaçu, Brasil
+- **Organização:** [Capivatech](https://capivatech.github.io/) · Código livre sob **AGPL-3.0** · Sem telemetria
+- **Datalog / Novidades:** `web/novidades.html` alimentado por `web/data/changelog.json`

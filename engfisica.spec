@@ -59,7 +59,7 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleDisplayName": "EngFísica Brasil",
             "CFBundleName": "EngFísica Brasil",
-            "CFBundleShortVersionString": "1.5.0",
+            "CFBundleShortVersionString": "1.9.0",
             "NSHighResolutionCapable": True,
         },
     )

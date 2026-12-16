@@ -12,7 +12,10 @@ Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **Linux**, **i
 - **Ementa, Livros, Cronograma e Horários:** checklist de tópicos estudados, bibliografia básica e complementar, plano semestral de 16 semanas e sugestão automática de horários livres sem conflito com as aulas.
 - **Limpeza & Atualização de Horários por Período:** ao mudar o período atual, conclui períodos anteriores, remove automaticamente horários de disciplinas já cursadas e gera a nova grade do período escolhido.
 - **Pomodoro & Registro de Estudos:** cronômetro integrado às disciplinas (perfis 25/5/15, 50/10/20, 15/3/10 ou personalizado), alerta sonoro offline via Web Audio, mini-barra flutuante ao navegar entre telas, registro automático/manual de sessões em SQLite/`localStorage` e estatísticas por disciplina.
-- **Rodapé, Créditos, Datalog & Sobre o Autor:** rodapé completo no site e dentro dos aplicativos desktop/mobile, página e modal de Datalog alimentados por `web/data/changelog.json` (`web/novidades.html`) e seção *Sobre o autor* (**Bruno H. D. Macedo · Capivatech · AGPL-3.0**).
+- **Mapa Interativo do Brasil (`#mapa`):** mapa vetorial 100% offline dos 27 estados com zoom suave nas cidades universitárias, galeria de fotos reais / logos oficiais dos campi e links oficiais de curso e ingresso.
+- **Mapa Mundi de Engenharia Física (`#mundo`):** 26 universidades de referência em 20 países e 6 continentes (15 graduações de denominação oficial exata e 11 equivalentes auditadas com justificativa), zoom automático por região, guia passo a passo de ingresso e fotos/logos offline.
+- **Dados, Egressos & Demografia (`#dados`):** painel interativo com vagas anuais, ativos, egressos acumulados, empresas/instituições de atuação (100% anônimo), gráficos de pizza e barras de gênero, cor/raça e tipo de ingresso por curso e universidade.
+- **Rodapé, Créditos, Datalog, Privacidade & Termos:** rodapé completo e menus responsivos unificados (desktop e gaveta mobile `☰ Menu`) em todas as páginas (`index.html`, `novidades.html`, `privacidade.html` e `termos.html`), alimentados por `web/data/changelog.json` (**Bruno H. D. Macedo · Capivatech · AGPL-3.0**).
 - **Funciona 100% Offline + Backup `.json` entre Aparelhos:** Service Worker (`web/sw.js`) + Manifest PWA (`web/manifest.json`) + armazenamento local no navegador (`localStorage`) ou banco SQLite local no PC, com exportação/importação de backup `.json` (incluindo histórico do Pomodoro) na aba **Perfil & Segurança**.
 - **Login Seguro com Google (OAuth 2.0 + PKCE `S256`) + Google Agenda (quando online):** cookies `HttpOnly`, proteção CSRF (`X-CSRF-Token`), tokens criptografados no servidor, sincronização direta com Google Calendar API v3 e exportação `.ics` (RFC 5545) inclusive offline.
 
@@ -51,19 +54,22 @@ Em **Perfil & Segurança → App Offline & Backup entre Dispositivos**, clique e
 
 ---
 
-## Como Enviar para o GitHub e Gerar os Executáveis
+## Como Enviar para o GitHub e Gerar os Executáveis (Windows, macOS, Linux e Web)
+
+Repositório oficial: **[github.com/brunohdmacedo/engfisica](https://github.com/brunohdmacedo/engfisica)**  
+Site Web/PWA (GitHub Pages): **[brunohdmacedo.github.io/engfisica](https://brunohdmacedo.github.io/engfisica/)**
 
 ```bash
-git remote add origin https://github.com/SEU_USUARIO/engfisica-brasil.git
+git remote add origin https://github.com/brunohdmacedo/engfisica.git
 git branch -M main
 git push -u origin main
 ```
 
-Para gerar e anexar automaticamente `EngFisicaBrasil.exe` (Windows), `EngFisicaBrasil-macOS.dmg` (macOS) e `EngFisicaBrasil-Linux-x64.tar.gz` / `.deb` (Linux) em **Releases**:
+Para gerar e anexar automaticamente `EngFisicaBrasil.exe` (Windows), `EngFisicaBrasil-macOS.dmg` / `.zip` (macOS) e `EngFisicaBrasil-Linux-x64.tar.gz` / `.deb` (Linux) em **Releases** via GitHub Actions:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag -a v1.9.0 -m "EngFísica Brasil v1.9.0 — Windows, macOS, Linux e Web/PWA Offline"
+git push origin v1.9.0
 ```
 
 E para ativar o site PWA gratuito (para instalar no **iPhone** e **Android**): no GitHub vá em **Settings → Pages → Source: GitHub Actions**.

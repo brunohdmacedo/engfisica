@@ -160,7 +160,7 @@ export function renderSiteFooterHtml() {
         <nav class="site-footer-col" aria-label="Rodapé: projeto">
           <h4>Projeto</h4>
           <ul>
-            <li><a href="https://bit.ly/47dlUt0" target="_blank" rel="noopener">Código no GitHub</a></li>
+            <li><a href="https://github.com/brunohdmacedo/engfisica" target="_blank" rel="noopener">Código no GitHub</a></li>
             <li><a href="./novidades.html">Novidades (histórico completo)</a></li>
             <li><button type="button" class="footer-link-btn" data-open-about="datalog">Abrir Datalog no app</button></li>
             <li><a href="./data/changelog.json" target="_blank" rel="noopener">Fonte changelog.json</a></li>

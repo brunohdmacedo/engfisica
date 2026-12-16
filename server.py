@@ -564,7 +564,16 @@ def load_google_oauth_config() -> dict:
         except Exception:
             file_cfg = {}
     client_id = (os.environ.get("GOOGLE_CLIENT_ID") or file_cfg.get("client_id") or "").strip()
-    client_secret = (os.environ.get("GOOGLE_CLIENT_SECRET") or file_cfg.get("client_secret") or "").strip()
+    client_secret = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+    if not client_secret:
+        enc_secret = (file_cfg.get("client_secret_enc") or "").strip()
+        if enc_secret:
+            try:
+                client_secret = decrypt_secret(enc_secret).strip()
+            except Exception:
+                client_secret = ""
+        elif file_cfg.get("client_secret"):
+            client_secret = str(file_cfg.get("client_secret") or "").strip()
     redirect_uri = (os.environ.get("GOOGLE_REDIRECT_URI") or file_cfg.get("redirect_uri") or "").strip()
     return {
         "configured": bool(client_id and client_secret),
@@ -576,9 +585,10 @@ def load_google_oauth_config() -> dict:
 
 def save_google_oauth_config(client_id: str, client_secret: str, redirect_uri: str = ""):
     cfg_file = get_data_dir() / "oauth_config.json"
+    clean_secret = client_secret.strip()
     payload = {
         "client_id": client_id.strip(),
-        "client_secret": client_secret.strip(),
+        "client_secret_enc": encrypt_secret(clean_secret) if clean_secret else "",
         "redirect_uri": redirect_uri.strip(),
     }
     cfg_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -827,12 +837,13 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; "
-            "script-src 'self'; "
+            "script-src 'self' https://accounts.google.com; "
+            "frame-src https://accounts.google.com; "
             "worker-src 'self'; "
             "manifest-src 'self'; "
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data: https://*.googleusercontent.com https://lh3.googleusercontent.com; "
-            "connect-src 'self' https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com; "
+            "connect-src 'self' https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://openidconnect.googleapis.com; "
             "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
         )
 
@@ -957,6 +968,7 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
                 HTTPStatus.OK,
                 {
                     "configured": cfg["configured"],
+                    "serverConfigured": cfg["configured"],
                     "redirectUri": self._redirect_uri(cfg),
                     "clientIdHint": hint,
                     "scopes": ["openid", "email", "profile", GOOGLE_CALENDAR_SCOPE],

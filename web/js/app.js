@@ -7,6 +7,7 @@ import { api, isBackendCached } from "./api.js";
 import { openAboutCreditsModal, renderAppFooterHtml } from "./credits.js";
 import { renderDiagramView } from "./diagram.js";
 import { renderSubjectDrawer } from "./drawer-subject.js";
+import { revokeGisSession, signInWithGooglePublic, syncScheduleWithGis } from "./google-auth.js";
 import { buildEnrichedCurriculum, computeMetrics } from "./graph.js";
 import { initPhysicsBackground } from "./physics-bg.js";
 import { pomodoroEngine, renderFloatingPomodoroBar, renderPomodoroView } from "./pomodoro.js";
@@ -138,29 +139,82 @@ async function loadCurrentUniversityState() {
   store.userState = await api.getState(store.user.id, uid);
 }
 
-function startGoogleOAuth({ calendar = true, mode = "login", next = "dashboard" } = {}) {
-  if (!store.googleStatus?.configured) {
-    openGoogleConfigModal({ autoContinueAfterSave: { calendar, mode, next } });
+async function startGoogleOAuth({ calendar = true, mode = "login", next = "dashboard" } = {}) {
+  if (store.isOffline || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+    showToast("Você está offline. Conecte-se à internet para entrar com o Google (ou use conta local offline).", "info");
     return;
   }
-  const params = new URLSearchParams({
-    calendar: calendar ? "1" : "0",
-    mode,
-    next,
-  });
-  window.location.href = `/api/auth/google/start?${params.toString()}`;
+
+  if (store.googleStatus?.serverConfigured && isBackendCached()) {
+    const params = new URLSearchParams({
+      calendar: calendar ? "1" : "0",
+      mode,
+      next,
+    });
+    window.location.href = `/api/auth/google/start?${params.toString()}`;
+    return;
+  }
+
+  if (store.googleStatus?.publicClientId) {
+    try {
+      showToast("Abrindo autorização segura do Google...", "info");
+      const res = await signInWithGooglePublic({
+        clientId: store.googleStatus.publicClientId,
+        includeCalendar: calendar,
+      });
+      store.user = await api.loginOrLinkGoogleLocal(res.profile, {
+        includeCalendar: res.hasCalendarScope,
+        currentUser: mode === "link" ? store.user : null,
+        universities: store.universities,
+      });
+      store.oauthError = "";
+      await loadCurrentUniversityState();
+      if (mode === "login") {
+        store.route = ROUTES.includes(next) ? next : "dashboard";
+        window.location.hash = `#${store.route}`;
+      }
+      showToast(
+        res.hasCalendarScope
+          ? `Conta Google (${store.user.name.split(" ")[0]}) e Google Agenda conectados!`
+          : `Conectado com Google (${store.user.name.split(" ")[0]})!`,
+        "success"
+      );
+      render();
+    } catch (err) {
+      showToast(err.message || "Falha ao autenticar com o Google.", "error");
+    }
+    return;
+  }
+
+  openGoogleConfigModal({ autoContinueAfterSave: { calendar, mode, next } });
 }
 
 async function runServerGoogleSync(semesterStart, weeks) {
   const univ = activeUniversity();
   try {
     showToast("Sincronizando grade com seu Google Agenda...", "info");
-    const res = await api.syncGoogleCalendarServer({
-      universityId: univ.id,
-      semesterStart,
-      weeks,
-    });
-    showToast(`Google Agenda atualizado: ${res.created} criado(s), ${res.updated} atualizado(s)!`, "success");
+    if (store.googleStatus?.serverConfigured && isBackendCached()) {
+      const res = await api.syncGoogleCalendarServer({
+        universityId: univ.id,
+        semesterStart,
+        weeks,
+      });
+      showToast(`Google Agenda atualizado: ${res.created} criado(s), ${res.updated} atualizado(s)!`, "success");
+      return;
+    }
+    if (store.googleStatus?.publicClientId) {
+      const res = await syncScheduleWithGis({
+        clientId: store.googleStatus.publicClientId,
+        schedule: store.userState.schedule || [],
+        universityId: univ.id,
+        universityName: univ.acronym,
+        semesterStart,
+        weeks,
+      });
+      showToast(`Google Agenda atualizado: ${res.created} criado(s), ${res.updated} atualizado(s)!`, "success");
+      return;
+    }
+    throw new Error("Conecte sua conta Google antes de sincronizar.");
   } catch (err) {
     showToast(err.message, "error");
   }
@@ -168,7 +222,8 @@ async function runServerGoogleSync(semesterStart, weeks) {
 
 async function revokeGoogleAccess() {
   try {
-    const res = await api.revokeGoogle();
+    revokeGisSession();
+    const res = await api.revokeGoogle(store.user?.id);
     if (res.user) store.user = res.user;
     showToast("Conta Google desvinculada e tokens revogados com segurança.", "info");
     render();
@@ -856,7 +911,7 @@ function openGoogleConfigModal(opts = {}) {
       </div>
       <div class="field">
         <label for="gcfg-secret">Google Client Secret</label>
-        <input id="gcfg-secret" type="password" class="input mono" required placeholder="GOCSPX-..." />
+        <input id="gcfg-secret" type="password" class="input mono" required placeholder="Sua chave secreta OAuth do Google" />
       </div>
       <div id="gcfg-err" class="small" style="color:var(--danger);display:none;"></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">

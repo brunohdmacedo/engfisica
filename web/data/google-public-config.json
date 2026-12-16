@@ -1,0 +1,10 @@
+{
+  "clientId": "421562123833-cjaqfub6jv5rlaohi1ic4af6ggcu621c.apps.googleusercontent.com",
+  "mode": "gis_public",
+  "scopes": [
+    "openid",
+    "email",
+    "profile",
+    "https://www.googleapis.com/auth/calendar.events"
+  ]
+}

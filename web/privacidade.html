@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Política de Privacidade — EngFísica Brasil</title>
+  <meta name="description" content="Política de Privacidade e Uso de Dados do EngFísica Brasil (inclui uso limitado das APIs do Google e Google Agenda)." />
+  <meta name="theme-color" content="#080d1a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <canvas id="physics-bg-canvas" class="physics-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="novidades-shell">
+    <header class="novidades-topbar">
+      <div class="novidades-topbar-inner">
+        <a href="./" class="brand-box" style="padding:0;text-decoration:none;color:inherit;">
+          <div class="brand-logo">
+            <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#38bdf8" stroke-width="4" transform="rotate(30 32 32)"/>
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#818cf8" stroke-width="4" transform="rotate(-30 32 32)"/>
+              <circle cx="32" cy="32" r="5" fill="#38bdf8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">EngFísica Brasil</div>
+            <div class="brand-sub">Política de Privacidade</div>
+          </div>
+        </a>
+
+        <nav class="novidades-nav" aria-label="Navegação">
+          <a href="./" class="btn btn-sm">Início</a>
+          <a href="./novidades.html" class="btn btn-sm">📋 Datalog</a>
+          <button type="button" class="btn btn-sm" id="priv-theme-btn">🌓 Tema</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="novidades-main">
+      <div class="section-head" style="margin-bottom:20px;">
+        <h1 class="section-heading">Política de Privacidade</h1>
+        <p class="muted" style="margin:6px 0 0;">
+          Última atualização: <span class="mono">2026-12-15</span> · EngFísica Brasil (Capivatech · licença AGPL-3.0).
+        </p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">1. Sem telemetria e armazenamento local (offline-first)</h2>
+          <p class="muted" style="margin:0;">
+            O <strong>EngFísica Brasil</strong> não utiliza rastreadores, cookies de publicidade nem serviços de análise de terceiros.
+            Todo o progresso acadêmico (disciplinas cursadas, notas, ementas marcadas, horários, optativas e registros do Pomodoro) é armazenado exclusivamente no dispositivo do próprio estudante — no banco local <span class="mono">SQLite</span> (nos aplicativos Windows, macOS e Linux) ou no <span class="mono">localStorage</span> do navegador (no site e PWA offline).
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">2. Uso das APIs do Google (Login e Google Agenda)</h2>
+          <p class="muted" style="margin:0 0 8px;">
+            O login com o Google é opcional. Quando autorizado pelo usuário, o aplicativo solicita apenas os escopos mínimos necessários:
+          </p>
+          <ul class="datalog-items">
+            <li><span class="mono">openid</span>, <span class="mono">email</span> e <span class="mono">profile</span>: usados exclusivamente para exibir seu nome, e-mail e foto de perfil dentro do aplicativo.</li>
+            <li><span class="mono">https://www.googleapis.com/auth/calendar.events</span> (opcional): usado exclusivamente quando você clica em sincronizar sua grade de aulas e blocos de estudo com o seu próprio Google Agenda. O aplicativo não lê, não vende nem compartilha outros compromissos da sua agenda.</li>
+          </ul>
+          <p class="muted" style="margin:10px 0 0;">
+            O uso e a transferência de informações recebidas das APIs do Google pelo EngFísica Brasil seguem rigorosamente a
+            <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de Dados do Usuário dos Serviços de API do Google (Google API Services User Data Policy)</a>,
+            incluindo os requisitos de <strong>Uso Limitado (Limited Use)</strong>.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">3. Segurança dos tokens e revogação</h2>
+          <p class="muted" style="margin:0;">
+            Na versão web (GitHub Pages), o token de acesso do Google permanece apenas na memória temporária da aba e nunca é gravado em servidores externos. Na versão desktop local (Windows, macOS e Linux), credenciais e tokens são criptografados localmente em disco com permissão restrita ao usuário. Você pode revogar o acesso a qualquer momento na aba <strong>Perfil &amp; Segurança</strong> do aplicativo ou diretamente em
+            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">4. Contato do responsável</h2>
+          <p class="muted" style="margin:0;">
+            <strong>Bruno H. D. Macedo</strong> · Engenharia Física e mestrado em Física Aplicada · PPGFISA · UNILA · Foz do Iguaçu, Brasil.<br>
+            E-mail: <a href="mailto:brunohdmacedo@gmail.com">brunohdmacedo@gmail.com</a> · Site: <a href="https://brunohdmacedo.tech/" target="_blank" rel="noopener">brunohdmacedo.tech</a> · <a href="https://capivatech.github.io/" target="_blank" rel="noopener">Capivatech</a>.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="novidades-footer">
+      <span>
+        © <span id="priv-ano">2026</span>
+        <a href="https://capivatech.github.io/" target="_blank" rel="noopener">Capivatech</a>
+        por
+        <a href="https://brunohdmacedo.tech/" target="_blank" rel="noopener">Bruno H. D. Macedo</a>.
+        Código livre sob AGPL-3.0.
+      </span>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/privacidade.js"></script>
+</body>
+</html>

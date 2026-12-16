@@ -5,6 +5,8 @@
  * - Static Mode fallback: localStorage when /api/health is unreachable.
  */
 
+import { loadPublicGoogleConfig, maskClientId } from "./google-auth.js";
+
 const LOCAL_TOKEN_KEY = "engfisica_local_token";
 const LOCAL_USERS_KEY = "engfisica_local_users_v1";
 const LOCAL_STATE_PREFIX = "engfisica_local_state_v1_";
@@ -187,17 +189,82 @@ export const api = {
   },
 
   async getGoogleStatus() {
-    const hasBackend = await checkBackend();
+    const [hasBackend, publicCfg] = await Promise.all([checkBackend(), loadPublicGoogleConfig()]);
+    const publicClientId = publicCfg.clientId || "";
     if (!hasBackend) {
       return {
-        configured: false,
+        configured: Boolean(publicClientId),
+        serverConfigured: false,
+        authMode: publicClientId ? "gis_public" : "none",
+        publicClientId,
         redirectUri: `${window.location.origin}/api/auth/google/callback`,
-        clientIdHint: "",
-        scopes: ["openid", "email", "profile", "https://www.googleapis.com/auth/calendar.events"],
-        securityFeatures: ["Modo estático local (inicie server.py para Google OAuth PKCE completo)"],
+        clientIdHint: maskClientId(publicClientId),
+        scopes: publicCfg.scopes?.length
+          ? publicCfg.scopes
+          : ["openid", "email", "profile", "https://www.googleapis.com/auth/calendar.events"],
+        securityFeatures: [
+          "Google Identity Services (OAuth 2.0 sem Client Secret)",
+          "Token mantido apenas em memória",
+          "Dados salvos localmente no dispositivo",
+        ],
       };
     }
-    return apiFetch("/api/auth/google/status");
+    const status = await apiFetch("/api/auth/google/status");
+    const serverConfigured = Boolean(status.serverConfigured ?? status.configured);
+    return {
+      ...status,
+      serverConfigured,
+      publicClientId,
+      configured: Boolean(serverConfigured || publicClientId),
+      authMode: serverConfigured ? "server_pkce" : (publicClientId ? "gis_public" : "none"),
+      clientIdHint: status.clientIdHint || maskClientId(publicClientId),
+    };
+  },
+
+  async loginOrLinkGoogleLocal(profile, { includeCalendar = true, currentUser = null, universities = [] } = {}) {
+    await ensureLocalDemoUser(universities);
+    const users = loadLocalUsers();
+    const email = (profile.email || "").trim().toLowerCase();
+    let idx = currentUser
+      ? users.findIndex((u) => u.id === currentUser.id)
+      : users.findIndex((u) => (profile.sub && u.google_sub === profile.sub) || (email && u.email === email));
+
+    if (idx >= 0) {
+      users[idx] = {
+        ...users[idx],
+        name: profile.name || users[idx].name,
+        avatar_url: profile.picture || users[idx].avatar_url || "",
+        google_sub: profile.sub || users[idx].google_sub || "",
+        google_connected: true,
+        google_calendar_scope: Boolean(includeCalendar || users[idx].google_calendar_scope),
+      };
+    } else {
+      const created = {
+        id: Date.now(),
+        name: profile.name || "Estudante EngFísica",
+        email: email || `google_${Date.now()}@engfisica.br`,
+        passwordHash: "",
+        university_id: universities[0]?.id || "ufscar",
+        emphasis: "Geral",
+        current_period: 1,
+        weekly_study_goal: 20,
+        preferred_slots: ["manha", "tarde", "noite"],
+        google_client_id: "",
+        google_sub: profile.sub || "",
+        avatar_url: profile.picture || "",
+        auth_provider: "google",
+        google_connected: true,
+        google_calendar_scope: Boolean(includeCalendar),
+        created_at: new Date().toISOString(),
+      };
+      users.push(created);
+      idx = users.length - 1;
+    }
+
+    saveLocalUsers(users);
+    setToken(`local_${users[idx].id}`);
+    const { passwordHash, ...safe } = users[idx];
+    return safe;
   },
 
   async saveGoogleConfig(clientId, clientSecret) {
@@ -310,8 +377,20 @@ export const api = {
     return { ok: true };
   },
 
-  async revokeGoogle() {
-    return apiFetch("/api/auth/google/revoke", { method: "POST", body: "{}" });
+  async revokeGoogle(userId) {
+    const hasBackend = await checkBackend();
+    if (hasBackend) {
+      return apiFetch("/api/auth/google/revoke", { method: "POST", body: "{}" });
+    }
+    const users = loadLocalUsers();
+    const idx = users.findIndex((u) => u.id === userId);
+    if (idx >= 0) {
+      users[idx] = { ...users[idx], google_connected: false, google_calendar_scope: false };
+      saveLocalUsers(users);
+      const { passwordHash, ...safe } = users[idx];
+      return { ok: true, user: safe };
+    }
+    return { ok: true };
   },
 
   async syncGoogleCalendarServer(payload) {

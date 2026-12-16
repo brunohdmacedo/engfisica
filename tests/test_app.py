@@ -162,7 +162,8 @@ class TestServerSecurityAndOAuth(unittest.TestCase):
         self.assertEqual(hdrs.get("X-Content-Type-Options"), "nosniff")
         self.assertIn("Content-Security-Policy", hdrs)
         self.assertIn("frame-ancestors 'none'", hdrs.get("Content-Security-Policy"))
-        self.assertIn("script-src 'self';", hdrs.get("Content-Security-Policy"))
+        self.assertIn("script-src 'self' https://accounts.google.com;", hdrs.get("Content-Security-Policy"))
+        self.assertIn("frame-src https://accounts.google.com;", hdrs.get("Content-Security-Policy"))
         self.assertIn("worker-src 'self';", hdrs.get("Content-Security-Policy"))
 
         st_man, man_raw, _ = self.req("GET", "/manifest.json")
@@ -555,14 +556,18 @@ class TestPackagingAndLauncher(unittest.TestCase):
         for asset in (
             "./js/app.js",
             "./js/api.js",
+            "./js/google-auth.js",
             "./js/physics-bg.js",
             "./js/pomodoro.js",
             "./js/credits.js",
             "./js/novidades.js",
+            "./js/privacidade.js",
             "./novidades.html",
+            "./privacidade.html",
             "./data/catalog.json",
             "./data/universities.json",
             "./data/changelog.json",
+            "./data/google-public-config.json",
             "./css/styles.css",
         ):
             self.assertIn(asset, sw_js)
@@ -570,7 +575,13 @@ class TestPackagingAndLauncher(unittest.TestCase):
         self.assertTrue((ROOT / "web" / "js" / "physics-bg.js").exists())
         self.assertTrue((ROOT / "web" / "js" / "pomodoro.js").exists())
         self.assertTrue((ROOT / "web" / "js" / "credits.js").exists())
+        self.assertTrue((ROOT / "web" / "js" / "google-auth.js").exists())
         self.assertTrue((ROOT / "web" / "novidades.html").exists())
+        self.assertTrue((ROOT / "web" / "privacidade.html").exists())
+        pub_cfg = json.loads((ROOT / "web" / "data" / "google-public-config.json").read_text(encoding="utf-8"))
+        self.assertTrue(pub_cfg["clientId"].endswith(".apps.googleusercontent.com"))
+        self.assertNotIn("clientSecret", pub_cfg)
+        self.assertNotIn("client_secret", pub_cfg)
         changelog = json.loads((ROOT / "web" / "data" / "changelog.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(changelog["entries"]), 5)
 
@@ -586,6 +597,37 @@ class TestPackagingAndLauncher(unittest.TestCase):
         self.assertTrue((ROOT / "Abrir_EngFisica_Linux.sh").exists())
         self.assertTrue((ROOT / "scripts" / "build_macos.sh").exists())
         self.assertTrue((ROOT / "scripts" / "build_linux.sh").exists())
+
+    def test_oauth_config_encrypted_at_rest_and_no_secret_in_repo(self):
+        import sys
+        sys.path.insert(0, str(ROOT))
+        import server as srv
+
+        old_db = os.environ.get("ENGFISICA_DB_PATH")
+        old_secret_env = os.environ.pop("GOOGLE_CLIENT_SECRET", None)
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["ENGFISICA_DB_PATH"] = str(Path(tmp) / "enc.db")
+            srv.save_google_oauth_config("demo-cid.apps.googleusercontent.com", "SECRET-TEST-VALUE-999")
+            raw_text = (Path(tmp) / "oauth_config.json").read_text(encoding="utf-8")
+            self.assertIn("client_secret_enc", raw_text)
+            self.assertNotIn("SECRET-TEST-VALUE-999", raw_text)
+            loaded = srv.load_google_oauth_config()
+            self.assertTrue(loaded["configured"])
+            self.assertEqual(loaded["client_secret"], "SECRET-TEST-VALUE-999")
+        if old_db is not None:
+            os.environ["ENGFISICA_DB_PATH"] = old_db
+        else:
+            os.environ.pop("ENGFISICA_DB_PATH", None)
+        if old_secret_env is not None:
+            os.environ["GOOGLE_CLIENT_SECRET"] = old_secret_env
+
+        # Ensure no Google OAuth Client Secret prefix exists in tracked repo files
+        for rel in ("web", "server.py", "launcher.py", "README.md", ".github"):
+            target = ROOT / rel
+            files = [target] if target.is_file() else [p for p in target.rglob("*") if p.is_file() and p.suffix in (".html", ".js", ".css", ".json", ".py", ".md", ".yml")]
+            for f in files:
+                content = f.read_text(encoding="utf-8", errors="ignore")
+                self.assertNotIn("GOCSPX-", content, f"Secret pattern found in {f}")
 
     def test_launcher_self_check(self):
         import sys

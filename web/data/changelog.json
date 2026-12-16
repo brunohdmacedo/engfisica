@@ -4,6 +4,17 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.6",
+      "date": "2026-12-15",
+      "title": "Login Google público no GitHub Pages, cofre criptografado e privacidade",
+      "scopes": ["app", "site"],
+      "items": [
+        "Site e PWA: login com Google e sincronização com Google Agenda via Google Identity Services sob demanda usando apenas o Client ID público (sem Client Secret no repositório).",
+        "App Desktop: chave secreta OAuth local agora armazenada criptografada em disco (client_secret_enc + chmod 0600, fora do Git).",
+        "Site: nova página de Política de Privacidade (privacidade.html) compatível com a verificação OAuth do Google."
+      ]
+    },
+    {
       "version": "v1.5",
       "date": "2026-12-15",
       "title": "Pomodoro de estudos, suporte Linux, Datalog e Sobre o autor",

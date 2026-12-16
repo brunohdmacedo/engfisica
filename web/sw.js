@@ -1,18 +1,21 @@
 /* EngFísica Brasil — Offline-First Service Worker */
 
-const CACHE_NAME = "engfisica-brasil-v4";
+const CACHE_NAME = "engfisica-brasil-v5";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./novidades.html",
+  "./privacidade.html",
   "./manifest.json",
   "./css/styles.css",
   "./js/app.js",
   "./js/api.js",
+  "./js/google-auth.js",
   "./js/physics-bg.js",
   "./js/pomodoro.js",
   "./js/credits.js",
   "./js/novidades.js",
+  "./js/privacidade.js",
   "./js/graph.js",
   "./js/scheduler.js",
   "./js/calendar.js",
@@ -22,6 +25,7 @@ const PRECACHE_URLS = [
   "./data/catalog.json",
   "./data/universities.json",
   "./data/changelog.json",
+  "./data/google-public-config.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",

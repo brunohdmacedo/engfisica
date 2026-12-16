@@ -1,0 +1,19 @@
+{
+  "appId": "br.engfisica.app",
+  "appName": "EngFísica Brasil",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#080d1a",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "scrollEnabled": true
+  }
+}

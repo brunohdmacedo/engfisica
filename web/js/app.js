@@ -459,8 +459,8 @@ function openPwaInstallModal() {
         <div class="small muted">• Instale <span class="mono">EngFisicaBrasil-Linux-x64.deb</span> (<span class="mono">sudo dpkg -i EngFisicaBrasil-Linux-x64.deb</span>), extraia o <span class="mono">.tar.gz</span> ou execute <span class="mono">./Abrir_EngFisica_Linux.sh</span>.</div>
       </div>
       <div class="card" style="padding:11px;${isIOS ? "border-color:var(--primary);" : ""}">
-        <strong>🍎 iPhone / iPad (iOS) &amp; 🤖 Android</strong>
-        <div class="small muted">• <strong>iOS Safari:</strong> Compartilhar (□↑) → <strong>Adicionar à Tela de Início</strong>.<br>• <strong>Android Chrome/Edge:</strong> menu <strong>⋮</strong> → <strong>Instalar aplicativo</strong>.</div>
+        <strong>🤖 Android (.apk) &amp; 🍎 iPhone / iPad (iOS .ipa / PWA)</strong>
+        <div class="small muted">• <strong>Android Nativo:</strong> baixe <span class="mono">EngFisicaBrasil-*-Android.apk</span> em GitHub Releases e toque para instalar (ou instale via Chrome → <strong>⋮ → Instalar aplicativo</strong>).<br>• <strong>iOS (iPhone/iPad):</strong> instale em 1 toque no Safari (<strong>Compartilhar □↑ → Adicionar à Tela de Início</strong>) ou baixe <span class="mono">iOS-unsigned.ipa</span> (AltStore/Sideloadly) / <span class="mono">iOS-Xcode.zip</span> em Releases.</div>
       </div>
     </div>
     <div style="text-align:right;">

@@ -43,6 +43,7 @@ export function renderAuthView(container, ctx) {
   const mode = ui.authTab || "login";
   const gConfigured = Boolean(googleStatus?.configured);
   const changelogEntries = changelog?.entries || [];
+  const latestVersion = changelogEntries[0]?.version || "v1.11";
 
   container.innerHTML = `
     <div class="auth-site-wrap">
@@ -236,12 +237,13 @@ export function renderAuthView(container, ctx) {
         <span id="plataformas" aria-hidden="true"></span>
         <div class="section-head" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
           <div>
-            <h2 class="section-heading">⬇️ Downloads — Windows, macOS, Linux, Celular &amp; Código-Fonte</h2>
-            <p class="muted" style="margin:6px 0 0;">Aplicativo livre (AGPL-3.0), 100% offline-first e sem telemetria. Escolha o seu sistema operacional:</p>
+            <h2 class="section-heading">⬇️ Downloads — Windows, macOS, Linux, Android &amp; iOS <span class="badge badge-completed" style="vertical-align:middle;margin-left:6px;">${esc(latestVersion)}</span></h2>
+            <p class="muted" style="margin:6px 0 0;">Aplicativo livre (AGPL-3.0), 100% offline-first e sem telemetria. A versão da Release acompanha automaticamente o Datalog (<span class="mono">${esc(latestVersion)}</span>):</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📦 Todos os Lançamentos (Releases)</a>
-            <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Últimos Builds (Actions)</a>
+            <a href="https://github.com/brunohdmacedo/engfisica/releases/latest" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📦 Baixar Release ${esc(latestVersion)}</a>
+            <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-sm">📚 Todas as Versões</a>
+            <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Builds (Actions)</a>
           </div>
         </div>
 
@@ -249,35 +251,55 @@ export function renderAuthView(container, ctx) {
           <article class="card platform-card download-card">
             <div class="platform-icon">🪟</div>
             <h3>Windows 11 / 10 (64-bit)</h3>
-            <p class="small muted">Executável independente <span class="mono">EngFisicaBrasil.exe</span> e pacote <span class="mono">.zip</span> com SQLite local em <span class="mono">%APPDATA%\EngFisicaBrasil</span> e Pomodoro offline.</p>
+            <p class="small muted">Executável independente <span class="mono">EngFisicaBrasil.exe</span> e pacote <span class="mono">EngFisicaBrasil-${esc(latestVersion)}-Windows-x64.zip</span> com SQLite local em <span class="mono">%APPDATA%\EngFisicaBrasil</span>.</p>
             <div class="small muted" style="margin-top:6px;">Se o Windows SmartScreen exibir aviso por ser software livre sem certificado pago, clique em <strong>Mais informações → Executar assim mesmo</strong>.</div>
             <div class="download-actions">
-              <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .exe / .zip</a>
-              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Build Actions</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/releases/latest" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .exe / .zip</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Actions</a>
             </div>
           </article>
 
           <article class="card platform-card download-card">
             <div class="platform-icon">🍏</div>
             <h3>macOS (Apple Silicon &amp; Intel)</h3>
-            <p class="small muted">Instalador <span class="mono">EngFisicaBrasil-macOS.dmg</span>, pacote <span class="mono">EngFisicaBrasil.app</span> ou inicializador imediato <span class="mono">Abrir_EngFisica_macOS.command</span>.</p>
+            <p class="small muted">Instalador <span class="mono">EngFisicaBrasil-${esc(latestVersion)}-macOS.dmg</span>, pacote <span class="mono">.zip</span> (<span class="mono">EngFisicaBrasil.app</span>) ou <span class="mono">Abrir_EngFisica_macOS.command</span>.</p>
             <div class="download-actions">
-              <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .dmg / .zip</a>
-              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Build Actions</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/releases/latest" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .dmg / .zip</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Actions</a>
             </div>
           </article>
 
           <article class="card platform-card download-card">
             <div class="platform-icon">🐧</div>
             <h3>Linux (x64 · .deb &amp; .tar.gz)</h3>
-            <p class="small muted">Pacote <span class="mono">EngFisicaBrasil-Linux-x64.deb</span> (Ubuntu/Debian), <span class="mono">.tar.gz</span> com atalho <span class="mono">.desktop</span> e script <span class="mono">Abrir_EngFisica_Linux.sh</span>.</p>
+            <p class="small muted">Pacote <span class="mono">EngFisicaBrasil-${esc(latestVersion)}-Linux-x64.deb</span> (Ubuntu/Debian), <span class="mono">.tar.gz</span> com atalho <span class="mono">.desktop</span> e <span class="mono">Abrir_EngFisica_Linux.sh</span>.</p>
             <div class="cmd-copy-row" style="margin-top:8px;">
-              <code class="cmd-code">sudo dpkg -i EngFisicaBrasil-Linux-x64.deb</code>
-              <button type="button" class="btn btn-sm" data-copy-cmd="sudo dpkg -i EngFisicaBrasil-Linux-x64.deb">📋 Copiar</button>
+              <code class="cmd-code">sudo dpkg -i EngFisicaBrasil-${esc(latestVersion)}-Linux-x64.deb</code>
+              <button type="button" class="btn btn-sm" data-copy-cmd="sudo dpkg -i EngFisicaBrasil-${escAttr(latestVersion)}-Linux-x64.deb">📋 Copiar</button>
             </div>
             <div class="download-actions">
-              <a href="https://github.com/brunohdmacedo/engfisica/releases" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .deb / .tar.gz</a>
-              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Build Actions</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/releases/latest" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .deb / .tar.gz</a>
+              <a href="https://github.com/brunohdmacedo/engfisica/actions/workflows/build-desktop.yml" target="_blank" rel="noopener" class="btn btn-sm">⚙️ Actions</a>
+            </div>
+          </article>
+
+          <article class="card platform-card download-card">
+            <div class="platform-icon">🤖</div>
+            <h3>Android (.apk Offline)</h3>
+            <p class="small muted">Aplicativo nativo <span class="mono">EngFisicaBrasil-${esc(latestVersion)}-Android.apk</span> (Capacitor, 100% offline). Baixe no celular e toque para instalar ativando <em>Instalar apps desconhecidos</em> (ou instale como PWA pelo Chrome).</p>
+            <div class="download-actions">
+              <a href="https://github.com/brunohdmacedo/engfisica/releases/latest" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .apk</a>
+              <button type="button" class="btn btn-sm" data-open-install="1">📲 Instalar PWA</button>
+            </div>
+          </article>
+
+          <article class="card platform-card download-card">
+            <div class="platform-icon">🍎</div>
+            <h3>iPhone &amp; iPad (iOS · .ipa / PWA)</h3>
+            <p class="small muted"><strong>Opção rápida (1 toque):</strong> abra no Safari → Compartilhar (□↑) → <strong>Adicionar à Tela de Início</strong> (100% offline). <strong>Nativo:</strong> <span class="mono">EngFisicaBrasil-${esc(latestVersion)}-iOS-unsigned.ipa</span> (AltStore / Sideloadly) ou <span class="mono">iOS-Xcode.zip</span>.</p>
+            <div class="download-actions">
+              <a href="https://github.com/brunohdmacedo/engfisica/releases/latest" target="_blank" rel="noopener" class="btn btn-primary btn-sm">⬇️ Baixar .ipa / Xcode</a>
+              <button type="button" class="btn btn-sm" data-open-install="1">📲 Guia Safari</button>
             </div>
           </article>
         </div>

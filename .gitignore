@@ -10,3 +10,7 @@ dist/
 .venv/
 *.zip
 .DS_Store
+mobile/node_modules/
+mobile/www/
+mobile/android/
+mobile/ios/

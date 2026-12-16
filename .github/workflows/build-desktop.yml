@@ -1,13 +1,9 @@
-name: Build Desktop Offline (Windows, macOS & Linux)
+name: Build & Release (Windows, macOS, Linux, Android & iOS)
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags:
-      - "v*"
-  release:
-    types: [published]
 
 permissions:
   contents: write
@@ -15,11 +11,25 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      semver: ${{ steps.ver.outputs.semver }}
+      version_code: ${{ steps.ver.outputs.version_code }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Read Version from Datalog (web/data/changelog.json)
+        id: ver
+        run: |
+          VER=$(python scripts/get_version.py --tag)
+          SEMVER=$(python scripts/get_version.py --semver)
+          CODE=$(python scripts/get_version.py --code)
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "semver=${SEMVER}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${CODE}" >> "$GITHUB_OUTPUT"
+          echo "Datalog Release Version: ${VER} (semver=${SEMVER}, code=${CODE})"
       - name: Run Automated Dataset, Security, OAuth & PWA Tests
         run: python -m unittest discover -s tests -v
       - name: Smoke Test Launcher
@@ -41,35 +51,29 @@ jobs:
         run: dist\EngFisicaBrasil.exe --check
       - name: Package Windows Release Zip
         shell: pwsh
+        env:
+          APP_VER: ${{ needs.test.outputs.version }}
         run: |
           New-Item -ItemType Directory -Force -Path release-win | Out-Null
           Copy-Item dist\EngFisicaBrasil.exe release-win\
           Copy-Item .env.example release-win\.env.example
           @"
-          EngFisica Brasil - Versao Windows 11 Offline (.exe)
-          ====================================================
+          EngFisica Brasil $env:APP_VER - Versao Windows 11 Offline (.exe)
+          ================================================================
 
           1. De um duplo clique em EngFisicaBrasil.exe (funciona 100% sem internet).
-          2. O aplicativo iniciara o servidor local e abrira automaticamente no navegador.
-          3. Seus dados (progresso, notas e horarios) ficam salvos em %APPDATA%\EngFisicaBrasil\engfisica.db.
-          4. Para testar rapidamente sem criar conta, use:
-             Conta Demo: demo@engfisica.br / engfisica2026
+          2. Se o Windows SmartScreen exibir aviso, clique em Mais informacoes -> Executar assim mesmo.
+          3. Seus dados ficam salvos em %APPDATA%\EngFisicaBrasil\engfisica.db.
+          4. Conta Demo: demo@engfisica.br / engfisica2026
           "@ | Set-Content -Encoding UTF8 release-win\LEIA-ME.txt
-          Compress-Archive -Path release-win\* -DestinationPath EngFisicaBrasil-Windows-x64.zip -Force
-      - name: Upload Windows .exe Artifact
+          Compress-Archive -Path release-win\* -DestinationPath "EngFisicaBrasil-$env:APP_VER-Windows-x64.zip" -Force
+      - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: EngFisicaBrasil-Windows-x64
           path: |
             dist/EngFisicaBrasil.exe
-            EngFisicaBrasil-Windows-x64.zip
-      - name: Publish Windows Release Assets (on v* tag)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/EngFisicaBrasil.exe
-            EngFisicaBrasil-Windows-x64.zip
+            EngFisicaBrasil-${{ needs.test.outputs.version }}-Windows-x64.zip
 
   build-macos:
     needs: test
@@ -82,25 +86,20 @@ jobs:
       - name: Install PyInstaller & Pillow
         run: python3 -m pip install --upgrade pip pyinstaller pillow
       - name: Build EngFisicaBrasil.app & .dmg
+        env:
+          APP_VER: ${{ needs.test.outputs.version }}
         run: |
           python3 -m PyInstaller --clean --noconfirm engfisica.spec
           dist/EngFisicaBrasil.app/Contents/MacOS/EngFisicaBrasil --check
-          hdiutil create -volname "EngFisica Brasil" -srcfolder dist/EngFisicaBrasil.app -ov -format UDZO EngFisicaBrasil-macOS.dmg
-          zip -r EngFisicaBrasil-macOS.zip dist/EngFisicaBrasil.app .env.example
+          hdiutil create -volname "EngFisica Brasil" -srcfolder dist/EngFisicaBrasil.app -ov -format UDZO "EngFisicaBrasil-${APP_VER}-macOS.dmg"
+          zip -r -q "EngFisicaBrasil-${APP_VER}-macOS.zip" dist/EngFisicaBrasil.app .env.example
       - name: Upload macOS Artifact
         uses: actions/upload-artifact@v4
         with:
           name: EngFisicaBrasil-macOS
           path: |
-            EngFisicaBrasil-macOS.dmg
-            EngFisicaBrasil-macOS.zip
-      - name: Publish macOS Release Assets (on v* tag)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            EngFisicaBrasil-macOS.dmg
-            EngFisicaBrasil-macOS.zip
+            EngFisicaBrasil-${{ needs.test.outputs.version }}-macOS.dmg
+            EngFisicaBrasil-${{ needs.test.outputs.version }}-macOS.zip
 
   build-linux:
     needs: test
@@ -111,21 +110,96 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build Linux Offline Packages (.tar.gz & .deb)
+        env:
+          APP_VER: ${{ needs.test.outputs.version }}
         run: |
           chmod +x scripts/build_linux.sh Abrir_EngFisica_Linux.sh
           ./scripts/build_linux.sh
+          cp dist/EngFisicaBrasil-Linux-x64.tar.gz "dist/EngFisicaBrasil-${APP_VER}-Linux-x64.tar.gz"
+          cp dist/EngFisicaBrasil-Linux-x64.deb "dist/EngFisicaBrasil-${APP_VER}-Linux-x64.deb"
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: EngFisicaBrasil-Linux-x64
           path: |
-            dist/EngFisicaBrasil
-            dist/EngFisicaBrasil-Linux-x64.tar.gz
-            dist/EngFisicaBrasil-Linux-x64.deb
-      - name: Publish Linux Release Assets (on v* tag)
-        if: startsWith(github.ref, 'refs/tags/v')
+            dist/EngFisicaBrasil-${{ needs.test.outputs.version }}-Linux-x64.tar.gz
+            dist/EngFisicaBrasil-${{ needs.test.outputs.version }}-Linux-x64.deb
+
+  build-android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow for Android Launcher Icons
+        run: python3 -m pip install --upgrade pip pillow
+      - name: Build Android Offline APK
+        run: |
+          chmod +x scripts/build_android.sh
+          ./scripts/build_android.sh
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EngFisicaBrasil-Android
+          path: dist/EngFisicaBrasil-${{ needs.test.outputs.version }}-Android.apk
+
+  build-ios:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow for iOS AppIcon
+        run: python3 -m pip install --upgrade pip pillow
+      - name: Build iOS Unsigned IPA & Xcode Project
+        run: |
+          chmod +x scripts/build_ios.sh
+          ./scripts/build_ios.sh
+      - name: Upload iOS Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EngFisicaBrasil-iOS
+          path: |
+            dist/EngFisicaBrasil-${{ needs.test.outputs.version }}-iOS-unsigned.ipa
+            dist/EngFisicaBrasil-${{ needs.test.outputs.version }}-iOS-Xcode.zip
+
+  publish-release:
+    needs: [test, build-windows, build-macos, build-linux, build-android, build-ios]
+    if: always() && needs.test.result == 'success' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download All Platform Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate Release Notes from Datalog
+        run: |
+          python3 scripts/get_version.py --notes > RELEASE_NOTES.md
+          ls -lh release-assets/
+      - name: Create or Update GitHub Release (Tag = Datalog Version)
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            dist/EngFisicaBrasil-Linux-x64.tar.gz
-            dist/EngFisicaBrasil-Linux-x64.deb
+          tag_name: ${{ needs.test.outputs.version }}
+          name: EngFísica Brasil ${{ needs.test.outputs.version }}
+          body_path: RELEASE_NOTES.md
+          make_latest: true
+          files: release-assets/*

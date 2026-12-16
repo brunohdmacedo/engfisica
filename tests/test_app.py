@@ -716,6 +716,38 @@ class TestPackagingAndLauncher(unittest.TestCase):
         self.assertIn("https://github.com/brunohdmacedo/engfisica/releases", views_js)
         self.assertIn("xattr -cr /Applications/EngFisicaBrasil.app", views_js)
         self.assertIn("xattr -cr /Applications/EngFisicaBrasil.app", app_js)
+        self.assertIn("-Android.apk", views_js)
+        self.assertIn("-iOS-unsigned.ipa", views_js)
+
+    def test_mobile_capacitor_and_datalog_release_sync(self):
+        import subprocess
+        import sys
+
+        changelog = json.loads((ROOT / "web" / "data" / "changelog.json").read_text(encoding="utf-8"))
+        expected_tag = changelog["entries"][0]["version"]
+
+        tag = subprocess.check_output([sys.executable, str(ROOT / "scripts" / "get_version.py"), "--tag"], text=True).strip()
+        semver = subprocess.check_output([sys.executable, str(ROOT / "scripts" / "get_version.py"), "--semver"], text=True).strip()
+        code = int(subprocess.check_output([sys.executable, str(ROOT / "scripts" / "get_version.py"), "--code"], text=True).strip())
+        notes = subprocess.check_output([sys.executable, str(ROOT / "scripts" / "get_version.py"), "--notes"], text=True)
+
+        self.assertEqual(tag, expected_tag)
+        self.assertRegex(semver, r"^\d+\.\d+\.\d+$")
+        self.assertGreater(code, 10000)
+        self.assertIn(expected_tag, notes)
+        self.assertIn("xattr -cr /Applications/EngFisicaBrasil.app", notes)
+
+        cap_pkg = json.loads((ROOT / "mobile" / "package.json").read_text(encoding="utf-8"))
+        cap_cfg = json.loads((ROOT / "mobile" / "capacitor.config.json").read_text(encoding="utf-8"))
+        self.assertIn("@capacitor/android", cap_pkg["dependencies"])
+        self.assertIn("@capacitor/ios", cap_pkg["dependencies"])
+        self.assertEqual(cap_cfg["appId"], "br.engfisica.app")
+        self.assertEqual(cap_cfg["webDir"], "www")
+
+        wf = (ROOT / ".github" / "workflows" / "build-desktop.yml").read_text(encoding="utf-8")
+        for job_name in ("build-windows:", "build-macos:", "build-linux:", "build-android:", "build-ios:", "publish-release:"):
+            self.assertIn(job_name, wf)
+        self.assertIn("tag_name: ${{ needs.test.outputs.version }}", wf)
 
     def test_launcher_self_check(self):
         import sys

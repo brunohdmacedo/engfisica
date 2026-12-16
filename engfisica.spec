@@ -6,10 +6,27 @@ Cross-platform PyInstaller spec for EngFísica Brasil:
 - Linux: standalone single-file dist/EngFisicaBrasil ELF binary
 """
 
+import json
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(SPECPATH)
+
+
+def _read_datalog_semver() -> str:
+    try:
+        data = json.loads((ROOT / "web" / "data" / "changelog.json").read_text(encoding="utf-8"))
+        ver = str((data.get("entries") or [{}])[0].get("version", "v1.11")).strip()
+        m = re.match(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?", ver)
+        if m:
+            return f"{int(m.group(1))}.{int(m.group(2) or 0)}.{int(m.group(3) or 0)}"
+    except Exception:
+        pass
+    return "1.11.0"
+
+
+APP_SEMVER = _read_datalog_semver()
 
 a = Analysis(
     [str(ROOT / "launcher.py")],
@@ -59,7 +76,7 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleDisplayName": "EngFísica Brasil",
             "CFBundleName": "EngFísica Brasil",
-            "CFBundleShortVersionString": "1.10.0",
+            "CFBundleShortVersionString": APP_SEMVER,
             "NSHighResolutionCapable": True,
         },
     )

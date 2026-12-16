@@ -4,6 +4,17 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.11",
+      "date": "2026-12-16",
+      "title": "Aplicativos nativos Android (.apk) e iOS (.ipa/Xcode) + Release sincronizada com o Datalog",
+      "scopes": ["app", "site"],
+      "items": [
+        "Mobile Nativo: empacotamento offline via Capacitor para Android (EngFisicaBrasil-v1.11-Android.apk instalável) e iOS (EngFisicaBrasil-v1.11-iOS-unsigned.ipa para AltStore/Sideloadly + projeto Xcode pronto).",
+        "GitHub Releases Automático: a tag da Release e a versão dos instaladores (Windows, macOS, Linux, Android e iOS) agora são lidas automaticamente do Datalog (changelog.json), garantindo sincronização exata entre site e aplicativo.",
+        "Central de Downloads: cartões atualizados para os 5 sistemas (Windows, macOS, Linux, Android e iOS) com a versão atual do Datalog e aviso de assinatura do macOS."
+      ]
+    },
+    {
       "version": "v1.10",
       "date": "2026-12-16",
       "title": "Central de Downloads multiplataforma e aviso de assinatura do macOS",

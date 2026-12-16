@@ -1,0 +1,20 @@
+{
+  "name": "engfisica-brasil-mobile",
+  "version": "1.11.0",
+  "private": true,
+  "description": "Empacotamento nativo offline Android (.apk) e iOS (.ipa / Xcode) do EngFísica Brasil via Capacitor",
+  "scripts": {
+    "sync:web": "python3 ../scripts/configure_mobile_projects.py --sync-only",
+    "cap:sync": "npx cap sync",
+    "build:android": "../scripts/build_android.sh",
+    "build:ios": "../scripts/build_ios.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

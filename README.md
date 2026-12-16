@@ -42,16 +42,13 @@ Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **Linux**, **i
 - **Gerar pacotes nativos:** execute `./scripts/build_linux.sh` (gera `dist/EngFisicaBrasil`, `dist/EngFisicaBrasil-Linux-x64.tar.gz` com atalho `.desktop` e `dist/EngFisicaBrasil-Linux-x64.deb`) ou baixe o artefato **`EngFisicaBrasil-Linux-x64`** no GitHub Actions.
 - Os dados ficam salvos localmente em `~/.engfisica-brasil/engfisica.db`.
 
-### 4. 🍎 iPhone / iPad (iOS — 100% Offline como App na Tela de Início)
-1. Publique o projeto no **GitHub Pages** (automático pelo workflow `.github/workflows/deploy-pages.yml` — funciona em HTTPS) ou acesse pelo Safari na rede local.
-2. Abra o link no **Safari** (na primeira abertura com internet, o Service Worker salva todas as páginas, grades, ementas e diagramas no aparelho).
-3. Toque no botão **Compartilhar (□↑)** → **Adicionar à Tela de Início** → **Adicionar**.
-4. Depois disso, o ícone **EngFísica** abre em tela cheia e funciona **100% sem internet (modo avião)** salvando tudo no aparelho.
+### 4. 🤖 Android (App Nativo `.apk` + PWA Offline)
+- **APK Nativo (recomendado):** baixe **`EngFisicaBrasil-<versão>-Android.apk`** em [GitHub Releases](https://github.com/brunohdmacedo/engfisica/releases/latest) e toque para instalar (ativando *Instalar apps desconhecidos*), ou compile localmente com `./scripts/build_android.sh`.
+- **PWA pelo navegador:** abra `https://brunohdmacedo.tech/engfisica/` no **Chrome/Edge** → menu **⋮ → Instalar aplicativo**.
 
-### 5. 🤖 Android (100% Offline como App Instalado)
-1. Abra o link do GitHub Pages (ou servidor local) no **Chrome** ou **Edge**.
-2. Toque em **📲 Instalar App Offline** (ou no menu **⋮ → Instalar aplicativo**).
-3. O app é instalado no celular e passa a funcionar integralmente offline.
+### 5. 🍎 iPhone / iPad (iOS — PWA 1 Toque + `.ipa` / Xcode Nativo)
+- **Mais rápido (1 toque, sem computador):** abra `https://brunohdmacedo.tech/engfisica/` no **Safari** → **Compartilhar (□↑)** → **Adicionar à Tela de Início** → funciona 100% offline.
+- **Pacote Nativo iOS (Capacitor):** baixe **`EngFisicaBrasil-<versão>-iOS-unsigned.ipa`** (para AltStore / Sideloadly / TrollStore) ou **`EngFisicaBrasil-<versão>-iOS-Xcode.zip`** em [GitHub Releases](https://github.com/brunohdmacedo/engfisica/releases/latest), ou compile no macOS com `./scripts/build_ios.sh`.
 
 ### 🔄 Transferir Dados entre PC e Celular (Offline)
 Em **Perfil & Segurança → App Offline & Backup entre Dispositivos**, clique em **⬇️ Exportar Backup (.json)** em um aparelho e **⬆️ Importar Backup (.json)** no outro (via AirDrop, cabo USB, WhatsApp, etc.).

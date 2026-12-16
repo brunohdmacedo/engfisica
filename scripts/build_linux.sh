@@ -3,7 +3,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-echo "=== EngFísica Brasil — Build Offline Linux (ELF, .tar.gz e .deb) ==="
+APP_TAG="$(python3 scripts/get_version.py --tag)"
+APP_SEMVER="$(python3 scripts/get_version.py --semver)"
+
+echo "=== EngFísica Brasil ${APP_TAG} (${APP_SEMVER}) — Build Offline Linux (ELF, .tar.gz e .deb) ==="
 python3 --version
 
 python3 -m pip install --upgrade pip pyinstaller
@@ -48,9 +51,9 @@ if command -v dpkg-deb >/dev/null 2>&1; then
   chmod 0755 deb-pkg/usr/local/bin/EngFisicaBrasil
   cp release-linux/engfisica-brasil.desktop deb-pkg/usr/share/applications/engfisica-brasil.desktop
   cp web/icons/icon-512.png deb-pkg/usr/share/icons/hicolor/512x512/apps/engfisica-brasil.png
-  cat > deb-pkg/DEBIAN/control <<'EOF'
+  cat > deb-pkg/DEBIAN/control <<EOF
 Package: engfisica-brasil
-Version: 1.10.0
+Version: ${APP_SEMVER}
 Section: education
 Priority: optional
 Architecture: amd64

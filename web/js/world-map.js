@@ -17,6 +17,15 @@ function escAttr(str) {
   return esc(str).replace(/'/g, "&#39;");
 }
 
+const CONTINENT_VIEWS = {
+  "América do Sul": { lon: -61, lat: -19, scale: 2.35 },
+  "América do Norte": { lon: -99, lat: 39, scale: 2.25 },
+  "Europa": { lon: 10, lat: 49, scale: 3.4 },
+  "Ásia": { lon: 102, lat: 24, scale: 2.35 },
+  "Oceania": { lon: 136, lat: -26, scale: 2.9 },
+  "África": { lon: 20, lat: -4, scale: 2.25 },
+};
+
 function projectPoint(proj, lon, lat) {
   const usableW = proj.width - 2 * proj.pad;
   const usableH = proj.height - 2 * proj.pad;
@@ -284,7 +293,18 @@ export function renderWorldMapView(container, ctx) {
     applyTransform(true);
   }
 
-  applyTransform(false);
+  if (ui.worldPrevTransform) {
+    const prev = ui.worldPrevTransform;
+    ui.worldPrevTransform = null;
+    groupEl.style.transition = "none";
+    groupEl.style.transformOrigin = "0 0";
+    groupEl.style.transform = `translate(${prev.tx.toFixed(1)}px, ${prev.ty.toFixed(1)}px) scale(${prev.scale.toFixed(3)})`;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => applyTransform(true));
+    });
+  } else {
+    applyTransform(false);
+  }
 
   container.querySelector("#world-zoom-in").addEventListener("click", () => {
     const cur = ui.worldTransform;
@@ -371,6 +391,7 @@ export function renderWorldMapView(container, ctx) {
   function selectAndZoom(uid) {
     const target = allUnis.find((u) => u.id === uid);
     if (!target) return;
+    ui.worldPrevTransform = { ...ui.worldTransform };
     ui.worldSelectedId = target.id;
     const pos = projectPoint(proj, target.lon, target.lat);
     ui.worldTransform = {
@@ -413,8 +434,26 @@ export function renderWorldMapView(container, ctx) {
 
   container.querySelectorAll("[data-world-continent]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      ui.worldContinentFilter = btn.dataset.worldContinent;
-      resetView();
+      const nextContinent = btn.dataset.worldContinent;
+      ui.worldPrevTransform = { ...ui.worldTransform };
+      ui.worldContinentFilter = nextContinent;
+      if (nextContinent === "all") {
+        ui.worldTransform = { scale: 1, tx: 0, ty: 0 };
+      } else {
+        const view = CONTINENT_VIEWS[nextContinent];
+        if (view) {
+          const pos = projectPoint(proj, view.lon, view.lat);
+          ui.worldTransform = {
+            scale: view.scale,
+            tx: proj.width / 2 - pos.x * view.scale,
+            ty: proj.height / 2 - pos.y * view.scale,
+          };
+        }
+        const inRegion = allUnis.filter((u) => u.continent === nextContinent);
+        if (inRegion.length && !inRegion.some((u) => u.id === ui.worldSelectedId)) {
+          ui.worldSelectedId = inRegion[0].id;
+        }
+      }
       rerender();
     });
   });

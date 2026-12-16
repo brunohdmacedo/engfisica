@@ -165,6 +165,7 @@ export function renderSiteFooterHtml() {
             <li><button type="button" class="footer-link-btn" data-open-about="datalog">Abrir Datalog no app</button></li>
             <li><a href="./data/changelog.json" target="_blank" rel="noopener">Fonte changelog.json</a></li>
             <li><a href="./privacidade.html">Política de Privacidade</a></li>
+            <li><a href="./termos.html">Termos de Serviço</a></li>
             <li><a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">Licença AGPL-3.0</a></li>
           </ul>
         </nav>
@@ -309,7 +310,7 @@ export function openAboutCreditsModal(modalEl, modalBackdrop, { changelog, initi
                   </div>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                  <span class="small muted"><em>e</em><sup><em>i</em>π</sup> + 1 = 0 · <a href="./privacidade.html">Política de Privacidade</a></span>
+                  <span class="small muted"><em>e</em><sup><em>i</em>π</sup> + 1 = 0 · <a href="./privacidade.html">Privacidade</a> · <a href="./termos.html">Termos de Serviço</a></span>
                   <button type="button" class="btn btn-primary btn-sm" id="about-open-install-btn">📲 Ver guia de instalação offline</button>
                 </div>
               </div>

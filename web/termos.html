@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Termos de Serviço — EngFísica Brasil</title>
+  <meta name="description" content="Termos de Serviço públicos do EngFísica Brasil (software livre educacional sob licença AGPL-3.0 para Windows, macOS, Linux, mobile e web)." />
+  <meta name="theme-color" content="#080d1a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <canvas id="physics-bg-canvas" class="physics-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="novidades-shell">
+    <header class="novidades-topbar">
+      <div class="novidades-topbar-inner">
+        <a href="./" class="brand-box" style="padding:0;text-decoration:none;color:inherit;">
+          <div class="brand-logo">
+            <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#38bdf8" stroke-width="4" transform="rotate(30 32 32)"/>
+              <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#818cf8" stroke-width="4" transform="rotate(-30 32 32)"/>
+              <circle cx="32" cy="32" r="5" fill="#38bdf8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">EngFísica Brasil</div>
+            <div class="brand-sub">Termos de Serviço</div>
+          </div>
+        </a>
+
+        <nav class="novidades-nav" aria-label="Navegação">
+          <a href="./" class="btn btn-sm">Início</a>
+          <a href="./privacidade.html" class="btn btn-sm">🔒 Privacidade</a>
+          <a href="./novidades.html" class="btn btn-sm">📋 Datalog</a>
+          <button type="button" class="btn btn-sm" id="termos-theme-btn">🌓 Tema</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="novidades-main">
+      <div class="section-head" style="margin-bottom:20px;">
+        <h1 class="section-heading">Termos de Serviço</h1>
+        <p class="muted" style="margin:6px 0 0;">
+          Última atualização: <span class="mono">2026-12-15</span> · EngFísica Brasil (Capivatech · licença livre AGPL-3.0).
+        </p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">1. Aceitação e finalidade educacional</h2>
+          <p class="muted" style="margin:0;">
+            Ao utilizar o site ou os aplicativos do <strong>EngFísica Brasil</strong> (Windows, macOS, Linux, iOS, Android ou navegador), você concorda com estes Termos de Serviço. O projeto é uma ferramenta gratuita, aberta e sem fins lucrativos voltada ao apoio acadêmico de estudantes de Engenharia Física no Brasil (acompanhamento curricular, diagrama de pré-requisitos, ementas, referências bibliográficas, Pomodoro de estudos e organização de horários).
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">2. Caráter orientativo das matrizes curriculares</h2>
+          <p class="muted" style="margin:0;">
+            As matrizes curriculares, cargas horárias, pré-requisitos, correquisitos e quadros de optativas exibidos no EngFísica Brasil têm caráter <strong>estritamente informativo e auxiliar</strong>. Projetos Pedagógicos de Curso (PPCs) podem sofrer alterações periódicas pelas universidades; cabe ao estudante sempre conferir matrícula, equivalências e regras oficiais junto à coordenação ou secretaria acadêmica de sua instituição.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">3. Armazenamento local, backups e responsabilidade</h2>
+          <p class="muted" style="margin:0;">
+            O EngFísica Brasil opera no modelo <em>offline-first</em>, armazenando seu progresso acadêmico, horários e registros do Pomodoro localmente no seu dispositivo (<span class="mono">SQLite</span> no computador ou <span class="mono">localStorage</span> no navegador). Você é responsável por manter cópias de segurança próprias utilizando a função <strong>Exportar Backup (.json)</strong> disponível na aba <em>Perfil &amp; Segurança</em>.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">4. Integrações opcionais com o Google (Login e Google Agenda)</h2>
+          <p class="muted" style="margin:0;">
+            O login com conta Google e a sincronização de horários com o <strong>Google Agenda</strong> são recursos inteiramente opcionais. Ao autorizá-los, você concorda que o aplicativo crie ou atualize apenas os eventos de aula e estudo solicitados por você em sua própria agenda, conforme detalhado na nossa
+            <a href="./privacidade.html">Política de Privacidade</a>. Você pode desconectar sua conta e revogar o acesso a qualquer momento no aplicativo ou em
+            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">5. Licença livre (AGPL-3.0) e isenção de garantias</h2>
+          <p class="muted" style="margin:0;">
+            O código-fonte do EngFísica Brasil é distribuído sob a licença livre
+            <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>.
+            O software e o site são fornecidos <strong>"como estão" (<em>as is</em>)</strong>, sem garantias expressas ou implícitas de disponibilidade contínua, adequação a finalidade específica ou ausência de falhas. Em nenhuma hipótese o autor ou a Capivatech serão responsáveis por danos indiretos, perda de dados locais ou prejuízos acadêmicos decorrentes do uso ou da impossibilidade de uso da ferramenta.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px;font-size:1.1rem;">6. Atualizações e contato</h2>
+          <p class="muted" style="margin:0;">
+            Estes Termos podem ser atualizados para refletir novos recursos ou exigências legais, mantendo sempre a data da última revisão no topo desta página.<br>
+            <strong>Responsável:</strong> Bruno H. D. Macedo · Engenharia Física e mestrado em Física Aplicada · PPGFISA · UNILA · Foz do Iguaçu, Brasil.<br>
+            E-mail: <a href="mailto:brunohdmacedo@gmail.com">brunohdmacedo@gmail.com</a> · Site: <a href="https://brunohdmacedo.tech/" target="_blank" rel="noopener">brunohdmacedo.tech</a> · <a href="https://capivatech.github.io/" target="_blank" rel="noopener">Capivatech</a>.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="novidades-footer">
+      <span>
+        © <span id="termos-ano">2026</span>
+        <a href="https://capivatech.github.io/" target="_blank" rel="noopener">Capivatech</a>
+        por
+        <a href="https://brunohdmacedo.tech/" target="_blank" rel="noopener">Bruno H. D. Macedo</a>.
+        Código livre sob AGPL-3.0.
+      </span>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/termos.js"></script>
+</body>
+</html>

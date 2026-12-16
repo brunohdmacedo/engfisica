@@ -562,8 +562,10 @@ class TestPackagingAndLauncher(unittest.TestCase):
             "./js/credits.js",
             "./js/novidades.js",
             "./js/privacidade.js",
+            "./js/termos.js",
             "./novidades.html",
             "./privacidade.html",
+            "./termos.html",
             "./data/catalog.json",
             "./data/universities.json",
             "./data/changelog.json",
@@ -578,6 +580,8 @@ class TestPackagingAndLauncher(unittest.TestCase):
         self.assertTrue((ROOT / "web" / "js" / "google-auth.js").exists())
         self.assertTrue((ROOT / "web" / "novidades.html").exists())
         self.assertTrue((ROOT / "web" / "privacidade.html").exists())
+        self.assertTrue((ROOT / "web" / "termos.html").exists())
+        self.assertTrue((ROOT / "web" / "js" / "termos.js").exists())
         pub_cfg = json.loads((ROOT / "web" / "data" / "google-public-config.json").read_text(encoding="utf-8"))
         self.assertTrue(pub_cfg["clientId"].endswith(".apps.googleusercontent.com"))
         self.assertNotIn("clientSecret", pub_cfg)

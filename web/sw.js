@@ -1,11 +1,12 @@
 /* EngFísica Brasil — Offline-First Service Worker */
 
-const CACHE_NAME = "engfisica-brasil-v5";
+const CACHE_NAME = "engfisica-brasil-v6";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./novidades.html",
   "./privacidade.html",
+  "./termos.html",
   "./manifest.json",
   "./css/styles.css",
   "./js/app.js",
@@ -16,6 +17,7 @@ const PRECACHE_URLS = [
   "./js/credits.js",
   "./js/novidades.js",
   "./js/privacidade.js",
+  "./js/termos.js",
   "./js/graph.js",
   "./js/scheduler.js",
   "./js/calendar.js",

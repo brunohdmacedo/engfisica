@@ -39,7 +39,7 @@ const GOOGLE_G_SVG = `
    1. AUTH VIEW
 ============================================================================ */
 export function renderAuthView(container, ctx) {
-  const { universities, changelog, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onOpenAboutModal, onToggleTheme } = ctx;
+  const { universities, changelog, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onNavigate, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onOpenAboutModal, onToggleTheme } = ctx;
   const mode = ui.authTab || "login";
   const gConfigured = Boolean(googleStatus?.configured);
   const changelogEntries = changelog?.entries || [];
@@ -74,6 +74,10 @@ export function renderAuthView(container, ctx) {
           <p class="muted" style="font-size:1rem;margin-top:10px;max-width:560px;">
             Organize as disciplinas já cursadas, em andamento e pendentes, registre seu tempo real de estudo no Pomodoro integrado, navegue pelo diagrama dinâmico e use 100% offline no Windows, macOS, Linux, iPhone e Android.
           </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+            <button type="button" class="btn btn-primary btn-sm" id="auth-open-map">🗺️ Mapa do Brasil (Zoom &amp; Fotos)</button>
+            <button type="button" class="btn btn-sm" id="auth-open-stats">📈 Dados, Egressos &amp; Demografia</button>
+          </div>
         </div>
 
         <div class="auth-hero-highlights">
@@ -272,6 +276,8 @@ export function renderAuthView(container, ctx) {
   bindAuthorAvatarFallbacks(container);
   container.querySelector("#auth-theme-btn").addEventListener("click", onToggleTheme);
   container.querySelector("#auth-bg-btn")?.addEventListener("click", () => onCycleBgMode && onCycleBgMode());
+  container.querySelector("#auth-open-map")?.addEventListener("click", () => onNavigate && onNavigate("mapa"));
+  container.querySelector("#auth-open-stats")?.addEventListener("click", () => onNavigate && onNavigate("dados"));
   container.querySelector("#btn-auth-install-pwa").addEventListener("click", () => onInstallPwa && onInstallPwa());
   container.querySelector("#site-open-datalog-modal")?.addEventListener("click", () => onOpenAboutModal && onOpenAboutModal("datalog"));
   container.querySelectorAll("[data-open-about]").forEach((btn) => {

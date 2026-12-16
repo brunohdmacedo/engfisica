@@ -633,6 +633,35 @@ class TestPackagingAndLauncher(unittest.TestCase):
                 content = f.read_text(encoding="utf-8", errors="ignore")
                 self.assertNotIn("GOCSPX-", content, f"Secret pattern found in {f}")
 
+    def test_brazil_map_and_courses_stats_datasets(self):
+        map_data = json.loads((ROOT / "web" / "data" / "brazil-map.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(map_data["states"]), 27)
+        for st in map_data["states"]:
+            self.assertEqual(len(st["uf"]), 2)
+            self.assertTrue(st["path"].startswith("M"))
+
+        stats_data = json.loads((ROOT / "web" / "data" / "courses-stats.json").read_text(encoding="utf-8"))
+        univ_data = json.loads((ROOT / "web" / "data" / "universities.json").read_text(encoding="utf-8"))
+        expected_ids = {u["id"] for u in univ_data["universities"]}
+        actual_ids = {u["id"] for u in stats_data["universities"]}
+        self.assertEqual(actual_ids, expected_ids)
+
+        for u in stats_data["universities"]:
+            self.assertTrue(u["courseUrl"].startswith("https://"))
+            self.assertTrue(u["admissionUrl"].startswith("https://"))
+            self.assertGreaterEqual(len(u["photos"]), 2)
+            for ph in u["photos"]:
+                rel = ph["src"].lstrip("./")
+                self.assertTrue((ROOT / "web" / rel).exists(), f"Missing local campus asset: {rel}")
+            self.assertGreaterEqual(len(u["egressosEmpresas"]), 3)
+            ativos = u["metrics"]["ativos"]
+            for dim in ("genero", "corRaca", "tipoIngresso"):
+                self.assertEqual(sum(x["count"] for x in u["demographics"][dim]), ativos, f"{u['id']} {dim}")
+
+        sw_js = (ROOT / "web" / "sw.js").read_text(encoding="utf-8")
+        for asset in ("./js/brazil-map.js", "./js/course-stats.js", "./data/brazil-map.json", "./data/courses-stats.json"):
+            self.assertIn(asset, sw_js)
+
     def test_launcher_self_check(self):
         import sys
         sys.path.insert(0, str(ROOT))

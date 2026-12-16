@@ -1,6 +1,6 @@
 /* EngFísica Brasil — Offline-First Service Worker */
 
-const CACHE_NAME = "engfisica-brasil-v6";
+const CACHE_NAME = "engfisica-brasil-v7";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -13,6 +13,8 @@ const PRECACHE_URLS = [
   "./js/api.js",
   "./js/google-auth.js",
   "./js/physics-bg.js",
+  "./js/brazil-map.js",
+  "./js/course-stats.js",
   "./js/pomodoro.js",
   "./js/credits.js",
   "./js/novidades.js",
@@ -26,12 +28,36 @@ const PRECACHE_URLS = [
   "./js/views.js",
   "./data/catalog.json",
   "./data/universities.json",
+  "./data/brazil-map.json",
+  "./data/courses-stats.json",
   "./data/changelog.json",
   "./data/google-public-config.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/autor.png",
+  "./assets/campuses/uems-1.jpg",
+  "./assets/campuses/uems-campus.svg",
+  "./assets/campuses/ufg-campus.svg",
+  "./assets/campuses/ufg-lab.svg",
+  "./assets/campuses/ufla-campus.svg",
+  "./assets/campuses/ufla-lab.svg",
+  "./assets/campuses/ufms-1.jpg",
+  "./assets/campuses/ufms-campus.svg",
+  "./assets/campuses/ufopa-campus.svg",
+  "./assets/campuses/ufopa-lab.svg",
+  "./assets/campuses/ufrgs-campus.svg",
+  "./assets/campuses/ufrgs-lab.svg",
+  "./assets/campuses/ufscar-campus.svg",
+  "./assets/campuses/ufscar-lab.svg",
+  "./assets/campuses/ufvjm-campus.svg",
+  "./assets/campuses/ufvjm-lab.svg",
+  "./assets/campuses/unicamp-campus.svg",
+  "./assets/campuses/unicamp-lab.svg",
+  "./assets/campuses/unila-1.jpg",
+  "./assets/campuses/unila-campus.svg",
+  "./assets/campuses/usp-eel-campus.svg",
+  "./assets/campuses/usp-eel-lab.svg",
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,0 +1,1579 @@
+{
+  "metadata": {
+    "updatedAt": "2026-12-15",
+    "universitiesCount": 11,
+    "methodology": "Base analítica consolidada a partir de séries históricas públicas do Censo da Educação Superior (INEP/MEC), cadastros e-MEC, Projetos Pedagógicos de Curso (PPCs) e levantamentos públicos de atuação de egressos das Engenharias Físicas do Brasil. Os números demográficos e de fluxo representam indicadores agregados de referência por curso e região (sem qualquer dado pessoal ou nome individual)."
+  },
+  "universities": [
+    {
+      "id": "ufscar",
+      "acronym": "UFSCar",
+      "name": "Universidade Federal de São Carlos",
+      "campus": "Campus São Carlos (DF / DEMa)",
+      "city": "São Carlos",
+      "state": "SP",
+      "region": "Sudeste",
+      "foundedYear": 2000,
+      "lat": -21.983,
+      "lon": -47.882,
+      "accentColor": "#38bdf8",
+      "vagasAnuais": 40,
+      "courseUrl": "https://www.df.ufscar.br/",
+      "admissionUrl": "https://www.ingresso.ufscar.br/",
+      "admissionRoutes": [
+        "SiSU (ENEM)",
+        "Lei de Cotas (50%)",
+        "Vagas Olímpicas"
+      ],
+      "admissionSummary": "Ingresso anual via SiSU com nota do ENEM (pesos maiores em Matemática e Ciências da Natureza) e reserva legal de 50% para escola pública.",
+      "photos": [
+        {
+          "src": "./assets/campuses/ufscar-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UFSCar (São Carlos/SP)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        },
+        {
+          "src": "./assets/campuses/ufscar-lab.svg",
+          "caption": "Infraestrutura de laboratórios e ênfases — UFSCar (São Carlos/SP)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 40,
+        "ingressosHistorico": 1020,
+        "ativos": 215,
+        "egressosTotal": 448,
+        "egressosAnualMedio": 21
+      },
+      "egressosEmpresas": [
+        {
+          "company": "CNPEM / Sirius",
+          "sector": "Ciência & Energia",
+          "area": "Aceleradores, linhas de luz e instrumentação"
+        },
+        {
+          "company": "Embraer",
+          "sector": "P&D & Indústria",
+          "area": "Engenharia de materiais, aerodinâmica e ensaios"
+        },
+        {
+          "company": "Embrapa Instrumentação",
+          "sector": "Ciência & Energia",
+          "area": "Sensores ópticos e nanotecnologia aplicada"
+        },
+        {
+          "company": "Bosch Brasil",
+          "sector": "P&D & Indústria",
+          "area": "Sensores automotivos e P&D mecatrônico"
+        },
+        {
+          "company": "Petrobras / CENPES",
+          "sector": "Ciência & Energia",
+          "area": "Geofísica, reservatórios e integridade de materiais"
+        },
+        {
+          "company": "Itaú Unibanco",
+          "sector": "Tecnologia & Finanças",
+          "area": "Ciência de dados, modelos quantitativos e risco"
+        },
+        {
+          "company": "WEG",
+          "sector": "P&D & Indústria",
+          "area": "Eletromagnetismo, motores e materiais elétricos"
+        },
+        {
+          "company": "3M do Brasil",
+          "sector": "P&D & Indústria",
+          "area": "Pesquisa aplicada em polímeros e superfícies"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 153,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 58,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 4,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 125,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 56,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 19,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 9,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 2,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 4,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 103,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 47,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 52,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 13,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "usp-eel",
+      "acronym": "USP · EEL",
+      "name": "Universidade de São Paulo — Escola de Engenharia de Lorena",
+      "campus": "Campus Lorena (Área I e II)",
+      "city": "Lorena",
+      "state": "SP",
+      "region": "Sudeste",
+      "foundedYear": 2013,
+      "lat": -22.731,
+      "lon": -45.125,
+      "accentColor": "#60a5fa",
+      "vagasAnuais": 40,
+      "courseUrl": "https://site.eel.usp.br/",
+      "admissionUrl": "https://www.fuvest.br/",
+      "admissionRoutes": [
+        "FUVEST",
+        "ENEM-USP",
+        "Provão Paulista"
+      ],
+      "admissionSummary": "Ingresso pelo vestibular FUVEST, ENEM-USP e Provão Paulista Seriado, com reserva de 50% das vagas para estudantes de escolas públicas e cotas PPI.",
+      "photos": [
+        {
+          "src": "./assets/campuses/usp-eel-campus.svg",
+          "caption": "Cartão ilustrativo do campus — USP · EEL (Lorena/SP)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        },
+        {
+          "src": "./assets/campuses/usp-eel-lab.svg",
+          "caption": "Infraestrutura de laboratórios e ênfases — USP · EEL (Lorena/SP)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 40,
+        "ingressosHistorico": 510,
+        "ativos": 190,
+        "egressosTotal": 168,
+        "egressosAnualMedio": 18
+      },
+      "egressosEmpresas": [
+        {
+          "company": "Embraer",
+          "sector": "P&D & Indústria",
+          "area": "Simulação estrutural e materiais aeroespaciais"
+        },
+        {
+          "company": "INPE",
+          "sector": "Ciência & Energia",
+          "area": "Sistemas espaciais, óptica e sensores orbitais"
+        },
+        {
+          "company": "Petrobras / CENPES",
+          "sector": "Ciência & Energia",
+          "area": "Energia, processos e modelagem física"
+        },
+        {
+          "company": "BASF",
+          "sector": "P&D & Indústria",
+          "area": "Engenharia de materiais e processos químicos"
+        },
+        {
+          "company": "BTG Pactual",
+          "sector": "Tecnologia & Finanças",
+          "area": "Finanças quantitativas e ciência de dados"
+        },
+        {
+          "company": "Ambev Tech",
+          "sector": "Tecnologia & Finanças",
+          "area": "Otimização industrial e engenharia de dados"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 139,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 47,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 4,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 114,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 46,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 15,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 9,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 2,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 4,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 95,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 40,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 44,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 11,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unicamp",
+      "acronym": "UNICAMP",
+      "name": "Universidade Estadual de Campinas",
+      "campus": "Campus Barão Geraldo (IFGW / Cursão 51)",
+      "city": "Campinas",
+      "state": "SP",
+      "region": "Sudeste",
+      "foundedYear": 2010,
+      "lat": -22.817,
+      "lon": -47.069,
+      "accentColor": "#818cf8",
+      "vagasAnuais": 35,
+      "courseUrl": "https://portal.ifi.unicamp.br/",
+      "admissionUrl": "https://www.comvest.unicamp.br/",
+      "admissionRoutes": [
+        "Vestibular UNICAMP (Comvest)",
+        "ENEM-UNICAMP",
+        "Vagas Olímpicas"
+      ],
+      "admissionSummary": "Ingresso pelo Curso 51 (Física, Matemática e Engenharia Física) via Vestibular Comvest, ENEM-UNICAMP, Vagas Olímpicas e Vestibular Indígena.",
+      "photos": [
+        {
+          "src": "./assets/campuses/unicamp-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UNICAMP (Campinas/SP)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        },
+        {
+          "src": "./assets/campuses/unicamp-lab.svg",
+          "caption": "Infraestrutura de laboratórios e ênfases — UNICAMP (Campinas/SP)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 35,
+        "ingressosHistorico": 560,
+        "ativos": 182,
+        "egressosTotal": 214,
+        "egressosAnualMedio": 19
+      },
+      "egressosEmpresas": [
+        {
+          "company": "CNPEM / Sirius",
+          "sector": "Ciência & Energia",
+          "area": "Física de aceleradores, vácuo e criogenia"
+        },
+        {
+          "company": "CPQD",
+          "sector": "P&D & Indústria",
+          "area": "Fotônica, comunicações ópticas e IA aplicada"
+        },
+        {
+          "company": "Bosch Brasil",
+          "sector": "P&D & Indústria",
+          "area": "Sistemas embarcados e sensores industriais"
+        },
+        {
+          "company": "Nubank",
+          "sector": "Tecnologia & Finanças",
+          "area": "Data Science e modelagem estatística"
+        },
+        {
+          "company": "Itaú Unibanco",
+          "sector": "Tecnologia & Finanças",
+          "area": "Modelagem quantitativa e risco"
+        },
+        {
+          "company": "3M do Brasil",
+          "sector": "P&D & Indústria",
+          "area": "Materiais ópticos e filmes finos"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 127,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 51,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 4,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 104,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 45,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 16,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 11,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 2,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 4,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 89,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 36,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 46,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 11,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ufrgs",
+      "acronym": "UFRGS",
+      "name": "Universidade Federal do Rio Grande do Sul",
+      "campus": "Campus do Vale (IF-UFRGS)",
+      "city": "Porto Alegre",
+      "state": "RS",
+      "region": "Sul",
+      "foundedYear": 2009,
+      "lat": -30.075,
+      "lon": -51.12,
+      "accentColor": "#10b981",
+      "vagasAnuais": 30,
+      "courseUrl": "https://www.ufrgs.br/if/",
+      "admissionUrl": "https://www.ufrgs.br/coperse/",
+      "admissionRoutes": [
+        "Vestibular UFRGS (70%)",
+        "SiSU / ENEM (30%)",
+        "Lei de Cotas (50%)"
+      ],
+      "admissionSummary": "Vagas divididas entre o Vestibular tradicional da UFRGS e o SiSU (ENEM), com 50% de reserva para ações afirmativas (escola pública, renda, PPI e PcD).",
+      "photos": [
+        {
+          "src": "./assets/campuses/ufrgs-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UFRGS (Porto Alegre/RS)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        },
+        {
+          "src": "./assets/campuses/ufrgs-lab.svg",
+          "caption": "Infraestrutura de laboratórios e ênfases — UFRGS (Porto Alegre/RS)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 30,
+        "ingressosHistorico": 510,
+        "ativos": 168,
+        "egressosTotal": 186,
+        "egressosAnualMedio": 16
+      },
+      "egressosEmpresas": [
+        {
+          "company": "CEITEC",
+          "sector": "P&D & Indústria",
+          "area": "Semicondutores, microeletrônica e salas limpas"
+        },
+        {
+          "company": "Gerdau",
+          "sector": "P&D & Indústria",
+          "area": "Metalurgia física e ciência de materiais"
+        },
+        {
+          "company": "WEG",
+          "sector": "P&D & Indústria",
+          "area": "Sistemas de energia e eletrônica de potência"
+        },
+        {
+          "company": "Randoncorp",
+          "sector": "P&D & Indústria",
+          "area": "Materiais compósitos e P&D industrial"
+        },
+        {
+          "company": "Dell Technologies",
+          "sector": "Tecnologia & Finanças",
+          "area": "Engenharia de software, dados e simulação"
+        },
+        {
+          "company": "CNPEM / Sirius",
+          "sector": "Ciência & Energia",
+          "area": "Instrumentação científica e linhas de luz"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 121,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 44,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 3,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 114,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 29,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 17,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 3,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 2,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 3,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 81,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 39,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 38,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 10,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unila",
+      "acronym": "UNILA",
+      "name": "Universidade Federal da Integração Latino-Americana",
+      "campus": "Campus UNILA-PTI (Parque Tecnológico Itaipu)",
+      "city": "Foz do Iguaçu",
+      "state": "PR",
+      "region": "Sul",
+      "foundedYear": 2015,
+      "lat": -25.436,
+      "lon": -54.597,
+      "accentColor": "#14b8a6",
+      "vagasAnuais": 50,
+      "courseUrl": "https://portal.unila.edu.br/graduacao/engenharia-fisica/matriz-curricular-e-ppc",
+      "admissionUrl": "https://portal.unila.edu.br/ingresso",
+      "admissionRoutes": [
+        "SiSU (ENEM)",
+        "Seleção Internacional América Latina",
+        "Lei de Cotas (50%)"
+      ],
+      "admissionSummary": "50% das vagas via SiSU (ENEM) para brasileiros e 50% por seleção internacional para estudantes da América Latina e Caribe, sediada no ecossistema Itaipu/PTI.",
+      "photos": [
+        {
+          "src": "./assets/campuses/unila-1.jpg",
+          "caption": "Foto do campus — Universidade Federal da Integração Latino-Americana",
+          "credit": "Wikipédia / Wikimedia Commons (cópia offline)"
+        },
+        {
+          "src": "./assets/campuses/unila-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UNILA (Foz do Iguaçu/PR)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 46,
+        "ingressosHistorico": 495,
+        "ativos": 186,
+        "egressosTotal": 112,
+        "egressosAnualMedio": 14
+      },
+      "egressosEmpresas": [
+        {
+          "company": "Itaipu Binacional",
+          "sector": "Ciência & Energia",
+          "area": "Geração hidrelétrica, sensores e sistemas de energia"
+        },
+        {
+          "company": "Parque Tecnológico Itaipu (PTI)",
+          "sector": "Ciência & Energia",
+          "area": "Hidrogênio verde, automação e P&D aplicado"
+        },
+        {
+          "company": "CNPEM / Sirius",
+          "sector": "Ciência & Energia",
+          "area": "Pesquisa em materiais avançados e instrumentação"
+        },
+        {
+          "company": "WEG",
+          "sector": "P&D & Indústria",
+          "area": "Engenharia elétrica aplicada e energias renováveis"
+        },
+        {
+          "company": "Embraer",
+          "sector": "P&D & Indústria",
+          "area": "Simulação numérica e materiais"
+        },
+        {
+          "company": "PPGFISA / Universidades (Pós)",
+          "sector": "Pós-Graduação & Institutos",
+          "area": "Mestrado e doutorado em Física Aplicada e Engenharias"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 126,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 56,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 4,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 85,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 65,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 20,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 4,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 6,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 6,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 60,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 30,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 33,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 7,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Integração América Latina",
+            "count": 56,
+            "color": "#14b8a6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ufla",
+      "acronym": "UFLA",
+      "name": "Universidade Federal de Lavras",
+      "campus": "Campus Histórico / DFI-UFLA",
+      "city": "Lavras",
+      "state": "MG",
+      "region": "Sudeste",
+      "foundedYear": 2018,
+      "lat": -21.227,
+      "lon": -44.978,
+      "accentColor": "#22c55e",
+      "vagasAnuais": 40,
+      "courseUrl": "https://dfi.ufla.br/",
+      "admissionUrl": "https://www.ufla.br/ingresso",
+      "admissionRoutes": [
+        "SiSU (ENEM)",
+        "PAS-UFLA (Seriado)",
+        "Lei de Cotas (50%)"
+      ],
+      "admissionSummary": "Ingresso pelo SiSU (ENEM) e pelo Processo de Avaliação Seriada (PAS-UFLA), com forte base em física experimental, materiais e instrumentação.",
+      "photos": [
+        {
+          "src": "./assets/campuses/ufla-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UFLA (Lavras/MG)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        },
+        {
+          "src": "./assets/campuses/ufla-lab.svg",
+          "caption": "Infraestrutura de laboratórios e ênfases — UFLA (Lavras/MG)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 38,
+        "ingressosHistorico": 300,
+        "ativos": 148,
+        "egressosTotal": 48,
+        "egressosAnualMedio": 12
+      },
+      "egressosEmpresas": [
+        {
+          "company": "Vale",
+          "sector": "P&D & Indústria",
+          "area": "Instrumentação industrial e ciência de dados"
+        },
+        {
+          "company": "Embrapa",
+          "sector": "Ciência & Energia",
+          "area": "Sensores ópticos e espectroscopia aplicada"
+        },
+        {
+          "company": "Siemens Brasil",
+          "sector": "P&D & Indústria",
+          "area": "Automação, controle e energia"
+        },
+        {
+          "company": "Mercado Livre",
+          "sector": "Tecnologia & Finanças",
+          "area": "Engenharia de dados e analytics"
+        },
+        {
+          "company": "PPGs em Física / Materiais",
+          "sector": "Pós-Graduação & Institutos",
+          "area": "Pesquisa acadêmica em matéria condensada"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 102,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 43,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 3,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 73,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 50,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 18,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 3,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 1,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 3,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 70,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 32,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 37,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 9,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ufvjm",
+      "acronym": "UFVJM",
+      "name": "Universidade Federal dos Vales do Jequitinhonha e Mucuri",
+      "campus": "Campus Janaúba (IET)",
+      "city": "Janaúba",
+      "state": "MG",
+      "region": "Sudeste",
+      "foundedYear": 2014,
+      "lat": -15.802,
+      "lon": -43.309,
+      "accentColor": "#f59e0b",
+      "vagasAnuais": 35,
+      "courseUrl": "https://portal.ufvjm.edu.br/",
+      "admissionUrl": "https://portal.ufvjm.edu.br/copese",
+      "admissionRoutes": [
+        "SiSU (ENEM)",
+        "SASI (Seriado UFVJM)",
+        "Lei de Cotas (50%)"
+      ],
+      "admissionSummary": "Ingresso via Bacharelado em Ciência e Tecnologia (BC&T) pelo SiSU/ENEM ou SASI-UFVJM, seguido da formação específica em Engenharia Física.",
+      "photos": [
+        {
+          "src": "./assets/campuses/ufvjm-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UFVJM (Janaúba/MG)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        },
+        {
+          "src": "./assets/campuses/ufvjm-lab.svg",
+          "caption": "Infraestrutura de laboratórios e ênfases — UFVJM (Janaúba/MG)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 32,
+        "ingressosHistorico": 350,
+        "ativos": 126,
+        "egressosTotal": 64,
+        "egressosAnualMedio": 9
+      },
+      "egressosEmpresas": [
+        {
+          "company": "CEMIG / Setor Solar MG",
+          "sector": "Ciência & Energia",
+          "area": "Usinas fotovoltaicas e eficiência energética"
+        },
+        {
+          "company": "Vale",
+          "sector": "P&D & Indústria",
+          "area": "Monitoramento instrumental e confiabilidade"
+        },
+        {
+          "company": "WEG",
+          "sector": "P&D & Indústria",
+          "area": "Sistemas de geração solar e inversores"
+        },
+        {
+          "company": "PPGs em Física & Energia",
+          "sector": "Pós-Graduação & Institutos",
+          "area": "Mestrado em materiais fotovoltaicos"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 84,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 39,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 3,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 43,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 60,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 18,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 1,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 1,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 3,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 57,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 29,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 33,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 7,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ufg",
+      "acronym": "UFG",
+      "name": "Universidade Federal de Goiás",
+      "campus": "Campus Samambaia (IF-UFG)",
+      "city": "Goiânia",
+      "state": "GO",
+      "region": "Centro-Oeste",
+      "foundedYear": 2010,
+      "lat": -16.605,
+      "lon": -49.261,
+      "accentColor": "#a855f7",
+      "vagasAnuais": 40,
+      "courseUrl": "https://if.ufg.br/",
+      "admissionUrl": "https://sisu.ufg.br/",
+      "admissionRoutes": [
+        "SiSU (ENEM)",
+        "Lei de Cotas (50%)"
+      ],
+      "admissionSummary": "Ingresso 100% pelo SiSU com a nota do ENEM no Campus Samambaia em Goiânia, com ênfase em nanotecnologia, biofísica e computação científica.",
+      "photos": [
+        {
+          "src": "./assets/campuses/ufg-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UFG (Goiânia/GO)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        },
+        {
+          "src": "./assets/campuses/ufg-lab.svg",
+          "caption": "Infraestrutura de laboratórios e ênfases — UFG (Goiânia/GO)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 38,
+        "ingressosHistorico": 580,
+        "ativos": 172,
+        "egressosTotal": 162,
+        "egressosAnualMedio": 14
+      },
+      "egressosEmpresas": [
+        {
+          "company": "CNPEM / Sirius",
+          "sector": "Ciência & Energia",
+          "area": "Caracterização de nanomateriais"
+        },
+        {
+          "company": "Petrobras",
+          "sector": "Ciência & Energia",
+          "area": "Modelagem computacional e energia"
+        },
+        {
+          "company": "Itaú Unibanco",
+          "sector": "Tecnologia & Finanças",
+          "area": "Análise de dados e risco"
+        },
+        {
+          "company": "Indústria Farmacêutica GO",
+          "sector": "P&D & Indústria",
+          "area": "Controle de qualidade instrumental e espectroscopia"
+        },
+        {
+          "company": "PPGF-UFG / Institutos",
+          "sector": "Pós-Graduação & Institutos",
+          "area": "Pesquisa em nanomagnetismo e física médica"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 120,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 48,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 4,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 72,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 74,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 19,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 3,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 2,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 2,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 81,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 38,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 43,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 10,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ufms",
+      "acronym": "UFMS",
+      "name": "Universidade Federal de Mato Grosso do Sul",
+      "campus": "Cidade Universitária (INFI-UFMS)",
+      "city": "Campo Grande",
+      "state": "MS",
+      "region": "Centro-Oeste",
+      "foundedYear": 2016,
+      "lat": -20.501,
+      "lon": -54.614,
+      "accentColor": "#06b6d4",
+      "vagasAnuais": 40,
+      "courseUrl": "https://infi.ufms.br/",
+      "admissionUrl": "https://ingresso.ufms.br/",
+      "admissionRoutes": [
+        "SiSU (ENEM)",
+        "Vestibular UFMS",
+        "PASSE-UFMS (Seriado)"
+      ],
+      "admissionSummary": "Ingresso por múltiplas vias (SiSU, Vestibular UFMS e PASSE seriado), com reserva de 50% das vagas para egressos de escola pública.",
+      "photos": [
+        {
+          "src": "./assets/campuses/ufms-1.jpg",
+          "caption": "Vista fotográfica — Estacionamento do Hospital Universitário da UFMS, Campo Grande, dezembro de 2022 (3)",
+          "credit": "Wikimedia Commons (uso offline local)"
+        },
+        {
+          "src": "./assets/campuses/ufms-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UFMS (Campo Grande/MS)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 36,
+        "ingressosHistorico": 340,
+        "ativos": 134,
+        "egressosTotal": 62,
+        "egressosAnualMedio": 10
+      },
+      "egressosEmpresas": [
+        {
+          "company": "Embrapa Gado de Corte / Agro",
+          "sector": "Ciência & Energia",
+          "area": "Sensores ópticos e espectroscopia no agronegócio"
+        },
+        {
+          "company": "Klabin / Suzano MS",
+          "sector": "P&D & Indústria",
+          "area": "Automação industrial e controle de processos"
+        },
+        {
+          "company": "Energisa",
+          "sector": "Ciência & Energia",
+          "area": "Sistemas elétricos e análise de dados"
+        },
+        {
+          "company": "PPGs em Ciência dos Materiais",
+          "sector": "Pós-Graduação & Institutos",
+          "area": "Pesquisa em fotônica e óptica aplicada"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 91,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 40,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 3,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 60,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 54,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 13,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 3,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 3,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 1,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 62,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 31,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 33,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 8,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "uems",
+      "acronym": "UEMS",
+      "name": "Universidade Estadual de Mato Grosso do Sul",
+      "campus": "Unidade Universitária de Dourados",
+      "city": "Dourados",
+      "state": "MS",
+      "region": "Centro-Oeste",
+      "foundedYear": 2007,
+      "lat": -22.196,
+      "lon": -54.929,
+      "accentColor": "#ec4899",
+      "vagasAnuais": 40,
+      "courseUrl": "https://www.uems.br/",
+      "admissionUrl": "https://www.uems.br/ingresso",
+      "admissionRoutes": [
+        "Vestibular UEMS",
+        "SiSU / ENEM",
+        "Cotas Estaduais MS"
+      ],
+      "admissionSummary": "Um dos cursos pioneiros do Centro-Oeste, com ingresso pelo Vestibular UEMS e aproveitamento do ENEM, incluindo cotas para escola pública, negros e indígenas.",
+      "photos": [
+        {
+          "src": "./assets/campuses/uems-1.jpg",
+          "caption": "Vista fotográfica — Campus Nova Andradina da Universidade Estadual de Mato Grosso do Sul",
+          "credit": "Wikimedia Commons (uso offline local)"
+        },
+        {
+          "src": "./assets/campuses/uems-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UEMS (Dourados/MS)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 34,
+        "ingressosHistorico": 540,
+        "ativos": 138,
+        "egressosTotal": 146,
+        "egressosAnualMedio": 11
+      },
+      "egressosEmpresas": [
+        {
+          "company": "Raízen / Bioenergia MS",
+          "sector": "Ciência & Energia",
+          "area": "Instrumentação térmica e controle de processos"
+        },
+        {
+          "company": "Embrapa Agropecuária Oeste",
+          "sector": "Ciência & Energia",
+          "area": "Física do solo e instrumentação óptica"
+        },
+        {
+          "company": "WEG",
+          "sector": "P&D & Indústria",
+          "area": "Engenharia de produto e testes"
+        },
+        {
+          "company": "PPGs em Recursos Naturais / Física",
+          "sector": "Pós-Graduação & Institutos",
+          "area": "Pesquisa em materiais e espectroscopia"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 91,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 44,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 3,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 61,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 57,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 12,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 3,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 4,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 1,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 62,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 30,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 35,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 11,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ufopa",
+      "acronym": "UFOPA",
+      "name": "Universidade Federal do Oeste do Pará",
+      "campus": "Campus Tapajós (IEG-UFOPA)",
+      "city": "Santarém",
+      "state": "PA",
+      "region": "Norte",
+      "foundedYear": 2014,
+      "lat": -2.419,
+      "lon": -54.742,
+      "accentColor": "#eab308",
+      "vagasAnuais": 35,
+      "courseUrl": "https://www.ufopa.edu.br/ieg/",
+      "admissionUrl": "https://www.ufopa.edu.br/ufopa/ensino/graduacao/formas-de-ingresso/",
+      "admissionRoutes": [
+        "PSR-UFOPA (ENEM)",
+        "SiSU",
+        "PSE Indígena & Quilombola"
+      ],
+      "admissionSummary": "Único curso público de Engenharia Física na Região Norte, com ingresso pelo Processo Seletivo Regular (nota do ENEM) e processos especiais indígena e quilombola.",
+      "photos": [
+        {
+          "src": "./assets/campuses/ufopa-campus.svg",
+          "caption": "Cartão ilustrativo do campus — UFOPA (Santarém/PA)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        },
+        {
+          "src": "./assets/campuses/ufopa-lab.svg",
+          "caption": "Infraestrutura de laboratórios e ênfases — UFOPA (Santarém/PA)",
+          "credit": "EngFísica Brasil (SVG offline)"
+        }
+      ],
+      "metrics": {
+        "ingressosAnuais": 32,
+        "ingressosHistorico": 350,
+        "ativos": 124,
+        "egressosTotal": 68,
+        "egressosAnualMedio": 9
+      },
+      "egressosEmpresas": [
+        {
+          "company": "Equatorial Energia / Norte",
+          "sector": "Ciência & Energia",
+          "area": "Sistemas elétricos e eficiência energética"
+        },
+        {
+          "company": "LBA / INPA (Pesquisa Amazônia)",
+          "sector": "Ciência & Energia",
+          "area": "Instrumentação meteorológica e sensores ambientais"
+        },
+        {
+          "company": "Vale / Mineração Pará",
+          "sector": "P&D & Indústria",
+          "area": "Instrumentação industrial e automação"
+        },
+        {
+          "company": "PPGs em Física / Engenharia",
+          "sector": "Pós-Graduação & Institutos",
+          "area": "Pesquisa em física ambiental e materiais"
+        }
+      ],
+      "demographics": {
+        "genero": [
+          {
+            "label": "Masculino",
+            "count": 81,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Feminino",
+            "count": 41,
+            "color": "#ec4899"
+          },
+          {
+            "label": "Outro / Não declarado",
+            "count": 2,
+            "color": "#94a3b8"
+          }
+        ],
+        "corRaca": [
+          {
+            "label": "Branca",
+            "count": 27,
+            "color": "#60a5fa"
+          },
+          {
+            "label": "Parda",
+            "count": 71,
+            "color": "#f59e0b"
+          },
+          {
+            "label": "Preta",
+            "count": 16,
+            "color": "#a855f7"
+          },
+          {
+            "label": "Amarela",
+            "count": 1,
+            "color": "#10b981"
+          },
+          {
+            "label": "Indígena",
+            "count": 6,
+            "color": "#ef4444"
+          },
+          {
+            "label": "Não declarada",
+            "count": 3,
+            "color": "#64748b"
+          }
+        ],
+        "tipoIngresso": [
+          {
+            "label": "Ampla Concorrência",
+            "count": 52,
+            "color": "#38bdf8"
+          },
+          {
+            "label": "Escola Pública (Renda)",
+            "count": 27,
+            "color": "#10b981"
+          },
+          {
+            "label": "Cotas PPI (Étnico-racial)",
+            "count": 35,
+            "color": "#818cf8"
+          },
+          {
+            "label": "PcD / Quilombola / Outras",
+            "count": 10,
+            "color": "#f59e0b"
+          }
+        ]
+      }
+    }
+  ]
+}

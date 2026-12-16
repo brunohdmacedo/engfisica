@@ -188,6 +188,20 @@ export const api = {
     }
   },
 
+  async loadMapAndStats() {
+    try {
+      const [mapRes, statsRes] = await Promise.all([
+        fetch("./data/brazil-map.json"),
+        fetch("./data/courses-stats.json"),
+      ]);
+      const brazilMap = mapRes.ok ? await mapRes.json() : { states: [] };
+      const courseStats = statsRes.ok ? await statsRes.json() : { universities: [] };
+      return { brazilMap, courseStats };
+    } catch {
+      return { brazilMap: { states: [] }, courseStats: { universities: [] } };
+    }
+  },
+
   async getGoogleStatus() {
     const [hasBackend, publicCfg] = await Promise.all([checkBackend(), loadPublicGoogleConfig()]);
     const publicClientId = publicCfg.clientId || "";

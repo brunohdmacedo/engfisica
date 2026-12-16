@@ -4,6 +4,8 @@
  */
 
 import { api, isBackendCached } from "./api.js";
+import { renderBrazilMapView } from "./brazil-map.js";
+import { renderCourseStatsView } from "./course-stats.js";
 import { openAboutCreditsModal, renderAppFooterHtml } from "./credits.js";
 import { renderDiagramView } from "./diagram.js";
 import { renderSubjectDrawer } from "./drawer-subject.js";
@@ -21,7 +23,7 @@ import {
   renderUniversitiesView,
 } from "./views.js";
 
-const ROUTES = ["dashboard", "grade", "diagrama", "pomodoro", "horarios", "universidades", "perfil"];
+const ROUTES = ["dashboard", "grade", "diagrama", "mapa", "dados", "pomodoro", "horarios", "universidades", "perfil"];
 
 function esc(str) {
   return String(str || "")
@@ -55,6 +57,8 @@ function cycleBgMode() {
 const store = {
   catalog: null,
   universities: [],
+  brazilMap: { states: [] },
+  courseStats: { universities: [] },
   changelog: { entries: [] },
   user: null,
   googleStatus: { configured: false, redirectUri: "", clientIdHint: "" },
@@ -83,6 +87,12 @@ const store = {
     univRegionFilter: "all",
     compareA: "ufscar",
     compareB: "usp-eel",
+    mapSelectedId: "ufscar",
+    mapRegionFilter: "all",
+    mapPhotoIdx: 0,
+    mapTransform: null,
+    statsUniversityFilter: "all",
+    statsEmployerSector: "all",
   },
 };
 
@@ -253,7 +263,10 @@ function getDerivedContext() {
     metrics,
     schedule: store.userState.schedule || [],
     studySessions: store.userState.studySessions || [],
+    brazilMap: store.brazilMap,
+    courseStats: store.courseStats,
     changelog: store.changelog,
+    isAuthenticated: Boolean(store.user),
     ui: store.ui,
     googleStatus: store.googleStatus,
     rerender: render,
@@ -291,6 +304,7 @@ function getDerivedContext() {
     onDeleteStudySession: deleteStudySession,
     onClearStudySessions: clearStudySessions,
     onOpenAboutModal: openAboutModal,
+    onOpenPhotoLightbox: openPhotoLightbox,
     onSaveProfile: saveProfile,
     onLogout: handleLogout,
   };
@@ -374,6 +388,29 @@ function openAboutModal(initialTab = "author") {
   });
 }
 
+function openPhotoLightbox(photo) {
+  if (!photo) return;
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.classList.add("app-modal-wide");
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <div>
+        <h3 style="margin:0;">${esc(photo.university || "Campus")}</h3>
+        <div class="small muted">${esc(photo.caption || "")} · ${esc(photo.credit || "")}</div>
+      </div>
+      <button type="button" class="btn btn-icon" id="lightbox-close" aria-label="Fechar">✕</button>
+    </div>
+    <div style="text-align:center;">
+      <img src="${escAttr(photo.src)}" alt="${escAttr(photo.caption || "")}" style="max-width:100%;max-height:70vh;border-radius:12px;border:1px solid var(--border);" />
+    </div>
+  `;
+  modalEl.querySelector("#lightbox-close").onclick = () => {
+    modalEl.classList.remove("app-modal-wide");
+    closeModal();
+  };
+}
+
 function openPwaInstallModal() {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   modalBackdrop.classList.remove("hidden");
@@ -419,6 +456,67 @@ function render() {
     livePomodoroUpdater = null;
     pomoMiniBar?.classList.add("hidden");
     closeDrawer();
+
+    if (store.route === "mapa" || store.route === "dados") {
+      const latestVersion = store.changelog?.entries?.[0]?.version || "v1.7";
+      appEl.innerHTML = `
+        <div class="public-explorer-shell">
+          <header class="novidades-topbar">
+            <div class="novidades-topbar-inner" style="max-width:1420px;">
+              <div class="brand-box" style="padding:0;">
+                <div class="brand-logo">
+                  <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#38bdf8" stroke-width="4" transform="rotate(30 32 32)"/>
+                    <ellipse cx="32" cy="32" rx="22" ry="9" stroke="#818cf8" stroke-width="4" transform="rotate(-30 32 32)"/>
+                    <circle cx="32" cy="32" r="5" fill="#38bdf8"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="brand-title">EngFísica Brasil</div>
+                  <div class="brand-sub">Exploração Pública</div>
+                </div>
+              </div>
+              <nav class="novidades-nav">
+                <button type="button" class="btn btn-sm ${store.route === "mapa" ? "btn-primary" : ""}" id="pub-nav-mapa">🗺️ Mapa do Brasil</button>
+                <button type="button" class="btn btn-sm ${store.route === "dados" ? "btn-primary" : ""}" id="pub-nav-dados">📈 Dados &amp; Censo</button>
+                <button type="button" class="btn btn-sm" id="pub-theme-btn">🌓 Tema</button>
+                <button type="button" class="btn btn-sm" id="pub-back-auth">🔐 Entrar / Login</button>
+              </nav>
+            </div>
+          </header>
+          <main class="page-content" id="pub-page-content"></main>
+          ${renderAppFooterHtml(latestVersion)}
+        </div>
+      `;
+      appEl.querySelector("#pub-nav-mapa").addEventListener("click", () => navigate("mapa"));
+      appEl.querySelector("#pub-nav-dados").addEventListener("click", () => navigate("dados"));
+      appEl.querySelector("#pub-theme-btn").addEventListener("click", toggleTheme);
+      appEl.querySelector("#pub-back-auth").addEventListener("click", () => {
+        store.route = "dashboard";
+        window.location.hash = "";
+        render();
+      });
+      appEl.querySelector("#app-footer-datalog")?.addEventListener("click", () => openAboutModal("datalog"));
+      appEl.querySelector("#app-footer-author")?.addEventListener("click", () => openAboutModal("author"));
+      appEl.querySelector("#app-footer-credits")?.addEventListener("click", () => openAboutModal("credits"));
+      appEl.querySelector("#app-footer-install")?.addEventListener("click", handleInstallPwa);
+
+      const pubCtx = {
+        university: store.universities[0],
+        brazilMap: store.brazilMap,
+        courseStats: store.courseStats,
+        ui: store.ui,
+        isAuthenticated: false,
+        rerender: render,
+        onNavigate: navigate,
+        onOpenPhotoLightbox: openPhotoLightbox,
+      };
+      const pubEl = document.getElementById("pub-page-content");
+      if (store.route === "mapa") renderBrazilMapView(pubEl, pubCtx);
+      else renderCourseStatsView(pubEl, pubCtx);
+      return;
+    }
+
     renderAuthView(appEl, {
       universities: store.universities,
       changelog: store.changelog,
@@ -426,6 +524,7 @@ function render() {
       googleStatus: store.googleStatus,
       oauthError: store.oauthError,
       rerender: render,
+      onNavigate: navigate,
       onToggleTheme: toggleTheme,
       bgModeLabel: getBgModeLabel(),
       onCycleBgMode: cycleBgMode,
@@ -476,13 +575,23 @@ function render() {
     ["dashboard", "📊", "Painel Geral"],
     ["grade", "📚", "Grade & Ementas"],
     ["diagrama", "🕸️", "Diagrama"],
+    ["mapa", "🗺️", "Mapa do Brasil"],
+    ["dados", "📈", "Dados & Censo"],
     ["pomodoro", "⏱️", "Pomodoro"],
     ["horarios", "🗓️", "Horários & Agenda"],
     ["universidades", "🏛️", "Universidades"],
     ["perfil", "⚙️", "Perfil & Segurança"],
   ];
 
-  const latestVersion = store.changelog?.entries?.[0]?.version || "v1.5";
+  const mobileBottomNavItems = [
+    ["dashboard", "📊", "Painel"],
+    ["grade", "📚", "Grade"],
+    ["mapa", "🗺️", "Mapa"],
+    ["dados", "📈", "Dados"],
+    ["pomodoro", "⏱️", "Pomodoro"],
+  ];
+
+  const latestVersion = store.changelog?.entries?.[0]?.version || "v1.7";
 
   const avatarHtml = store.user.avatar_url
     ? `<img class="avatar-img" src="${escAttr(store.user.avatar_url)}" alt="${escAttr(store.user.name)}" />`
@@ -551,12 +660,12 @@ function render() {
           <span class="univ-dot" style="background:${ctx.university.accentColor}"></span>
           <strong>EngFísica · ${esc(ctx.university.acronym)}</strong>
         </div>
-        <div style="display:flex;gap:6px;align-items:center;">
+        <div style="display:flex;gap:5px;align-items:center;">
           <span class="badge badge-completed">${ctx.metrics.pct}%</span>
-          <button class="btn btn-sm" data-nav="universidades" title="Universidades">🏛️</button>
+          <button class="btn btn-sm" data-nav="diagrama" title="Diagrama">🕸️</button>
+          <button class="btn btn-sm" data-nav="horarios" title="Horários">🗓️</button>
           <button class="btn btn-sm" id="mobile-bg-btn" title="Fundo Engenharia Física: ${escAttr(getBgModeLabel())}">⚛️</button>
-          <button class="btn btn-sm" id="mobile-theme-btn">🌓</button>
-          <button class="btn btn-sm" data-nav="perfil">⚙️</button>
+          <button class="btn btn-sm" data-nav="perfil" title="Perfil">⚙️</button>
         </div>
       </header>
 
@@ -565,13 +674,12 @@ function render() {
       ${renderAppFooterHtml(latestVersion)}
 
       <nav class="mobile-bottomnav" aria-label="Navegação móvel">
-        ${navItems
-          .slice(0, 5)
+        ${mobileBottomNavItems
           .map(
             ([key, icon, label]) => `
           <button class="bottom-nav-btn ${store.route === key ? "active" : ""}" data-nav="${key}">
             <span style="font-size:1.1rem;">${icon}</span>
-            <span>${label.split(" ")[0]}</span>
+            <span>${label}</span>
           </button>
         `
           )
@@ -587,8 +695,8 @@ function render() {
   appEl.querySelector("#sidebar-theme-btn").addEventListener("click", toggleTheme);
   appEl.querySelector("#sidebar-bg-btn").addEventListener("click", cycleBgMode);
   appEl.querySelector("#sidebar-about-btn").addEventListener("click", () => openAboutModal("author"));
-  appEl.querySelector("#mobile-theme-btn").addEventListener("click", toggleTheme);
-  appEl.querySelector("#mobile-bg-btn").addEventListener("click", cycleBgMode);
+  appEl.querySelector("#mobile-theme-btn")?.addEventListener("click", toggleTheme);
+  appEl.querySelector("#mobile-bg-btn")?.addEventListener("click", cycleBgMode);
   appEl.querySelector("#sidebar-logout-btn").addEventListener("click", handleLogout);
   appEl.querySelector("#app-footer-datalog")?.addEventListener("click", () => openAboutModal("datalog"));
   appEl.querySelector("#app-footer-author")?.addEventListener("click", () => openAboutModal("author"));
@@ -607,6 +715,10 @@ function render() {
         render();
       },
     });
+  } else if (store.route === "mapa") {
+    renderBrazilMapView(pageEl, ctx);
+  } else if (store.route === "dados") {
+    renderCourseStatsView(pageEl, ctx);
   } else if (store.route === "pomodoro") {
     livePomodoroUpdater = renderPomodoroView(pageEl, ctx);
   } else if (store.route === "horarios") renderScheduleView(pageEl, ctx);
@@ -839,7 +951,7 @@ async function syncToPeriod(targetPeriod, { markNext = true, updateSchedule = tr
   render();
 }
 
-async function switchUniversity(newUnivId) {
+async function switchUniversity(newUnivId, opts = {}) {
   if (!store.user) return;
   store.user = await api.updateProfile(store.user.id, { university_id: newUnivId });
   store.ui.diagramSelectedId = null;
@@ -847,6 +959,10 @@ async function switchUniversity(newUnivId) {
   store.ui.gradePeriodFilter = 0;
   await loadCurrentUniversityState();
   showToast(`Matriz alterada para ${activeUniversity().acronym}.`, "success");
+  if (opts.goGrade) {
+    navigate("grade");
+    return;
+  }
   render();
 }
 
@@ -1487,15 +1603,18 @@ async function boot() {
   if (oauthErr) store.oauthError = oauthErr;
 
   try {
-    const [{ catalog, universities }, googleStatus, changelog] = await Promise.all([
+    const [{ catalog, universities }, googleStatus, changelog, { brazilMap, courseStats }] = await Promise.all([
       api.loadDatasets(),
       api.getGoogleStatus().catch(() => ({ configured: false, redirectUri: "", clientIdHint: "" })),
       api.loadChangelog(),
+      api.loadMapAndStats(),
     ]);
     store.catalog = catalog;
     store.universities = universities;
     store.googleStatus = googleStatus;
     store.changelog = changelog || { entries: [] };
+    store.brazilMap = brazilMap || { states: [] };
+    store.courseStats = courseStats || { universities: [] };
 
     pomodoroEngine.setOnFocusComplete((sessionPayload) => {
       addStudySession(sessionPayload);

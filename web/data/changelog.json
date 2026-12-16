@@ -4,6 +4,17 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.7",
+      "date": "2026-12-15",
+      "title": "Mapa interativo do Brasil com zoom/fotos e página de Dados, Egressos e Demografia",
+      "scopes": ["app", "site"],
+      "items": [
+        "App e Site: novo Mapa vetorial do Brasil (27 estados, 100% offline) com zoom suave nas cidades universitárias, galeria de fotos dos campi e links oficiais de curso e ingresso.",
+        "App e Site: nova página Dados & Censo com ingressantes, ativos, egressos, empresas/instituições de atuação (100% anônimo, sem nomes), infográfico de pizza Ingresso × Egresso e gráficos de barra e pizza para Gênero, Cor/Raça e Tipo de Ingresso por curso e universidade.",
+        "Site: nova página pública de Termos de Serviço (termos.html) integrada ao rodapé e à verificação Google OAuth."
+      ]
+    },
+    {
       "version": "v1.6",
       "date": "2026-12-15",
       "title": "Login Google público no GitHub Pages, cofre criptografado e privacidade",

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080d1a"/>
+      <stop offset="100%" stop-color="#13203d"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <g stroke="rgba(148,163,184,0.12)" stroke-width="1">
+    <path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640"/>
+    <path d="M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/>
+  </g>
+  <g transform="translate(510,115)" opacity="0.45">
+    <ellipse rx="78" ry="26" fill="none" stroke="#38bdf8" stroke-width="2.5" transform="rotate(28)"/>
+    <ellipse rx="78" ry="26" fill="none" stroke="#818cf8" stroke-width="2.5" transform="rotate(-28)"/>
+    <ellipse rx="78" ry="26" fill="none" stroke="#10b981" stroke-width="2" transform="rotate(90)"/>
+    <circle r="7" fill="#38bdf8"/>
+  </g>
+  <!-- Stylized academic laboratory skyline -->
+  <g fill="rgba(18,28,52,0.92)" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.5">
+    <rect x="34" y="218" width="110" height="106" rx="4"/>
+    <rect x="156" y="182" width="150" height="142" rx="4"/>
+    <rect x="318" y="206" width="130" height="118" rx="4"/>
+    <rect x="460" y="232" width="146" height="92" rx="4"/>
+  </g>
+  <g fill="#38bdf8" fill-opacity="0.32">
+    <rect x="52" y="238" width="22" height="14" rx="2"/><rect x="86" y="238" width="22" height="14" rx="2"/>
+    <rect x="52" y="264" width="22" height="14" rx="2"/><rect x="86" y="264" width="22" height="14" rx="2"/>
+    <rect x="176" y="202" width="26" height="16" rx="2"/><rect x="216" y="202" width="26" height="16" rx="2"/><rect x="256" y="202" width="26" height="16" rx="2"/>
+    <rect x="176" y="232" width="26" height="16" rx="2"/><rect x="216" y="232" width="26" height="16" rx="2"/><rect x="256" y="232" width="26" height="16" rx="2"/>
+    <rect x="336" y="226" width="28" height="16" rx="2"/><rect x="378" y="226" width="28" height="16" rx="2"/>
+  </g>
+  <rect x="0" y="324" width="640" height="36" fill="rgba(8,13,26,0.92)"/>
+  <rect x="34" y="32" width="140" height="30" rx="15" fill="url(#acc)"/>
+  <text x="104" y="52" text-anchor="middle" fill="#06101f" font-family="Inter,Segoe UI,sans-serif" font-weight="800" font-size="14">UFSCar</text>
+  <text x="34" y="98" fill="#f1f5f9" font-family="Inter,Segoe UI,sans-serif" font-weight="700" font-size="22">Universidade Federal de São Carlos</text>
+  <text x="34" y="128" fill="#94a3b8" font-family="Inter,Segoe UI,sans-serif" font-size="15">Engenharia Física · São Carlos/SP · Desde 2000</text>
+  <text x="34" y="347" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="12">CAMPUS &amp; LABORATÓRIOS · ENGFÍSICA BRASIL (OFFLINE)</text>
+</svg>

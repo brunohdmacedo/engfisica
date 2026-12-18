@@ -40,7 +40,7 @@ const GOOGLE_G_SVG = `
    1. AUTH VIEW
 ============================================================================ */
 export function renderAuthView(container, ctx) {
-  const { universities, changelog, socialFeed, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onNavigate, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onOpenAboutModal, onOpenVideo, onToggleTheme } = ctx;
+  const { universities, changelog, socialFeed, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onNavigate, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onOpenAboutModal, onOpenVideo, onOpenInstagram, onToggleTheme } = ctx;
   const mode = ui.authTab || "login";
   const gConfigured = Boolean(googleStatus?.configured);
   const changelogEntries = changelog?.entries || [];
@@ -373,7 +373,7 @@ export function renderAuthView(container, ctx) {
   `;
 
   bindAuthorAvatarFallbacks(container);
-  bindSocialCarousels(container, { socialFeed, onOpenVideo });
+  bindSocialCarousels(container, { socialFeed, onOpenVideo, onOpenInstagram });
   const authMenuBtn = container.querySelector("#auth-menu-btn");
   const authSiteNav = container.querySelector("#auth-site-nav");
   if (authMenuBtn && authSiteNav) {

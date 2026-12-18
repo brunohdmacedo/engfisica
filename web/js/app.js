@@ -497,6 +497,54 @@ function openVideoModal(video) {
   modalEl.querySelector("#video-modal-ok")?.addEventListener("click", closeClean);
 }
 
+function openInstagramModal(post) {
+  if (!post) return;
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.classList.add("app-modal-wide");
+  const isOffline = store.isOffline || (typeof navigator !== "undefined" && navigator.onLine === false);
+  const embedSrc = post.embedUrl || `https://www.instagram.com/${post.kind || "p"}/${encodeURIComponent(post.code || "")}/embed/captioned/`;
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="min-width:0;">
+        <h3 style="margin:0;font-size:1rem;">📸 Instagram · @brunohdmacedo</h3>
+        <div class="small muted">${esc(post.kind === "reel" ? "Reel oficial" : "Publicação oficial")}</div>
+      </div>
+      <button type="button" class="btn btn-icon" id="ig-modal-close" aria-label="Fechar">✕</button>
+    </div>
+    ${
+      isOffline
+        ? `<div class="card" style="padding:14px;text-align:center;">
+            <img src="${escAttr(post.image)}" alt="${escAttr(post.title)}" style="max-width:100%;max-height:52vh;border-radius:10px;margin-bottom:10px;" />
+            <p class="small muted" style="margin:0 0 10px;">${esc(post.caption)}</p>
+            <a href="${escAttr(post.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Abrir no Instagram ↗</a>
+          </div>`
+        : `<div class="social-ig-embed-wrap">
+            <iframe
+              src="${escAttr(embedSrc)}"
+              title="${escAttr(post.title || "Post Instagram @brunohdmacedo")}"
+              frameborder="0"
+              scrolling="yes"
+              allowtransparency="true"
+            ></iframe>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="small muted">Embed oficial do Instagram (carregado sob demanda)</span>
+            <div style="display:flex;gap:8px;">
+              <a href="${escAttr(post.url)}" target="_blank" rel="noopener" class="btn btn-sm">Abrir no Instagram ↗</a>
+              <button type="button" class="btn btn-primary btn-sm" id="ig-modal-ok">Fechar</button>
+            </div>
+          </div>`
+    }
+  `;
+  const closeClean = () => {
+    modalEl.classList.remove("app-modal-wide");
+    closeModal();
+  };
+  modalEl.querySelector("#ig-modal-close").onclick = closeClean;
+  modalEl.querySelector("#ig-modal-ok")?.addEventListener("click", closeClean);
+}
+
 function openPwaInstallModal() {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   modalBackdrop.classList.remove("hidden");
@@ -669,6 +717,7 @@ function render() {
       onInstallPwa: handleInstallPwa,
       onOpenAboutModal: openAboutModal,
       onOpenVideo: openVideoModal,
+      onOpenInstagram: openInstagramModal,
       onLogin: async (email, password) => {
         store.user = await api.login(email, password, store.universities);
         store.oauthError = "";

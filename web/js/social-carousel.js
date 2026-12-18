@@ -70,14 +70,16 @@ export function renderSocialCarouselsHtml(socialFeed) {
           </div>
           <span aria-hidden="true" style="font-size:1rem;">${p.icon || "📸"}</span>
         </div>
-        <a href="${escAttr(p.url || ig.url)}" target="_blank" rel="noopener" class="social-ig-img-wrap" title="Ver no Instagram ${escAttr(ig.handle)}">
+        <button type="button" class="social-ig-img-wrap" data-open-ig="${escAttr(p.id)}" title="Abrir embed oficial de ${escAttr(ig.handle)}">
           <img class="social-ig-img" src="${escAttr(p.image)}" alt="${escAttr(p.title)}" loading="lazy" />
-        </a>
+          <span class="social-ig-badge">${p.kind === "reel" ? "🎬 Reel" : "📸 Post"}</span>
+        </button>
         <div class="social-card-body">
           <p class="small muted social-ig-caption">${esc(p.caption)}</p>
           <div class="small mono" style="color:var(--primary);font-size:0.72rem;margin-top:4px;">${esc(p.hashtags || "")}</div>
           <div class="social-card-actions" style="margin-top:8px;">
-            <a href="${escAttr(p.url || ig.url)}" target="_blank" rel="noopener" class="btn btn-sm" style="width:100%;justify-content:center;">Ver no Instagram ↗</a>
+            <button type="button" class="btn btn-primary btn-sm" data-open-ig="${escAttr(p.id)}">📸 Ver Embed</button>
+            <a href="${escAttr(p.url || ig.url)}" target="_blank" rel="noopener" class="btn btn-sm">Instagram ↗</a>
           </div>
         </div>
       </article>
@@ -117,7 +119,7 @@ export function renderSocialCarouselsHtml(socialFeed) {
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span class="badge" style="background:rgba(236,72,153,0.16);border-color:rgba(236,72,153,0.5);color:#f472b6;">📸 Instagram</span>
             <strong>${esc(ig.handle)}</strong>
-            <span class="small muted">Posts, bastidores &amp; física aplicada</span>
+            <span class="small muted">${(ig.posts || []).length} publicações reais · Embed oficial</span>
           </div>
           <div class="social-carousel-controls">
             <button type="button" class="btn btn-sm" data-carousel-prev="ig-carousel-track" aria-label="Posts anteriores">‹</button>
@@ -133,7 +135,7 @@ export function renderSocialCarouselsHtml(socialFeed) {
   `;
 }
 
-export function bindSocialCarousels(container, { socialFeed, onOpenVideo } = {}) {
+export function bindSocialCarousels(container, { socialFeed, onOpenVideo, onOpenInstagram } = {}) {
   if (!container) return;
 
   const scrollTrack = (trackId, dir) => {
@@ -155,6 +157,14 @@ export function bindSocialCarousels(container, { socialFeed, onOpenVideo } = {})
     btn.addEventListener("click", () => {
       const vid = videos.find((v) => v.id === btn.dataset.watchYt);
       if (vid && onOpenVideo) onOpenVideo(vid);
+    });
+  });
+
+  const posts = socialFeed?.instagram?.posts || [];
+  container.querySelectorAll("[data-open-ig]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const post = posts.find((p) => p.id === btn.dataset.openIg);
+      if (post && onOpenInstagram) onOpenInstagram(post);
     });
   });
 }

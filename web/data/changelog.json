@@ -4,6 +4,16 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.14",
+      "date": "2026-12-18",
+      "title": "8 posts/reels reais do Instagram @brunohdmacedo com embed oficial + sincronização semanal",
+      "scopes": ["site", "app"],
+      "items": [
+        "Instagram Real: adicionados os 8 posts e reels reais de @brunohdmacedo com fotos e legendas armazenadas offline e visualização do embed oficial do Instagram sob demanda.",
+        "Automação Semanal (GitHub Actions): novo workflow sync-social.yml que atualiza automaticamente os vídeos do YouTube e suporta INSTAGRAM_ACCESS_TOKEN (Meta Graph API) para novos posts do Instagram."
+      ]
+    },
+    {
       "version": "v1.13",
       "date": "2026-12-18",
       "title": "Carrossel de vídeos do YouTube e posts do Instagram (@brunohdmacedo) antes do rodapé",

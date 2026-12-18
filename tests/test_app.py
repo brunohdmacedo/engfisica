@@ -802,19 +802,22 @@ class TestPackagingAndLauncher(unittest.TestCase):
         self.assertEqual(feed["youtube"]["handle"], "@brunohdmacedo")
         self.assertEqual(feed["instagram"]["handle"], "@brunohdmacedo")
         self.assertGreaterEqual(len(feed["youtube"]["videos"]), 6)
-        self.assertGreaterEqual(len(feed["instagram"]["posts"]), 4)
+        self.assertGreaterEqual(len(feed["instagram"]["posts"]), 8)
         for v in feed["youtube"]["videos"]:
             self.assertTrue(v["url"].startswith("https://www.youtube.com/watch?v="))
             rel = v["thumbnail"].lstrip("./")
             self.assertTrue((ROOT / "web" / rel).exists(), f"Missing YT thumbnail: {rel}")
         for p in feed["instagram"]["posts"]:
             self.assertTrue(p["url"].startswith("https://www.instagram.com/brunohdmacedo"))
+            self.assertIn("/embed/", p.get("embedUrl", ""))
             rel = p["image"].lstrip("./")
             fpath = ROOT / "web" / rel
             self.assertTrue(fpath.exists(), f"Missing IG image: {rel}")
-            if fpath.suffix == ".svg":
-                import xml.etree.ElementTree as ET
-                ET.fromstring(fpath.read_text(encoding="utf-8"))
+            self.assertGreater(fpath.stat().st_size, 2000, f"IG image too small: {rel}")
+
+        sync_wf = (ROOT / ".github" / "workflows" / "sync-social.yml").read_text(encoding="utf-8")
+        self.assertIn("INSTAGRAM_ACCESS_TOKEN", sync_wf)
+        self.assertIn("scripts/sync_social_feed.py", sync_wf)
 
     def test_launcher_self_check(self):
         import sys

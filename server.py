@@ -313,6 +313,8 @@ def init_db():
                 subject_id TEXT,
                 subject_name TEXT NOT NULL DEFAULT '',
                 subject_code TEXT NOT NULL DEFAULT '',
+                category_id TEXT NOT NULL DEFAULT '',
+                task_id TEXT NOT NULL DEFAULT '',
                 duration_minutes INTEGER NOT NULL,
                 mode TEXT NOT NULL DEFAULT 'pomodoro',
                 cycles INTEGER NOT NULL DEFAULT 1,
@@ -321,9 +323,26 @@ def init_db():
                 ended_at TEXT NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS focus_tracker_data (
+                user_id INTEGER NOT NULL,
+                university_id TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (user_id, university_id),
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
             """
         )
         _ensure_user_columns(conn)
+        for col_sql in (
+            "ALTER TABLE study_sessions ADD COLUMN category_id TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE study_sessions ADD COLUMN task_id TEXT NOT NULL DEFAULT ''",
+        ):
+            try:
+                conn.execute(col_sql)
+            except sqlite3.OperationalError:
+                pass
         seed_demo_user(conn)
 
 
@@ -522,7 +541,7 @@ def load_user_state(conn: sqlite3.Connection, user_id: int, university_id: str) 
 
     sess_rows = conn.execute(
         """
-        SELECT id, university_id, subject_id, subject_name, subject_code, duration_minutes, mode, cycles, notes, started_at, ended_at
+        SELECT id, university_id, subject_id, subject_name, subject_code, category_id, task_id, duration_minutes, mode, cycles, notes, started_at, ended_at
         FROM study_sessions
         WHERE user_id = ? AND university_id = ?
         ORDER BY ended_at DESC, id DESC
@@ -536,6 +555,8 @@ def load_user_state(conn: sqlite3.Connection, user_id: int, university_id: str) 
             "subjectId": r["subject_id"],
             "subjectName": r["subject_name"],
             "subjectCode": r["subject_code"],
+            "categoryId": r["category_id"] or "",
+            "taskId": r["task_id"] or "",
             "durationMinutes": r["duration_minutes"],
             "mode": r["mode"],
             "cycles": r["cycles"],
@@ -546,12 +567,24 @@ def load_user_state(conn: sqlite3.Connection, user_id: int, university_id: str) 
         for r in sess_rows
     ]
 
+    ft_row = conn.execute(
+        "SELECT payload_json FROM focus_tracker_data WHERE user_id = ? AND university_id = ?",
+        (user_id, university_id),
+    ).fetchone()
+    focus_tracker = None
+    if ft_row and ft_row["payload_json"]:
+        try:
+            focus_tracker = json.loads(ft_row["payload_json"])
+        except Exception:
+            focus_tracker = None
+
     return {
         "universityId": university_id,
         "progress": progress,
         "schedule": schedule,
         "customSubjects": custom_subjects,
         "studySessions": study_sessions,
+        "focusTracker": focus_tracker,
     }
 
 
@@ -1464,8 +1497,10 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
                 subject_id = body.get("subjectId") or None
                 subject_name = (body.get("subjectName") or "Estudo Geral").strip()
                 subject_code = (body.get("subjectCode") or "").strip()
+                category_id = str(body.get("categoryId") or "").strip()[:64]
+                task_id = str(body.get("taskId") or "").strip()[:64]
                 mode = (body.get("mode") or "pomodoro").strip()
-                if mode not in ("pomodoro", "manual"):
+                if mode not in ("pomodoro", "stopwatch", "manual"):
                     mode = "pomodoro"
                 cycles = max(1, min(24, int(body.get("cycles") or 1)))
                 notes = (body.get("notes") or "").strip()[:400]
@@ -1474,10 +1509,10 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
                 started_at = (body.get("startedAt") or ended_at).strip()
                 cur = conn.execute(
                     """
-                    INSERT INTO study_sessions (user_id, university_id, subject_id, subject_name, subject_code, duration_minutes, mode, cycles, notes, started_at, ended_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO study_sessions (user_id, university_id, subject_id, subject_name, subject_code, category_id, task_id, duration_minutes, mode, cycles, notes, started_at, ended_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (user["id"], univ_id, subject_id, subject_name, subject_code, duration_minutes, mode, cycles, notes, started_at, ended_at),
+                    (user["id"], univ_id, subject_id, subject_name, subject_code, category_id, task_id, duration_minutes, mode, cycles, notes, started_at, ended_at),
                 )
                 return self._send_json(
                     HTTPStatus.CREATED,
@@ -1488,6 +1523,8 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
                             "subjectId": subject_id,
                             "subjectName": subject_name,
                             "subjectCode": subject_code,
+                            "categoryId": category_id,
+                            "taskId": task_id,
                             "durationMinutes": duration_minutes,
                             "mode": mode,
                             "cycles": cycles,
@@ -1628,11 +1665,32 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
                 )
                 return self._send_json(HTTPStatus.OK, {"ok": True})
 
+            if path == "/api/focus-tracker":
+                univ_id = body.get("universityId") or user["university_id"]
+                payload = {
+                    "categories": body.get("categories") if isinstance(body.get("categories"), list) else [],
+                    "goals": body.get("goals") if isinstance(body.get("goals"), list) else [],
+                    "tasks": body.get("tasks") if isinstance(body.get("tasks"), list) else [],
+                }
+                now = dt.datetime.now(dt.timezone.utc).isoformat()
+                conn.execute(
+                    """
+                    INSERT INTO focus_tracker_data (user_id, university_id, payload_json, updated_at)
+                    VALUES (?, ?, ?, ?)
+                    ON CONFLICT(user_id, university_id) DO UPDATE SET
+                        payload_json = excluded.payload_json,
+                        updated_at = excluded.updated_at
+                    """,
+                    (user["id"], univ_id, json.dumps(payload, ensure_ascii=False), now),
+                )
+                return self._send_json(HTTPStatus.OK, {"ok": True, "focusTracker": payload})
+
         return self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint não encontrado."})
 
     def do_PATCH(self):
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path != "/api/auth/profile":
+        path = parsed.path
+        if path != "/api/auth/profile" and not path.startswith("/api/study-sessions/"):
             return self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint não encontrado."})
         try:
             body = self._read_json_body()
@@ -1645,6 +1703,61 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
                 return self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Não autenticado."})
             if not self._verify_csrf_if_cookie(source):
                 return self._send_json(HTTPStatus.FORBIDDEN, {"error": "Token CSRF inválido ou ausente."})
+
+            if path.startswith("/api/study-sessions/"):
+                sid_str = path.split("/api/study-sessions/", 1)[1]
+                if not sid_str.isdigit():
+                    return self._send_json(HTTPStatus.BAD_REQUEST, {"error": "ID inválido."})
+                sid = int(sid_str)
+                existing = conn.execute(
+                    "SELECT * FROM study_sessions WHERE id = ? AND user_id = ?",
+                    (sid, user["id"]),
+                ).fetchone()
+                if not existing:
+                    return self._send_json(HTTPStatus.NOT_FOUND, {"error": "Sessão não encontrada."})
+                try:
+                    duration_minutes = int(body.get("durationMinutes", existing["duration_minutes"]))
+                except (TypeError, ValueError):
+                    duration_minutes = existing["duration_minutes"]
+                if duration_minutes < 1 or duration_minutes > 720:
+                    return self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Duração deve ser entre 1 e 720 minutos."})
+                subject_id = body.get("subjectId") if "subjectId" in body else existing["subject_id"]
+                subject_name = (body.get("subjectName") if "subjectName" in body else existing["subject_name"] or "Estudo Geral").strip()
+                subject_code = (body.get("subjectCode") if "subjectCode" in body else existing["subject_code"] or "").strip()
+                category_id = str(body.get("categoryId") if "categoryId" in body else existing["category_id"] or "").strip()[:64]
+                task_id = str(body.get("taskId") if "taskId" in body else existing["task_id"] or "").strip()[:64]
+                notes = str(body.get("notes") if "notes" in body else existing["notes"] or "").strip()[:400]
+                started_at = str(body.get("startedAt") or existing["started_at"]).strip()
+                ended_at = str(body.get("endedAt") or existing["ended_at"]).strip()
+                conn.execute(
+                    """
+                    UPDATE study_sessions
+                    SET subject_id = ?, subject_name = ?, subject_code = ?, category_id = ?, task_id = ?,
+                        duration_minutes = ?, notes = ?, started_at = ?, ended_at = ?
+                    WHERE id = ? AND user_id = ?
+                    """,
+                    (subject_id, subject_name, subject_code, category_id, task_id, duration_minutes, notes, started_at, ended_at, sid, user["id"]),
+                )
+                return self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "session": {
+                            "id": sid,
+                            "universityId": existing["university_id"],
+                            "subjectId": subject_id,
+                            "subjectName": subject_name,
+                            "subjectCode": subject_code,
+                            "categoryId": category_id,
+                            "taskId": task_id,
+                            "durationMinutes": duration_minutes,
+                            "mode": existing["mode"],
+                            "cycles": existing["cycles"],
+                            "notes": notes,
+                            "startedAt": started_at,
+                            "endedAt": ended_at,
+                        }
+                    },
+                )
 
             name = (body.get("name") or user["name"]).strip()
             university_id = (body.get("university_id") or user["university_id"]).strip()

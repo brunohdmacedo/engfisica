@@ -627,6 +627,8 @@ export const api = {
       subjectId: session.subjectId || null,
       subjectName: session.subjectName || "Estudo Geral",
       subjectCode: session.subjectCode || "",
+      categoryId: session.categoryId || "",
+      taskId: session.taskId || "",
       durationMinutes: Number(session.durationMinutes) || 25,
       mode: session.mode || "pomodoro",
       cycles: Number(session.cycles) || 1,
@@ -637,6 +639,41 @@ export const api = {
     st.studySessions = [created, ...(st.studySessions || [])];
     saveLocalState(userId, universityId, st);
     return created;
+  },
+
+  async updateStudySession(userId, universityId, id, patch) {
+    const hasBackend = await checkBackend();
+    if (hasBackend) {
+      const data = await apiFetch(`/api/study-sessions/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      return data.session;
+    }
+    const st = getLocalState(userId, universityId);
+    let updated = null;
+    st.studySessions = (st.studySessions || []).map((s) => {
+      if (String(s.id) !== String(id)) return s;
+      updated = { ...s, ...patch, durationMinutes: Number(patch.durationMinutes ?? s.durationMinutes) || s.durationMinutes };
+      return updated;
+    });
+    saveLocalState(userId, universityId, st);
+    return updated;
+  },
+
+  async saveFocusTracker(userId, universityId, focusTracker) {
+    const hasBackend = await checkBackend();
+    if (hasBackend) {
+      const data = await apiFetch("/api/focus-tracker", {
+        method: "PUT",
+        body: JSON.stringify({ universityId, ...focusTracker }),
+      });
+      return data.focusTracker;
+    }
+    const st = getLocalState(userId, universityId);
+    st.focusTracker = focusTracker;
+    saveLocalState(userId, universityId, st);
+    return focusTracker;
   },
 
   async deleteStudySession(userId, universityId, id) {
@@ -680,6 +717,7 @@ export const api = {
         schedule: userState?.schedule || [],
         customSubjects: userState?.customSubjects || [],
         studySessions: userState?.studySessions || [],
+        focusTracker: userState?.focusTracker || null,
       },
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
@@ -703,6 +741,7 @@ export const api = {
     const schedule = Array.isArray(backupObj.state.schedule) ? backupObj.state.schedule : [];
     const customSubjects = Array.isArray(backupObj.state.customSubjects) ? backupObj.state.customSubjects : [];
     const studySessions = Array.isArray(backupObj.state.studySessions) ? backupObj.state.studySessions : [];
+    const focusTracker = backupObj.state.focusTracker && typeof backupObj.state.focusTracker === "object" ? backupObj.state.focusTracker : null;
 
     const hasBackend = await checkBackend();
     if (hasBackend) {
@@ -756,6 +795,8 @@ export const api = {
             subjectId: sess.subjectId || null,
             subjectName: sess.subjectName || "Estudo Geral",
             subjectCode: sess.subjectCode || "",
+            categoryId: sess.categoryId || "",
+            taskId: sess.taskId || "",
             durationMinutes: sess.durationMinutes || 25,
             mode: sess.mode || "pomodoro",
             cycles: sess.cycles || 1,
@@ -764,6 +805,9 @@ export const api = {
             endedAt: sess.endedAt,
           });
         }
+      }
+      if (focusTracker) {
+        await api.saveFocusTracker(userId, targetUnivId, focusTracker);
       }
       return targetUnivId;
     }
@@ -777,6 +821,7 @@ export const api = {
       schedule,
       customSubjects,
       studySessions,
+      focusTracker,
     });
     return targetUnivId;
   },

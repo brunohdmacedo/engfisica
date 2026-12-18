@@ -269,6 +269,7 @@ function getDerivedContext() {
     metrics,
     schedule: store.userState.schedule || [],
     studySessions: store.userState.studySessions || [],
+    focusTracker: store.userState.focusTracker || null,
     brazilMap: store.brazilMap,
     courseStats: store.courseStats,
     worldMap: store.worldMap,
@@ -309,8 +310,10 @@ function getDerivedContext() {
     bgModeLabel: getBgModeLabel(),
     onCycleBgMode: cycleBgMode,
     onAddStudySession: addStudySession,
+    onUpdateStudySession: updateStudySession,
     onDeleteStudySession: deleteStudySession,
     onClearStudySessions: clearStudySessions,
+    onSaveFocusTracker: saveFocusTracker,
     onOpenAboutModal: openAboutModal,
     onOpenPhotoLightbox: openPhotoLightbox,
     onSaveProfile: saveProfile,
@@ -361,11 +364,41 @@ async function addStudySession(payload) {
   try {
     const created = await api.addStudySession(store.user.id, univ.id, payload);
     store.userState.studySessions = [created, ...(store.userState.studySessions || [])];
-    const icon = payload.mode === "manual" ? "✍️" : "🍅";
+    const icon = payload.mode === "manual" ? "✍️" : payload.mode === "stopwatch" ? "⏱️" : "🍅";
     showToast(`${icon} ${created.durationMinutes} min anotados em ${created.subjectName}!`, "success");
     render();
   } catch (err) {
     showToast(err.message || "Não foi possível salvar a sessão de estudo.", "error");
+  }
+}
+
+async function updateStudySession(id, patch) {
+  if (!store.user) return;
+  const univ = activeUniversity();
+  try {
+    const updated = await api.updateStudySession(store.user.id, univ.id, id, patch);
+    if (updated) {
+      store.userState.studySessions = (store.userState.studySessions || []).map((s) =>
+        String(s.id) === String(id) ? updated : s
+      );
+    }
+    showToast("Registro de tempo atualizado!", "success");
+    render();
+  } catch (err) {
+    showToast(err.message || "Não foi possível atualizar o registro.", "error");
+  }
+}
+
+async function saveFocusTracker(nextTracker) {
+  if (!store.user) return;
+  const univ = activeUniversity();
+  try {
+    const saved = await api.saveFocusTracker(store.user.id, univ.id, nextTracker);
+    store.userState.focusTracker = saved;
+    showToast("Preferências de foco, metas e tarefas salvas!", "success");
+    render();
+  } catch (err) {
+    showToast(err.message || "Não foi possível salvar metas e tarefas.", "error");
   }
 }
 
@@ -642,7 +675,7 @@ function render() {
     ["mapa", "🗺️", "Mapa do Brasil"],
     ["mundo", "🌍", "No Mundo"],
     ["dados", "📈", "Dados & Censo"],
-    ["pomodoro", "⏱️", "Pomodoro"],
+    ["pomodoro", "⏱️", "Foco & Metas"],
     ["horarios", "🗓️", "Horários & Agenda"],
     ["universidades", "🏛️", "Universidades"],
     ["perfil", "⚙️", "Perfil & Segurança"],

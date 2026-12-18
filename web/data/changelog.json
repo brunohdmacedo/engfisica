@@ -4,6 +4,19 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.12",
+      "date": "2026-12-18",
+      "title": "Central de Foco & Metas (estilo Minutim): cronômetro persistente, metas, tarefas recorrentes e relatórios",
+      "scopes": ["app", "site"],
+      "items": [
+        "Cronômetro Persistente + Pomodoro: alternância entre Cronômetro Livre (HH:MM:SS) e Pomodoro vinculados a categorias personalizadas e disciplinas, continuando a contagem mesmo ao fechar o app ou recarregar.",
+        "Ajustes Retroativos: registro manual por data/duração, botão rápido 'Esqueceu ligado (-15m)' e edição direta de qualquer sessão no histórico.",
+        "Metas & Limites Automáticos: suporte a metas mínimas (≥ horas/semana ou dia) e limites máximos (≤ horas) com acompanhamento automático em tempo real.",
+        "Tarefas Recorrentes & Estimado × Realizado: tarefas com recorrência (diária, dias úteis, semanal, mensal), lembretes locais, botão '▶ Focar' e comparativo de tempo estimado vs. realizado.",
+        "Relatórios & Tendências Offline: filtros por Hoje, 7d, 30d, Ano e Personalizado, gráfico de pizza SVG por categoria/disciplina, barras de tendência semanal e exportação .csv."
+      ]
+    },
+    {
       "version": "v1.11",
       "date": "2026-12-16",
       "title": "Aplicativos nativos Android (.apk) e iOS (.ipa/Xcode) + Release sincronizada com o Datalog",

@@ -3065,6 +3065,116 @@ html[data-bg="off"] .brand-logo svg circle {
   }
 }
 
+/* Minutim-style Focus, Goals, Tasks & Reports */
+.focus-subtabs {
+  margin-bottom: 16px;
+}
+
+.focus-mode-switch {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.focus-two-col,
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.goal-card,
+.task-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.task-item.is-done {
+  opacity: 0.78;
+}
+
+.session-edit-form {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.38);
+  border: 1px solid var(--border);
+}
+
+[data-theme="light"] .session-edit-form {
+  background: #f8fafc;
+}
+
+.focus-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.focus-donut-legend {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.focus-legend-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+.report-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 185px;
+  padding-top: 12px;
+}
+
+.report-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.report-bar-track {
+  width: 100%;
+  max-width: 38px;
+  flex: 1;
+  background: rgba(148, 163, 184, 0.14);
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.report-bar-fill {
+  width: 100%;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #38bdf8, #818cf8);
+  transition: height 0.25s ease;
+}
+
+@media (max-width: 900px) {
+  .focus-two-col,
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-logo svg ellipse,
   .brand-logo svg circle,

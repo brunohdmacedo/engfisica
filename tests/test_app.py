@@ -520,6 +520,54 @@ class TestServerSecurityAndOAuth(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertEqual(cleared["deleted"], 1)
 
+        # Test stopwatch mode + PATCH retroactive edit + PUT /api/focus-tracker
+        st, sw_res, _ = self.req(
+            "POST",
+            "/api/study-sessions",
+            {
+                "universityId": "ufscar",
+                "subjectId": "fmat",
+                "subjectName": "Física Matemática",
+                "categoryId": "cat_lab",
+                "taskId": "task_1",
+                "durationMinutes": 60,
+                "mode": "stopwatch",
+                "notes": "Experimento inicial",
+            },
+            token=token,
+        )
+        self.assertEqual(st, 201)
+        sw_id = sw_res["session"]["id"]
+        self.assertEqual(sw_res["session"]["mode"], "stopwatch")
+        self.assertEqual(sw_res["session"]["categoryId"], "cat_lab")
+
+        st, patched, _ = self.req(
+            "PATCH",
+            f"/api/study-sessions/{sw_id}",
+            {"durationMinutes": 45, "notes": "Ajustado -15m"},
+            token=token,
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(patched["session"]["durationMinutes"], 45)
+        self.assertEqual(patched["session"]["notes"], "Ajustado -15m")
+
+        st, ft_res, _ = self.req(
+            "PUT",
+            "/api/focus-tracker",
+            {
+                "universityId": "ufscar",
+                "categories": [{"id": "cat_lab", "name": "Lab", "icon": "🔬", "color": "#10b981"}],
+                "goals": [{"id": "g1", "title": "6h Lab", "rule": "min", "period": "weekly", "targetType": "category", "targetKey": "cat_lab", "targetMinutes": 360}],
+                "tasks": [{"id": "task_1", "title": "Lista 1", "categoryId": "cat_lab", "estimatedMinutes": 90, "recurrence": "weekly", "completed": False}],
+            },
+            token=token,
+        )
+        self.assertEqual(st, 200)
+        st, state2, _ = self.req("GET", "/api/state?university_id=ufscar", token=token)
+        self.assertEqual(st, 200)
+        self.assertEqual(len(state2["focusTracker"]["goals"]), 1)
+        self.assertEqual(len(state2["focusTracker"]["tasks"]), 1)
+
 
 class TestPackagingAndLauncher(unittest.TestCase):
     def test_ico_asset_and_relative_pages_paths(self):

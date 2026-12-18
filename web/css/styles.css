@@ -3175,6 +3175,205 @@ html[data-bg="off"] .brand-logo svg circle {
   }
 }
 
+/* YouTube & Instagram Carousels (@brunohdmacedo) */
+.social-hub-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.social-hub-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.social-carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.social-carousel-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.social-carousel-track::-webkit-scrollbar {
+  height: 7px;
+}
+
+.social-carousel-track::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+}
+
+.social-yt-card {
+  flex: 0 0 300px;
+  max-width: 84vw;
+  scroll-snap-align: start;
+  padding: 0 !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.social-yt-thumb-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: none;
+  background: #070c1a;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.social-yt-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.social-yt-thumb-btn:hover .social-yt-thumb {
+  transform: scale(1.04);
+}
+
+.social-yt-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.92);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.social-yt-date {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(2, 6, 23, 0.84);
+  color: #e2e8f0;
+  font-size: 0.7rem;
+}
+
+.social-card-body {
+  padding: 12px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.social-card-title {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.social-card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.social-ig-card {
+  flex: 0 0 250px;
+  max-width: 78vw;
+  scroll-snap-align: start;
+  padding: 0 !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.social-ig-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.social-ig-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ec4899;
+  flex-shrink: 0;
+}
+
+.social-ig-img-wrap {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #070c1a;
+  overflow: hidden;
+}
+
+.social-ig-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.social-ig-img-wrap:hover .social-ig-img {
+  transform: scale(1.03);
+}
+
+.social-ig-caption {
+  margin: 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.social-video-embed-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--border);
+}
+
+.social-video-embed-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-logo svg ellipse,
   .brand-logo svg circle,

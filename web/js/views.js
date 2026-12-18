@@ -13,6 +13,7 @@ import { bindAuthorAvatarFallbacks, renderAuthorSectionHtml, renderDatalogEntrie
 import { STATUS_LABELS } from "./graph.js";
 import { computeStudyStats, formatMinutesHuman } from "./pomodoro.js";
 import { DAYS_PT, DAYS_SHORT, suggestFullWeekStudyPlan, toMinutes } from "./scheduler.js";
+import { bindSocialCarousels, renderSocialCarouselsHtml } from "./social-carousel.js";
 
 function esc(str) {
   return String(str || "")
@@ -39,7 +40,7 @@ const GOOGLE_G_SVG = `
    1. AUTH VIEW
 ============================================================================ */
 export function renderAuthView(container, ctx) {
-  const { universities, changelog, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onNavigate, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onOpenAboutModal, onToggleTheme } = ctx;
+  const { universities, changelog, socialFeed, ui, googleStatus, oauthError, bgModeLabel, onCycleBgMode, onNavigate, onLogin, onRegister, onDemoLogin, onGoogleStart, onOpenGoogleConfig, onInstallPwa, onOpenAboutModal, onOpenVideo, onToggleTheme } = ctx;
   const mode = ui.authTab || "login";
   const gConfigured = Boolean(googleStatus?.configured);
   const changelogEntries = changelog?.entries || [];
@@ -363,6 +364,8 @@ export function renderAuthView(container, ctx) {
         </div>
         ${renderAuthorSectionHtml()}
       </section>
+
+      ${renderSocialCarouselsHtml(socialFeed)}
     </div>
 
     ${renderSiteFooterHtml()}
@@ -370,6 +373,7 @@ export function renderAuthView(container, ctx) {
   `;
 
   bindAuthorAvatarFallbacks(container);
+  bindSocialCarousels(container, { socialFeed, onOpenVideo });
   const authMenuBtn = container.querySelector("#auth-menu-btn");
   const authSiteNav = container.querySelector("#auth-site-nav");
   if (authMenuBtn && authSiteNav) {

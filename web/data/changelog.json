@@ -4,6 +4,16 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.13",
+      "date": "2026-12-18",
+      "title": "Carrossel de vídeos do YouTube e posts do Instagram (@brunohdmacedo) antes do rodapé",
+      "scopes": ["site", "app"],
+      "items": [
+        "Site: nova seção #comunidade logo antes do rodapé com carrossel interativo dos vídeos reais do canal @brunohdmacedo (StudyVlogs de Engenharia Física na UNILA, mestrado PPGFISA e simulações) com miniaturas salvas offline e player sob demanda.",
+        "Site: carrossel de posts/cards do Instagram @brunohdmacedo e links diretos integrados em Sobre o autor e no rodapé."
+      ]
+    },
+    {
       "version": "v1.12",
       "date": "2026-12-18",
       "title": "Central de Foco & Metas (estilo Minutim): cronômetro persistente, metas, tarefas recorrentes e relatórios",

@@ -797,6 +797,25 @@ class TestPackagingAndLauncher(unittest.TestCase):
             self.assertIn(job_name, wf)
         self.assertIn("tag_name: ${{ needs.test.outputs.version }}", wf)
 
+    def test_social_youtube_and_instagram_feed(self):
+        feed = json.loads((ROOT / "web" / "data" / "social-feed.json").read_text(encoding="utf-8"))
+        self.assertEqual(feed["youtube"]["handle"], "@brunohdmacedo")
+        self.assertEqual(feed["instagram"]["handle"], "@brunohdmacedo")
+        self.assertGreaterEqual(len(feed["youtube"]["videos"]), 6)
+        self.assertGreaterEqual(len(feed["instagram"]["posts"]), 4)
+        for v in feed["youtube"]["videos"]:
+            self.assertTrue(v["url"].startswith("https://www.youtube.com/watch?v="))
+            rel = v["thumbnail"].lstrip("./")
+            self.assertTrue((ROOT / "web" / rel).exists(), f"Missing YT thumbnail: {rel}")
+        for p in feed["instagram"]["posts"]:
+            self.assertTrue(p["url"].startswith("https://www.instagram.com/brunohdmacedo"))
+            rel = p["image"].lstrip("./")
+            fpath = ROOT / "web" / rel
+            self.assertTrue(fpath.exists(), f"Missing IG image: {rel}")
+            if fpath.suffix == ".svg":
+                import xml.etree.ElementTree as ET
+                ET.fromstring(fpath.read_text(encoding="utf-8"))
+
     def test_launcher_self_check(self):
         import sys
         sys.path.insert(0, str(ROOT))

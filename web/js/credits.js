@@ -23,6 +23,8 @@ export const AUTHOR_INFO = {
     { label: "Lattes", href: "http://lattes.cnpq.br/7842985016416991", external: true },
     { label: "ORCID", href: "https://orcid.org/0000-0002-8152-0950", external: true },
     { label: "Google Scholar", href: "https://scholar.google.com/citations?user=zl-LdTMAAAAJ&hl=pt-BR", external: true },
+    { label: "📺 YouTube @brunohdmacedo", href: "https://www.youtube.com/@brunohdmacedo", external: true },
+    { label: "📸 Instagram @brunohdmacedo", href: "https://www.instagram.com/brunohdmacedo/", external: true },
     { label: "GitHub", href: "https://bit.ly/47dlUt0", external: true },
   ],
 };
@@ -181,6 +183,11 @@ export function renderSiteFooterHtml() {
               <a href="http://lattes.cnpq.br/7842985016416991" target="_blank" rel="noopener">Lattes</a>
               ·
               <a href="https://orcid.org/0000-0002-8152-0950" target="_blank" rel="noopener">ORCID</a>
+            </li>
+            <li>
+              <a href="https://www.youtube.com/@brunohdmacedo" target="_blank" rel="noopener">YouTube</a>
+              ·
+              <a href="https://www.instagram.com/brunohdmacedo/" target="_blank" rel="noopener">Instagram @brunohdmacedo</a>
             </li>
             <li>
               <a href="https://scholar.google.com/citations?user=zl-LdTMAAAAJ&hl=pt-BR" target="_blank" rel="noopener">Google Scholar</a>

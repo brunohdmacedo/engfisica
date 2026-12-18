@@ -1,0 +1,135 @@
+{
+  "updatedAt": "2026-12-18",
+  "youtube": {
+    "channelId": "UC8K_vQQT6qDPo6myPOIsSpg",
+    "channelName": "Bruno Macedo",
+    "handle": "@brunohdmacedo",
+    "url": "https://www.youtube.com/@brunohdmacedo",
+    "videos": [
+      {
+        "id": "n6OTR70YFhQ",
+        "title": "StudyVlog - Último Semestre em Engenharia Física e Aluno no Mestrado de Física Aplicada",
+        "publishedAt": "2026-01-05",
+        "url": "https://www.youtube.com/watch?v=n6OTR70YFhQ",
+        "thumbnail": "./assets/social/yt-n6OTR70YFhQ.jpg"
+      },
+      {
+        "id": "eWG87bmZSnE",
+        "title": "Studyvlog l Resumo dos 3 últimos anos de Aulas l Engenharia Física l UNILA 2025",
+        "publishedAt": "2025-09-08",
+        "url": "https://www.youtube.com/watch?v=eWG87bmZSnE",
+        "thumbnail": "./assets/social/yt-eWG87bmZSnE.jpg"
+      },
+      {
+        "id": "OZHvq3PiLRM",
+        "title": "#universo #nasa #astronomy #cosmos #space",
+        "publishedAt": "2024-01-28",
+        "url": "https://www.youtube.com/watch?v=OZHvq3PiLRM",
+        "thumbnail": "./assets/social/yt-OZHvq3PiLRM.jpg"
+      },
+      {
+        "id": "z-LxrBAabgQ",
+        "title": "Uma bela simulação.",
+        "publishedAt": "2024-01-24",
+        "url": "https://www.youtube.com/watch?v=z-LxrBAabgQ",
+        "thumbnail": "./assets/social/yt-z-LxrBAabgQ.jpg"
+      },
+      {
+        "id": "pSRgUFWmB_M",
+        "title": "O Apophis foi descoberto em 2004, ele tem uma possibilidade de 3% de acertar a Terra em 2029.",
+        "publishedAt": "2024-01-21",
+        "url": "https://www.youtube.com/watch?v=pSRgUFWmB_M",
+        "thumbnail": "./assets/social/yt-pSRgUFWmB_M.jpg"
+      },
+      {
+        "id": "vQCH_EKHfWw",
+        "title": "Studyvlog l Resumo do Ano 2022 de Aulas l 5 Semestre l Engenharia Física l UNILA 2022 - Parte 2",
+        "publishedAt": "2023-01-25",
+        "url": "https://www.youtube.com/watch?v=vQCH_EKHfWw",
+        "thumbnail": "./assets/social/yt-vQCH_EKHfWw.jpg"
+      },
+      {
+        "id": "3epghfN4t2g",
+        "title": "Studyvlog l Resumo do Ano 2022 de Aulas l 4 Semestre l Engenharia Física l UNILA 2022 - Parte 1",
+        "publishedAt": "2023-01-06",
+        "url": "https://www.youtube.com/watch?v=3epghfN4t2g",
+        "thumbnail": "./assets/social/yt-3epghfN4t2g.jpg"
+      },
+      {
+        "id": "ft3COwFGskQ",
+        "title": "Studyvlog l Resumo da Semana 12 de Aulas l 3º Semestre Engenharia Física na Federal l UNILA 2022",
+        "publishedAt": "2022-03-12",
+        "url": "https://www.youtube.com/watch?v=ft3COwFGskQ",
+        "thumbnail": "./assets/social/yt-ft3COwFGskQ.jpg"
+      }
+    ]
+  },
+  "instagram": {
+    "handle": "@brunohdmacedo",
+    "displayName": "Bruno H. D. Macedo",
+    "url": "https://www.instagram.com/brunohdmacedo/",
+    "avatar": "./icons/autor.png",
+    "posts": [
+      {
+        "id": "ig-engfisica-unila",
+        "tag": "Engenharia Física · UNILA",
+        "title": "Rotina na Engenharia Física & PPGFISA",
+        "caption": "Bastidores da graduação em Engenharia Física e do mestrado em Física Aplicada (PPGFISA · UNILA) em Foz do Iguaçu.",
+        "hashtags": "#EngenhariaFisica #UNILA #PPGFISA",
+        "icon": "⚛️",
+        "image": "./assets/social/ig-engfisica-unila.svg",
+        "url": "https://www.instagram.com/brunohdmacedo/"
+      },
+      {
+        "id": "ig-studyvlog",
+        "tag": "StudyVlog & Foco",
+        "title": "Estudos, Listas & Pomodoro",
+        "caption": "Organização semanal de aulas, listas de Cálculo, Eletromagnetismo, Mecânica Quântica e maratonas de estudo.",
+        "hashtags": "#StudyVlog #Fisica #Engenharia",
+        "icon": "⏱️",
+        "image": "./assets/social/ig-studyvlog.svg",
+        "url": "https://www.instagram.com/brunohdmacedo/"
+      },
+      {
+        "id": "ig-simulacoes",
+        "tag": "Física Computacional",
+        "title": "Simulações, DFT & Programação",
+        "caption": "Modelagem física, simulações numéricas, Python científico e visualizações do universo e de sistemas quânticos.",
+        "hashtags": "#FisicaComputacional #Python #DFT",
+        "icon": "💻",
+        "image": "./assets/social/ig-simulacoes.svg",
+        "url": "https://www.instagram.com/brunohdmacedo/"
+      },
+      {
+        "id": "ig-capivatech",
+        "tag": "Capivatech · Open Source",
+        "title": "Software Livre para Estudantes",
+        "caption": "Projetos abertos da Capivatech (EngFísica Brasil, CapivaTeX e ferramentas livres sob AGPL-3.0 sem telemetria).",
+        "hashtags": "#Capivatech #OpenSource #AGPL",
+        "icon": "🦫",
+        "image": "./assets/social/ig-capivatech.svg",
+        "url": "https://www.instagram.com/brunohdmacedo/"
+      },
+      {
+        "id": "ig-lab-optica",
+        "tag": "Laboratório & Ciência",
+        "title": "Experimentos, Óptica & Materiais",
+        "caption": "Instrumentação científica, bancada experimental e divulgação de física aplicada no dia a dia universitário.",
+        "hashtags": "#Laboratorio #Ciencia #STEM",
+        "icon": "🔬",
+        "image": "./assets/social/ig-lab-optica.svg",
+        "url": "https://www.instagram.com/brunohdmacedo/"
+      },
+      {
+        "id": "ig-foz-unila",
+        "tag": "Tríplice Fronteira",
+        "title": "Foz do Iguaçu · Vida Acadêmica",
+        "caption": "Pesquisa, integração latino-americana e tecnologia na tríplice fronteira. Acompanhe os novos posts e reels!",
+        "hashtags": "#FozDoIguacu #UniversidadePublica",
+        "icon": "🌍",
+        "image": "./assets/social/ig-foz-unila.svg",
+        "url": "https://www.instagram.com/brunohdmacedo/"
+      }
+    ]
+  }
+}

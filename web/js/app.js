@@ -62,6 +62,7 @@ const store = {
   courseStats: { universities: [] },
   worldMap: { countries: [] },
   worldUniversities: { universities: [] },
+  socialFeed: { youtube: { videos: [] }, instagram: { posts: [] } },
   changelog: { entries: [] },
   user: null,
   googleStatus: { configured: false, redirectUri: "", clientIdHint: "" },
@@ -453,6 +454,49 @@ function openPhotoLightbox(photo) {
   };
 }
 
+function openVideoModal(video) {
+  if (!video || !video.id) return;
+  modalBackdrop.classList.remove("hidden");
+  modalEl.classList.remove("hidden");
+  modalEl.classList.add("app-modal-wide");
+  const isOffline = store.isOffline || (typeof navigator !== "undefined" && navigator.onLine === false);
+  modalEl.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="min-width:0;">
+        <h3 style="margin:0;font-size:1rem;">📺 ${esc(video.title)}</h3>
+        <div class="small muted">Bruno Macedo (@brunohdmacedo) · YouTube</div>
+      </div>
+      <button type="button" class="btn btn-icon" id="video-modal-close" aria-label="Fechar">✕</button>
+    </div>
+    ${
+      isOffline
+        ? `<div class="card" style="padding:18px;text-align:center;">
+            <p class="small muted" style="margin:0 0 10px;">Você está offline no momento. Conecte-se à internet para reproduzir o vídeo do YouTube.</p>
+            <a href="${escAttr(video.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Abrir no YouTube ↗</a>
+          </div>`
+        : `<div class="social-video-embed-wrap">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?autoplay=1"
+              title="${escAttr(video.title)}"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;">
+            <a href="${escAttr(video.url)}" target="_blank" rel="noopener" class="btn btn-sm">Abrir no YouTube ↗</a>
+            <button type="button" class="btn btn-primary btn-sm" id="video-modal-ok">Fechar</button>
+          </div>`
+    }
+  `;
+  const closeClean = () => {
+    modalEl.classList.remove("app-modal-wide");
+    closeModal();
+  };
+  modalEl.querySelector("#video-modal-close").onclick = closeClean;
+  modalEl.querySelector("#video-modal-ok")?.addEventListener("click", closeClean);
+}
+
 function openPwaInstallModal() {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   modalBackdrop.classList.remove("hidden");
@@ -611,6 +655,7 @@ function render() {
     renderAuthView(appEl, {
       universities: store.universities,
       changelog: store.changelog,
+      socialFeed: store.socialFeed,
       ui: store.ui,
       googleStatus: store.googleStatus,
       oauthError: store.oauthError,
@@ -623,6 +668,7 @@ function render() {
       onOpenGoogleConfig: () => openGoogleConfigModal(),
       onInstallPwa: handleInstallPwa,
       onOpenAboutModal: openAboutModal,
+      onOpenVideo: openVideoModal,
       onLogin: async (email, password) => {
         store.user = await api.login(email, password, store.universities);
         store.oauthError = "";
@@ -652,7 +698,7 @@ function render() {
       },
     });
     const rawHash = (window.location.hash || "").replace(/^#/, "");
-    if (["downloads", "plataformas", "novidades", "autor"].includes(rawHash)) {
+    if (["downloads", "plataformas", "novidades", "autor", "comunidade"].includes(rawHash)) {
       requestAnimationFrame(() => {
         document.getElementById(rawHash)?.scrollIntoView({ behavior: "smooth" });
       });
@@ -1785,12 +1831,13 @@ async function boot() {
   if (oauthErr) store.oauthError = oauthErr;
 
   try {
-    const [{ catalog, universities }, googleStatus, changelog, { brazilMap, courseStats }, { worldMap, worldUniversities }] = await Promise.all([
+    const [{ catalog, universities }, googleStatus, changelog, { brazilMap, courseStats }, { worldMap, worldUniversities }, socialFeed] = await Promise.all([
       api.loadDatasets(),
       api.getGoogleStatus().catch(() => ({ configured: false, redirectUri: "", clientIdHint: "" })),
       api.loadChangelog(),
       api.loadMapAndStats(),
       api.loadWorldMapData(),
+      api.loadSocialFeed(),
     ]);
     store.catalog = catalog;
     store.universities = universities;
@@ -1800,6 +1847,7 @@ async function boot() {
     store.courseStats = courseStats || { universities: [] };
     store.worldMap = worldMap || { countries: [] };
     store.worldUniversities = worldUniversities || { universities: [] };
+    store.socialFeed = socialFeed || { youtube: { videos: [] }, instagram: { posts: [] } };
 
     pomodoroEngine.setOnFocusComplete((sessionPayload) => {
       addStudySession(sessionPayload);

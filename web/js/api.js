@@ -216,6 +216,16 @@ export const api = {
     }
   },
 
+  async loadSocialFeed() {
+    try {
+      const res = await fetch("./data/social-feed.json");
+      if (!res.ok) return { youtube: { videos: [] }, instagram: { posts: [] } };
+      return await res.json();
+    } catch {
+      return { youtube: { videos: [] }, instagram: { posts: [] } };
+    }
+  },
+
   async getGoogleStatus() {
     const [hasBackend, publicCfg] = await Promise.all([checkBackend(), loadPublicGoogleConfig()]);
     const publicClientId = publicCfg.clientId || "";

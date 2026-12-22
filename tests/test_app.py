@@ -828,3 +828,28 @@ class TestPackagingAndLauncher(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestUpdateCheck(unittest.TestCase):
+    def _rel(self, tag):
+        base = "https://github.com/brunohdmacedo/engfisica/releases/download/" + tag + "/"
+        return {"tag_name": tag, "html_url": "https://github.com/x/y", "assets": [
+            {"name": "EngFisicaBrasil-" + tag + "-Windows-x64.zip", "browser_download_url": base + "w.zip", "digest": "sha256:" + "b" * 64},
+            {"name": "EngFisicaBrasil-" + tag + "-macOS.dmg", "browser_download_url": base + "m.dmg", "digest": "sha256:" + "c" * 64},
+            {"name": "EngFisicaBrasil-" + tag + "-Linux-x64.tar.gz", "browser_download_url": "https://evil.example/l.tgz", "digest": ""}]}
+
+    def test_newer_version_is_offered_per_platform(self):
+        import server as s
+        self.assertIsNone(s.check_update("v1.14", "win32", lambda u: self._rel("v1.14")))
+        self.assertIsNone(s.check_update("v1.14", "win32", lambda u: self._rel("v1.9")))
+        r = s.check_update("v1.14", "win32", lambda u: self._rel("v1.15"))
+        self.assertEqual(r["version"], "v1.15")
+        self.assertTrue(r["name"].endswith("Windows-x64.zip"))
+        self.assertEqual(r["sha256"], "b" * 64)
+        self.assertTrue(s.check_update("v1.14", "darwin", lambda u: self._rel("v1.15"))["name"].endswith("macOS.dmg"))
+
+    def test_download_url_outside_release_is_dropped(self):
+        import server as s
+        r = s.check_update("v1.14", "linux", lambda u: self._rel("v1.15"))
+        self.assertEqual(r["url"], "")
+        self.assertTrue(r["page"])

@@ -3423,3 +3423,6 @@ html[data-bg="off"] .brand-logo svg circle {
     transition: none !important;
   }
 }
+
+.app-update{position:fixed;right:16px;bottom:16px;z-index:9999;max-width:min(380px,calc(100vw - 32px));padding:14px 16px;border-radius:12px;border:1px solid var(--accent,#38bdf8);background:var(--surface,#0b1020);color:var(--text,#f1f5f9);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.app-update-row{display:flex;gap:8px;margin-top:10px}

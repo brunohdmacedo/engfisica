@@ -1835,6 +1835,38 @@ function openAutoSuggestModal(suggestions) {
 /* ============================================================================
    BOOT
 ============================================================================ */
+/* Aviso de nova versão: só no aplicativo de computador (servidor local), que consulta o último Release no GitHub. */
+async function checkAppUpdate() {
+  if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
+  try {
+    const r = await fetch("/api/update");
+    if (!r.ok) return;
+    const u = (await r.json()).update;
+    if (!u || localStorage.getItem("engfisica.update.skip") === u.version) return;
+    const box = document.createElement("div");
+    box.className = "app-update";
+    box.setAttribute("role", "status");
+    const msg = document.createElement("div");
+    msg.textContent = "Nova versão do EngFísica Brasil disponível: " + u.version;
+    const row = document.createElement("div");
+    row.className = "app-update-row";
+    const dl = document.createElement("a");
+    dl.className = "btn btn-sm btn-primary";
+    dl.target = "_blank";
+    dl.rel = "noopener";
+    dl.href = u.url || u.page;
+    dl.textContent = u.url ? "Baixar" : "Ver página de download";
+    const no = document.createElement("button");
+    no.type = "button";
+    no.className = "btn btn-sm";
+    no.textContent = "Agora não";
+    no.onclick = () => { localStorage.setItem("engfisica.update.skip", u.version); box.remove(); };
+    row.append(dl, no);
+    box.append(msg, row);
+    document.body.appendChild(box);
+  } catch (e) { /* sem internet: segue sem avisar */ }
+}
+
 async function boot() {
   initTheme();
   physicsBg = initPhysicsBackground(document.getElementById("physics-bg-canvas"));
@@ -1842,6 +1874,7 @@ async function boot() {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
+  setTimeout(checkAppUpdate, 3000);
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;

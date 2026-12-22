@@ -1835,6 +1835,36 @@ function openAutoSuggestModal(suggestions) {
 /* ============================================================================
    BOOT
 ============================================================================ */
+/* Pop-up quando a versão instalada não é a mais nova (uma vez por versão e sessão). */
+function showUpdatePopup(current, latest, abrir) {
+  const key = `engfisica.popup.${latest}`;
+  try { if (sessionStorage.getItem(key)) return; } catch (e) { /* sem sessionStorage */ }
+  if (document.getElementById("update-popup")) return;
+  const d = document.createElement("dialog");
+  d.id = "update-popup";
+  d.className = "update-popup";
+  const h = document.createElement("b");
+  h.textContent = "Nova versão do EngFísica Brasil disponível";
+  const p = document.createElement("p");
+  p.textContent = `Versão instalada: ${current} · nova versão: ${latest}`;
+  const row = document.createElement("div");
+  row.className = "update-popup-row";
+  const later = document.createElement("button");
+  later.type = "button";
+  later.textContent = "Agora não";
+  later.onclick = () => d.close();
+  const go = document.createElement("button");
+  go.type = "button";
+  go.className = "primary";
+  go.textContent = "Baixar";
+  go.onclick = () => { d.close(); abrir(); };
+  row.append(later, go);
+  d.append(h, p, row);
+  d.addEventListener("close", () => { try { sessionStorage.setItem(key, "1"); } catch (e) { /* ok */ } d.remove(); });
+  document.body.appendChild(d);
+  if (d.showModal) d.showModal();
+}
+
 /* Indicador de versão (canto inferior esquerdo): verde = atualizado, vermelho = há versão nova.
    No aplicativo de computador (servidor local) consulta o último Release no GitHub; na web só mostra a versão. */
 async function checkAppUpdate() {
@@ -1878,7 +1908,9 @@ async function checkAppUpdate() {
     current = data.current || current;
     const u = data.update;
     if (!u) return render("ok", `${current} · atualizado`);
-    render("new", `Nova versão ${u.version} · ${u.url ? "baixar" : "ver download"}`, () => window.open(u.url || u.page, "_blank", "noopener"));
+    const abrir = () => window.open(u.url || u.page, "_blank", "noopener");
+    render("new", `${current} → nova versão ${u.version} · ${u.url ? "baixar" : "ver download"}`, abrir);
+    showUpdatePopup(current, u.version, abrir);
   } catch (e) {
     render("ok", `${current} · atualizado`); // sem internet: mostra só a versão instalada
   }

@@ -3429,3 +3429,8 @@ html[data-bg="off"] .brand-logo svg circle {
 .version-chip[data-state="new"]{border-color:#ef4444;background:color-mix(in srgb,#ef4444 18%,var(--surface,#0b1020));color:#f87171}
 .version-chip button,.version-chip-main{font:inherit;color:inherit;background:none;border:0;padding:7px 10px;border-radius:999px}
 .version-chip button{cursor:pointer}.version-chip-again{padding-left:2px!important;opacity:.8}
+.update-popup{border:1px solid #ef4444;border-radius:14px;background:var(--surface,#0b1020);color:var(--text,#e8ecf7);padding:18px 20px;max-width:min(380px,calc(100vw - 28px));font:14px/1.45 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.update-popup::backdrop{background:rgba(0,0,0,.45)}.update-popup b{color:#f87171}
+.update-popup-row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.update-popup button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #475569;background:transparent;color:inherit;padding:6px 12px}
+.update-popup button.primary{background:#ef4444;border-color:#ef4444;color:#fff}

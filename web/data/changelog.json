@@ -4,6 +4,18 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.16",
+      "date": "2026-12-22",
+      "title": "Indicador de versão e instalação corrigida no macOS, Windows e Linux",
+      "scopes": ["app"],
+      "items": [
+        "Indicador de versão no canto inferior esquerdo: verde com a versão instalada quando está atualizado; vermelho com a nova versão quando há atualização (clique para baixar). O botão ↻ confere de novo. Na web mostra a versão do site.",
+        "macOS: o app agora é assinado de forma ad-hoc (gratuita) e conferido na construção; o .dmg traz o atalho para a pasta Aplicativos e o LEIA-ME com o passo a passo (botão direito > Abrir, ou xattr). O .zip é feito com ditto, que preserva o app sem quebrar a assinatura.",
+        "Windows e Linux: os executáveis deixaram de ser compactados com UPX, que fazia antivírus e SmartScreen estranharem o arquivo. O LEIA-ME do Windows explica como desbloquear o .zip.",
+        "Instalação sem baixar nada: abra brunohdmacedo.tech/engfisica no navegador e use Instalar aplicativo; funciona igual nos três sistemas."
+      ]
+    },
+    {
       "version": "v1.15",
       "date": "2026-12-22",
       "title": "Aviso de nova versão no aplicativo de computador e links do menu abrindo no navegador",

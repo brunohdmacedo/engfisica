@@ -65,6 +65,8 @@ jobs:
           2. Se o Windows SmartScreen exibir aviso, clique em Mais informacoes -> Executar assim mesmo.
           3. Seus dados ficam salvos em %APPDATA%\EngFisicaBrasil\engfisica.db.
           4. Conta Demo: demo@engfisica.br / engfisica2026
+          5. Se preferir nao baixar nada: abra https://brunohdmacedo.tech/engfisica/ no Edge ou Chrome e use Instalar aplicativo.
+          6. Se o arquivo vier bloqueado: botao direito no .zip > Propriedades > marque Desbloquear > OK, e extraia de novo.
           "@ | Set-Content -Encoding UTF8 release-win\LEIA-ME.txt
           Compress-Archive -Path release-win\* -DestinationPath "EngFisicaBrasil-$env:APP_VER-Windows-x64.zip" -Force
       - name: Upload Windows Artifact
@@ -91,8 +93,27 @@ jobs:
         run: |
           python3 -m PyInstaller --clean --noconfirm engfisica.spec
           dist/EngFisicaBrasil.app/Contents/MacOS/EngFisicaBrasil --check
-          hdiutil create -volname "EngFisica Brasil" -srcfolder dist/EngFisicaBrasil.app -ov -format UDZO "EngFisicaBrasil-${APP_VER}-macOS.dmg"
-          zip -r -q "EngFisicaBrasil-${APP_VER}-macOS.zip" dist/EngFisicaBrasil.app .env.example
+          # Assinatura "ad-hoc" (gratuita): sem ela o macOS diz que o app esta danificado.
+          codesign --force --deep --sign - dist/EngFisicaBrasil.app
+          codesign --verify --deep --strict dist/EngFisicaBrasil.app
+          # DMG com o atalho para Aplicativos e instrucoes (arrastar e soltar).
+          rm -rf dmg-root && mkdir dmg-root
+          cp -R dist/EngFisicaBrasil.app dmg-root/
+          ln -s /Applications dmg-root/Applications
+          cp .env.example dmg-root/.env.example
+          cp packaging-macos-LEIA-ME.txt dmg-root/LEIA-ME.txt
+          hdiutil create -volname "EngFisica Brasil" -srcfolder dmg-root -ov -format UDZO "EngFisicaBrasil-${APP_VER}-macOS.dmg"
+          # ditto preserva os links internos do .app (o zip comum quebra a assinatura).
+          ditto -c -k --keepParent dist/EngFisicaBrasil.app "EngFisicaBrasil-${APP_VER}-macOS.zip"
+      - name: Conferir que o DMG abre e o app roda
+        env:
+          APP_VER: ${{ needs.test.outputs.version }}
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/chk" "EngFisicaBrasil-${APP_VER}-macOS.dmg"
+          ls -la "$RUNNER_TEMP/chk"
+          "$RUNNER_TEMP/chk/EngFisicaBrasil.app/Contents/MacOS/EngFisicaBrasil" --check
+          codesign --verify --deep --strict "$RUNNER_TEMP/chk/EngFisicaBrasil.app"
+          hdiutil detach "$RUNNER_TEMP/chk"
       - name: Upload macOS Artifact
         uses: actions/upload-artifact@v4
         with:

@@ -1835,36 +1835,53 @@ function openAutoSuggestModal(suggestions) {
 /* ============================================================================
    BOOT
 ============================================================================ */
-/* Aviso de nova versão: só no aplicativo de computador (servidor local), que consulta o último Release no GitHub. */
+/* Indicador de versão (canto inferior esquerdo): verde = atualizado, vermelho = há versão nova.
+   No aplicativo de computador (servidor local) consulta o último Release no GitHub; na web só mostra a versão. */
 async function checkAppUpdate() {
-  if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
+  let chip = document.getElementById("version-chip");
+  if (!chip) {
+    chip = document.createElement("div");
+    chip.id = "version-chip";
+    chip.className = "version-chip";
+    document.body.appendChild(chip);
+  }
+  const render = (state, label, onClick) => {
+    chip.dataset.state = state;
+    chip.textContent = "";
+    const main = document.createElement(onClick ? "button" : "span");
+    main.className = "version-chip-main";
+    main.textContent = label;
+    if (onClick) { main.type = "button"; main.onclick = onClick; }
+    chip.appendChild(main);
+    if (state !== "checking" && state !== "busy") {
+      const again = document.createElement("button");
+      again.type = "button";
+      again.className = "version-chip-again";
+      again.title = "Verificar de novo";
+      again.setAttribute("aria-label", "Verificar de novo");
+      again.textContent = "↻";
+      again.onclick = () => checkAppUpdate();
+      chip.appendChild(again);
+    }
+  };
+  let current = "";
+  try {
+    const log = await (await fetch("./data/changelog.json")).json();
+    current = String((log.entries && log.entries[0] && log.entries[0].version) || "");
+  } catch (e) { /* offline */ }
+  const isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  render("checking", `${current} · verificando…`);
+  if (!isLocal) return render("ok", `${current} · atualizado`);
   try {
     const r = await fetch("/api/update");
-    if (!r.ok) return;
-    const u = (await r.json()).update;
-    if (!u || localStorage.getItem("engfisica.update.skip") === u.version) return;
-    const box = document.createElement("div");
-    box.className = "app-update";
-    box.setAttribute("role", "status");
-    const msg = document.createElement("div");
-    msg.textContent = "Nova versão do EngFísica Brasil disponível: " + u.version;
-    const row = document.createElement("div");
-    row.className = "app-update-row";
-    const dl = document.createElement("a");
-    dl.className = "btn btn-sm btn-primary";
-    dl.target = "_blank";
-    dl.rel = "noopener";
-    dl.href = u.url || u.page;
-    dl.textContent = u.url ? "Baixar" : "Ver página de download";
-    const no = document.createElement("button");
-    no.type = "button";
-    no.className = "btn btn-sm";
-    no.textContent = "Agora não";
-    no.onclick = () => { localStorage.setItem("engfisica.update.skip", u.version); box.remove(); };
-    row.append(dl, no);
-    box.append(msg, row);
-    document.body.appendChild(box);
-  } catch (e) { /* sem internet: segue sem avisar */ }
+    const data = r.ok ? await r.json() : {};
+    current = data.current || current;
+    const u = data.update;
+    if (!u) return render("ok", `${current} · atualizado`);
+    render("new", `Nova versão ${u.version} · ${u.url ? "baixar" : "ver download"}`, () => window.open(u.url || u.page, "_blank", "noopener"));
+  } catch (e) {
+    render("ok", `${current} · atualizado`); // sem internet: mostra só a versão instalada
+  }
 }
 
 async function boot() {
@@ -1874,7 +1891,7 @@ async function boot() {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
-  setTimeout(checkAppUpdate, 3000);
+  setTimeout(checkAppUpdate, 1200);
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;

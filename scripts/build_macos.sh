@@ -12,9 +12,16 @@ python3 scripts/make_icon.py
 python3 -m PyInstaller --clean --noconfirm engfisica.spec
 
 dist/EngFisicaBrasil.app/Contents/MacOS/EngFisicaBrasil --check
+codesign --force --deep --sign - dist/EngFisicaBrasil.app
+codesign --verify --deep --strict dist/EngFisicaBrasil.app
 
 rm -f dist/EngFisicaBrasil-macOS.dmg
-hdiutil create -volname "EngFisica Brasil" -srcfolder dist/EngFisicaBrasil.app -ov -format UDZO dist/EngFisicaBrasil-macOS.dmg
+rm -rf dmg-root && mkdir dmg-root
+cp -R dist/EngFisicaBrasil.app dmg-root/
+ln -s /Applications dmg-root/Applications
+cp packaging-macos-LEIA-ME.txt dmg-root/LEIA-ME.txt
+hdiutil create -volname "EngFisica Brasil" -srcfolder dmg-root -ov -format UDZO dist/EngFisicaBrasil-macOS.dmg
+rm -rf dmg-root
 
 echo ""
 echo "SUCESSO!"

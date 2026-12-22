@@ -1037,9 +1037,9 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
 
         if path == "/api/update":
             try:
-                return self._send_json(HTTPStatus.OK, {"update": check_update(current_version())})
+                return self._send_json(HTTPStatus.OK, {"current": current_version(), "update": check_update(current_version())})
             except Exception:
-                return self._send_json(HTTPStatus.OK, {"update": None, "offline": True})
+                return self._send_json(HTTPStatus.OK, {"current": current_version(), "update": None, "offline": True})
 
         if path == "/api/auth/google/status":
             cfg = load_google_oauth_config()

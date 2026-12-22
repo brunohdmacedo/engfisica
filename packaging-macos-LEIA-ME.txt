@@ -1,0 +1,10 @@
+EngFisica Brasil - macOS
+========================
+1. Arraste EngFisicaBrasil para a pasta Aplicativos.
+2. Na primeira vez, clique com o botao direito em EngFisicaBrasil > Abrir > Abrir.
+   Se o macOS disser que o app esta danificado ou nao pode ser aberto, abra o Terminal e rode:
+     xattr -dr com.apple.quarantine /Applications/EngFisicaBrasil.app
+   (o app e gratuito e nao e assinado com certificado pago da Apple.)
+3. Alternativa sem instalar nada: abra https://brunohdmacedo.tech/engfisica/ no navegador e use
+   "Instalar aplicativo" (Chrome, Edge ou Safari > Adicionar ao Dock).
+4. Dados salvos em ~/.engfisica-brasil/engfisica.db.

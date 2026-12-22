@@ -3424,5 +3424,8 @@ html[data-bg="off"] .brand-logo svg circle {
   }
 }
 
-.app-update{position:fixed;right:16px;bottom:16px;z-index:9999;max-width:min(380px,calc(100vw - 32px));padding:14px 16px;border-radius:12px;border:1px solid var(--accent,#38bdf8);background:var(--surface,#0b1020);color:var(--text,#f1f5f9);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.app-update-row{display:flex;gap:8px;margin-top:10px}
+
+.version-chip{position:fixed;left:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 28px);border-radius:999px;border:1px solid #22c55e;background:color-mix(in srgb,#22c55e 16%,var(--surface,#0b1020));color:#4ade80;font:600 12px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.version-chip[data-state="new"]{border-color:#ef4444;background:color-mix(in srgb,#ef4444 18%,var(--surface,#0b1020));color:#f87171}
+.version-chip button,.version-chip-main{font:inherit;color:inherit;background:none;border:0;padding:7px 10px;border-radius:999px}
+.version-chip button{cursor:pointer}.version-chip-again{padding-left:2px!important;opacity:.8}

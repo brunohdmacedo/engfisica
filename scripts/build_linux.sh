@@ -11,7 +11,8 @@ python3 --version
 
 python3 -m pip install --upgrade pip pyinstaller
 python3 -m unittest discover -s tests -v
-python3 scripts/make_icon.py
+# Os ícones já estão no repositório; só gera de novo se faltarem (exige Pillow e Playwright).
+[ -f web/icons/icon-512.png ] || { python3 -m pip install pillow playwright && python3 scripts/make_icon.py; }
 python3 -m PyInstaller --clean --noconfirm engfisica.spec
 
 dist/EngFisicaBrasil --check

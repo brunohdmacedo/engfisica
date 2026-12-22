@@ -73,9 +73,9 @@ export function renderAuthView(container, ctx) {
           <a href="#autor" class="btn btn-sm">👤 Autor</a>
           <a href="./privacidade.html" class="btn btn-sm">🔒 Privacidade</a>
           <a href="./termos.html" class="btn btn-sm">📜 Termos</a>
-          <a href="https://brunohdmacedo.tech/" class="btn btn-sm" rel="noopener">🏠 Site do autor</a>
-          <a href="https://brunohdmacedo.tech/brumare/" class="btn btn-sm" rel="noopener">🐙 BrUMaRe</a>
-          <a href="https://brunohdmacedo.tech/capivatex/" class="btn btn-sm" rel="noopener">✒️ CapivaTeX</a>
+          <a href="https://brunohdmacedo.tech/" class="btn btn-sm" target="_blank" rel="noopener">🏠 Site do autor</a>
+          <a href="https://brunohdmacedo.tech/brumare/" class="btn btn-sm" target="_blank" rel="noopener">🐙 BrUMaRe</a>
+          <a href="https://brunohdmacedo.tech/capivatex/" class="btn btn-sm" target="_blank" rel="noopener">✒️ CapivaTeX</a>
           <button type="button" class="btn btn-sm" id="auth-bg-btn" title="Alternar fundo dinâmico de Engenharia Física">⚛️ ${esc(bgModeLabel || "Dinâmico")}</button>
           <button type="button" class="btn btn-sm" id="auth-theme-btn">🌓 Tema</button>
         </nav>

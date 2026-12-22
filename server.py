@@ -72,6 +72,48 @@ def check_rate_limit(client_ip: str, action: str) -> bool:
         return True
 
 
+RELEASES_URL = "https://api.github.com/repos/brunohdmacedo/engfisica/releases/latest"
+DOWNLOAD_PREFIX = "https://github.com/brunohdmacedo/engfisica/releases/download/"
+
+
+def _version_tuple(v: str) -> tuple:
+    import re
+    return tuple(int(x) for x in re.findall(r"\d+", str(v))[:4])
+
+
+def current_version() -> str:
+    try:
+        data = json.loads((WEB_DIR / "data" / "changelog.json").read_text(encoding="utf-8"))
+        return str(data["entries"][0]["version"])
+    except Exception:
+        return ""
+
+
+def pick_release_asset(assets: list, platform: str) -> dict | None:
+    """Arquivo do Release para o sistema (zip no Windows, dmg no macOS, tar.gz no Linux)."""
+    import re
+    pattern = {"win32": r"-Windows-x64\.zip$", "darwin": r"-macOS\.dmg$"}.get(platform, r"-Linux-x64\.tar\.gz$")
+    return next((a for a in assets if re.search(pattern, a.get("name", ""))), None)
+
+
+def check_update(current: str, platform: str | None = None, fetch=None) -> dict | None:
+    """Última versão publicada no GitHub se for maior que a instalada; None se já está atualizada."""
+    platform = platform or sys.platform
+    if fetch is None:
+        def fetch(url):
+            req = urllib.request.Request(url, headers={"User-Agent": "EngFisicaBrasil", "Accept": "application/vnd.github+json"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                return json.load(r)
+    rel = fetch(RELEASES_URL)
+    latest = str(rel.get("tag_name", ""))
+    if not latest or not current or _version_tuple(latest) <= _version_tuple(current):
+        return None
+    asset = pick_release_asset(rel.get("assets", []), platform)
+    url = asset.get("browser_download_url", "") if asset else ""
+    return {"version": latest, "page": rel.get("html_url", ""), "name": asset.get("name", "") if asset else "",
+            "url": url if url.startswith(DOWNLOAD_PREFIX) else "", "sha256": str(asset.get("digest", "")).replace("sha256:", "") if asset else ""}
+
+
 def get_db_path() -> Path:
     env_path = os.environ.get("ENGFISICA_DB_PATH")
     if env_path:
@@ -992,6 +1034,12 @@ class EngFisicaHandler(BaseHTTPRequestHandler):
 
         if path == "/api/health":
             return self._send_json(HTTPStatus.OK, {"ok": True, "service": "engfisica-brasil"})
+
+        if path == "/api/update":
+            try:
+                return self._send_json(HTTPStatus.OK, {"update": check_update(current_version())})
+            except Exception:
+                return self._send_json(HTTPStatus.OK, {"update": None, "offline": True})
 
         if path == "/api/auth/google/status":
             cfg = load_google_oauth_config()

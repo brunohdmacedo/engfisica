@@ -1,6 +1,6 @@
 /* EngFísica Brasil — Offline-First Service Worker */
 
-const CACHE_NAME = "engfisica-brasil-v17";
+const CACHE_NAME = "engfisica-brasil-v18";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -8,7 +8,7 @@ python3 --version
 
 python3 -m pip install --upgrade pip pyinstaller pillow
 python3 -m unittest discover -s tests -v
-python3 scripts/make_icon.py
+[ -f assets/engfisica.icns ] || python3 scripts/make_icon.py   # os ícones já estão no repositório
 python3 -m PyInstaller --clean --noconfirm engfisica.spec
 
 dist/EngFisicaBrasil.app/Contents/MacOS/EngFisicaBrasil --check

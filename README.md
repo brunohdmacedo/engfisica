@@ -24,13 +24,14 @@ Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **Linux**, **i
 ## Como Instalar e Usar Offline em Cada Dispositivo
 
 ### 1. 🪟 Windows 11 (Offline Nativo `.exe`)
-- **Baixando pronto (GitHub Actions):** após enviar para o GitHub, baixe o artefato **`EngFisicaBrasil-Windows-x64`** na aba **Actions** (ou em **Releases** se criar tag `v*`) e dê um duplo clique em **`EngFisicaBrasil.exe`**.
+- **Baixando pronto:** em [GitHub Releases](https://github.com/brunohdmacedo/engfisica/releases/latest) baixe **`EngFisicaBrasil-<versão>-Windows-x64.zip`**, extraia e dê um duplo clique em **`EngFisicaBrasil.exe`** (o `LEIA-ME.txt` do zip traz o passo a passo). Se o Windows bloquear o arquivo baixado: botão direito no `.zip` → *Propriedades* → **Desbloquear**; se o SmartScreen avisar: *Mais informações* → *Executar assim mesmo*.
 - **Compilando no próprio Windows 11:** execute `scripts\build_windows.bat` (gera `dist\EngFisicaBrasil.exe`).
 - Os dados ficam salvos localmente em `%APPDATA%\EngFisicaBrasil\engfisica.db` — não precisa de internet.
 
 ### 2. 🍏 macOS (Offline Nativo `.app` / `.dmg` / `.command`)
 - **Uso imediato sem instalar nada:** dê um duplo clique em **`Abrir_EngFisica_macOS.command`** na raiz do projeto (inicia o servidor local com Python 3 e abre no navegador, 100% offline).
-- **Gerar `.app` e `.dmg` nativos:** execute `./scripts/build_macos.sh` no macOS (ou baixe o artefato **`EngFisicaBrasil-macOS`** no GitHub Releases / Actions).
+- **Baixando pronto:** em [GitHub Releases](https://github.com/brunohdmacedo/engfisica/releases/latest) baixe **`EngFisicaBrasil-<versão>-macOS.dmg`**, abra e **arraste o `EngFisicaBrasil` para a pasta Aplicativos** (o `.dmg` já traz o atalho e um `LEIA-ME.txt`). O app é assinado de forma *ad-hoc* (gratuita) e conferido pelo CI; o `.zip` é feito com `ditto`, que não quebra a assinatura.
+- **Gerar `.app` e `.dmg` nativos:** execute `./scripts/build_macos.sh` no macOS.
 - **⚠️ Aviso de assinatura (Gatekeeper) no macOS:** como o aplicativo é open-source e gratuito (sem certificado pago Apple Developer), o macOS pode exibir *"está danificado"* ou *"desenvolvedor não verificado"*. Arraste **`EngFisicaBrasil.app`** para `/Applications` e execute no **Terminal**:
   ```bash
   xattr -cr /Applications/EngFisicaBrasil.app
@@ -39,7 +40,8 @@ Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **Linux**, **i
 
 ### 3. 🐧 Linux (Offline Nativo Binário / `.deb` / `.tar.gz` / `.sh`)
 - **Uso imediato sem compilar:** execute `./Abrir_EngFisica_Linux.sh` na raiz do projeto.
-- **Gerar pacotes nativos:** execute `./scripts/build_linux.sh` (gera `dist/EngFisicaBrasil`, `dist/EngFisicaBrasil-Linux-x64.tar.gz` com atalho `.desktop` e `dist/EngFisicaBrasil-Linux-x64.deb`) ou baixe o artefato **`EngFisicaBrasil-Linux-x64`** no GitHub Actions.
+- **Baixando pronto:** em [GitHub Releases](https://github.com/brunohdmacedo/engfisica/releases/latest) baixe **`EngFisicaBrasil-<versão>-Linux-x64.deb`** (`sudo dpkg -i arquivo.deb`) ou **`.tar.gz`** (com atalho `.desktop`).
+- **Gerar pacotes nativos:** execute `./scripts/build_linux.sh` (gera `dist/EngFisicaBrasil`, o `.tar.gz` e o `.deb`).
 - Os dados ficam salvos localmente em `~/.engfisica-brasil/engfisica.db`.
 
 ### 4. 🤖 Android (App Nativo `.apk` + PWA Offline)
@@ -52,6 +54,13 @@ Aplicativo **100% offline-ready** para **Windows 11**, **macOS**, **Linux**, **i
 
 ### 🔄 Transferir Dados entre PC e Celular (Offline)
 Em **Perfil & Segurança → App Offline & Backup entre Dispositivos**, clique em **⬇️ Exportar Backup (.json)** em um aparelho e **⬆️ Importar Backup (.json)** no outro (via AirDrop, cabo USB, WhatsApp, etc.).
+
+### 🔔 Aviso de nova versão
+
+Um indicador fica no **canto inferior esquerdo** do aplicativo: **verde** com a versão instalada (`v1.18 · atualizado`) ou **vermelho** com a versão nova (`v1.18 → nova versão v1.19 · baixar`); o botão **↻** confere de novo. Quando a versão instalada não é a mais nova, um **pop-up** também avisa (uma vez por versão e sessão).
+
+- A verificação roda **nos aplicativos de computador** (servidor local) e consulta o último Release no GitHub pela rota `/api/update`; clicar abre o download. Sem internet, o indicador só mostra a versão instalada.
+- Na **web/PWA** o site já é sempre a versão mais nova: o indicador mostra só a versão.
 
 ---
 
@@ -66,12 +75,7 @@ git branch -M main
 git push -u origin main
 ```
 
-Para gerar e anexar automaticamente `EngFisicaBrasil.exe` (Windows), `EngFisicaBrasil-macOS.dmg` / `.zip` (macOS) e `EngFisicaBrasil-Linux-x64.tar.gz` / `.deb` (Linux) em **Releases** via GitHub Actions:
-
-```bash
-git tag -a v1.9.0 -m "EngFísica Brasil v1.9.0 — Windows, macOS, Linux e Web/PWA Offline"
-git push origin v1.9.0
-```
+A versão publicada é a **primeira entrada de `web/data/changelog.json`**. A cada envio para a `main`, o workflow `.github/workflows/build-desktop.yml` roda os testes, compila Windows, macOS, Linux, Android e iOS e cria (ou atualiza) o Release dessa versão com `EngFisicaBrasil.exe` (zip), `.dmg`/`.zip` (macOS), `.tar.gz`/`.deb` (Linux), `.apk` e `.ipa`. Para uma versão nova: acrescente a entrada no `changelog.json`, troque o nome do cache em `web/sw.js` e envie para a `main`.
 
 E para ativar o site PWA gratuito (para instalar no **iPhone** e **Android**): no GitHub vá em **Settings → Pages → Source: GitHub Actions**.
 

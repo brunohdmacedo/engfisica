@@ -4,6 +4,15 @@
   "license": "AGPL-3.0",
   "entries": [
     {
+      "version": "v1.19",
+      "date": "2026-12-23",
+      "title": "Documentação atualizada",
+      "scopes": ["app"],
+      "items": [
+        "README atualizado: downloads de Windows, macOS e Linux pelos Releases, o passo a passo de instalação (zip desbloqueado, arrastar para Aplicativos), o aviso de nova versão e como as versões são publicadas."
+      ]
+    },
+    {
       "version": "v1.18",
       "date": "2026-12-22",
       "title": "Pop-up de nova versão",
